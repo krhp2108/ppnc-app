@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PPNC Indonesia</title>
-<meta name="theme-color" content="#fff7f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#b30d28" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6e0818" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PPNC">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -25,6 +25,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff7f7,#14070a);--tx:light-dark(#2b0b12,#fbedef);--mu:light-dark(#8b6870,#c79aa3);--b:light-dark(#c8102e,#ff5a6e);--g:light-dark(#14935a,#4cc38a);--gl:light-dark(rgba(255,255,255,.74),rgba(46,16,22,.7));--gb:light-dark(rgba(255,255,255,.95),rgba(255,140,155,.18));--sh:light-dark(rgba(200,16,46,.12),rgba(0,0,0,.4));--ln:light-dark(rgba(200,16,46,.11),rgba(255,140,155,.14));--c1:light-dark(#ffd3da,#5a1020);--c2:light-dark(#ffe8eb,#3a0a14);--grad:linear-gradient(135deg,#c8102e,#ff4d5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:light-dark(#b30d28,#6e0818);z-index:20}
 body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(800px 460px at 90% -8%,var(--c1),transparent 62%),radial-gradient(640px 420px at -12% 26%,var(--c2),transparent 58%),var(--bg);background-attachment:fixed;min-height:100vh;overflow-x:clip}
 h1,h2,h3,.num{font-family:Sora,system-ui,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
@@ -91,8 +93,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 </section>
 
 <style>
-header.top{position:sticky;top:0;z-index:11;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
-@media (display-mode: standalone){header.top{padding-top:calc(env(safe-area-inset-top) + 46px);padding-bottom:14px}}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
 header.top .hwm{font:800 26px/1 Sora,system-ui;letter-spacing:-.04em;color:#fff;flex:none}
 header.top small{color:rgba(255,255,255,.8)}
 header.top .hd{flex:1;line-height:1.15}@media(max-width:520px){header.top .hd small{display:none}}header.top b{font:700 16px Sora,system-ui;display:block}
@@ -368,7 +369,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.06-4</p>
+    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.06-5</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
