@@ -110,6 +110,20 @@ function ppncLock_(fn) {
   try { return fn(); } finally { l.releaseLock(); }
 }
 
+/** Sheet baru (tab Crew masih kosong): daftarkan Director otomatis, sama seperti setup(). */
+function ppncEnsureDirector_() {
+  if (ppncRead_('crew').rows.length) return;
+  ppncLock_(() => {
+    const ct = ppncRead_('crew');
+    if (ct.rows.length) return;
+    ppncAppend_('crew', ct.sh, { hid: PPNC_DIRECTOR.hid, nama: PPNC_DIRECTOR.nama, tim: 'Director', pic: true, hp: '', pinHash: '', salt: '' });
+    const pt = ppncRead_('peserta');
+    if (!pt.rows.some(r => ppncKey_(r.hid) === PPNC_DIRECTOR.hid)) ppncAppend_('peserta', pt.sh, { hid: PPNC_DIRECTOR.hid, nama: PPNC_DIRECTOR.nama, level: PPNC_DIRECTOR.level, pt: '', kota: '', hadir: false, waktu: '', jam: '', oleh: '' });
+    ['rundown', 'config'].forEach(ppncSheet_);
+    ppncBump_();
+  });
+}
+
 /* ---------- data out ---------- */
 function ppncData_() {
   const cfg = {};
@@ -130,6 +144,7 @@ const PPNC_ACTIONS = {
   login(b) {
     const hid = ppncKey_(b.hid), pin = String(b.pin || '');
     const fail = ppncLimit_(hid);
+    ppncEnsureDirector_();
     const c = ppncRead_('crew').rows.find(r => ppncKey_(r.hid) === hid);
     if (!c) { fail(); Utilities.sleep(600); throw new Error('ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); }
     if (!c.pinHash) return { needPin: true };
