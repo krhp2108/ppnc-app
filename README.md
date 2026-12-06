@@ -16,7 +16,7 @@ Setiap push ke `main` otomatis:
 2. **Izinkan Apps Script API**: buka https://script.google.com/home/usersettings dan nyalakan *Google Apps Script API*.
 3. **Login clasp di komputermu** (sekali): `npx @google/clasp@2.4.2 login`. Ini membuat file `~/.clasprc.json`.
 4. **Isi secrets di GitHub** (repo → Settings → Secrets and variables → Actions → New repository secret):
-   - `SCRIPT_ID`: Script ID dari langkah 1.
+   - `SCRIPT_ID`: sudah terisi di workflow (`1PsVroz…`), cukup diisi kalau Sheet-nya diganti.
    - `CLASPRC_JSON`: seluruh isi file `~/.clasprc.json`. Ini kunci akses ke Apps Script-mu, jangan dibagikan ke siapa pun.
 5. **Jalankan workflow "Deploy Apps Script"** (tab Actions → Run workflow). Kode server masuk ke project Apps Script.
 6. **Di editor Apps Script**: pilih fungsi `setup` → **Run** → izinkan akses. Tab Peserta, Crew, Rundown, Config dibuat, dan Director D2587237 terdaftar.

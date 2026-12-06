@@ -22,7 +22,7 @@ jobs:
         id: chk
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
-          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID || '1PsVrozOoEscvPezV0Fhlj8qUV7h_GIMql3dss3CpUU9RwIl8IrYcOqOn' }}
         run: |
           if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ]; then
             echo "Secrets CLASPRC_JSON / SCRIPT_ID belum diisi, deploy Apps Script dilewati."
@@ -32,7 +32,7 @@ jobs:
         if: steps.chk.outputs.skip != '1'
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
-          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID || '1PsVrozOoEscvPezV0Fhlj8qUV7h_GIMql3dss3CpUU9RwIl8IrYcOqOn' }}
         run: |
           npm ci || npm install
           printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
