@@ -43,7 +43,7 @@ jobs:
       - name: Perbarui Web App
         if: steps.chk.outputs.skip != '1'
         env:
-          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID || 'AKfycbx9mC3HGdMXat6roQdtz0DgUAsPU1GKWGMIbLb3BT9r5Vm3Z5FajRp_y2lfYKT4S9OXfw' }}
         run: |
           if [ -z "$DEPLOYMENT_ID" ]; then
             echo "DEPLOYMENT_ID belum diisi: kode sudah terkirim, tapi Web App belum diperbarui."
