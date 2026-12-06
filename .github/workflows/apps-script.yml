@@ -1,0 +1,52 @@
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps-script/**', '.github/workflows/apps-script.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: apps-script
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cek secrets
+        id: chk
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ]; then
+            echo "Secrets CLASPRC_JSON / SCRIPT_ID belum diisi, deploy Apps Script dilewati."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Siapkan clasp
+        if: steps.chk.outputs.skip != '1'
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          npm ci || npm install
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"apps-script"}' "$SCRIPT_ID" > .clasp.json
+      - name: Kirim kode ke Apps Script
+        if: steps.chk.outputs.skip != '1'
+        run: npx clasp push -f
+      - name: Perbarui Web App
+        if: steps.chk.outputs.skip != '1'
+        env:
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+        run: |
+          if [ -z "$DEPLOYMENT_ID" ]; then
+            echo "DEPLOYMENT_ID belum diisi: kode sudah terkirim, tapi Web App belum diperbarui."
+            exit 0
+          fi
+          npx clasp deploy -i "$DEPLOYMENT_ID" -d "github ${GITHUB_SHA::7}"
