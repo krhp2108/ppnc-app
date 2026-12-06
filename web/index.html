@@ -92,6 +92,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 
 <style>
 header.top{position:sticky;top:0;z-index:11;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
+@media (display-mode: standalone){header.top{padding-top:calc(env(safe-area-inset-top) + 30px);padding-bottom:14px}}
 header.top .hwm{font:800 26px/1 Sora,system-ui;letter-spacing:-.04em;color:#fff;flex:none}
 header.top small{color:rgba(255,255,255,.8)}
 header.top .hd{flex:1;line-height:1.15}@media(max-width:520px){header.top .hd small{display:none}}header.top b{font:700 16px Sora,system-ui;display:block}
