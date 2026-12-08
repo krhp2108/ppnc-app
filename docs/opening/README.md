@@ -55,6 +55,12 @@ Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah ja
 
 ## Keputusan uji coba (8 Des)
 
+- **Presenter view:** `opening.html` dibuka di laptop = layar operator (sekarang/berikutnya, tombol Lanjut/Lolos/Gagal/Ulang/Mundur/Standby, daftar shot bisa diklik, durasi). Tombol "Buka layar proyektor" membuka jendela kedua (`opening.html#stage`) yang digeser ke proyektor; klik dua kali di sana = layar penuh + suara aktif. Komunikasi lewat `postMessage`, jalan offline dari file://. "Mode satu layar" tetap ada.
+- **Pembuka baru setelah PPNC INDONESIA:** 03 "Sistem diaktifkan." → 03b "Checking peserta." + loading 0–100% (5 dtk) → 03c centang hijau + bunyi sukses, "Seluruh peserta sudah masuk di dalam ruangan." → 04 Halo… Take: 03 `H0UplvVfMUSgU1riPD92` (take 1 membaca tag), 03b `CB4MVqlU7eiwAZnclCoX` (tanpa tag), 03c `AqWSn0m8VezVEi9yZt2L`.
+- **Penutup dipisah:** 20 → Spasi → 21a pekikan elang (tanpa teks) → Spasi → 21 WELCOME LEADERS! → Spasi → 22 video.
+- **Teks memudar** ±0,65 dtk setelah suara selesai (kecuali WELCOME LEADERS!).
+- Video: satu folder berisi `opening.html` + `ppnc-video.mp4`.
+
 - **Tanpa mic.** Operator yang memutuskan lolos/gagal: tiap shot menunggu Spasi; di shot teriakan (07, 09, 14) lingkaran berdenyut sampai operator menekan L (lolos) atau G (07 → GAGAL, 09/14 → "Lebih keras!"). Mode lanjut otomatis bisa dicentang di panel.
 - Shot 17 (pindai wajah) tanpa lingkaran: hanya grid, garis pemindai, dan persentase.
 - Perpindahan shot dibuat halus: teks crossfade dengan blur, warna dan gerak lingkaran berpindah perlahan, suara AI mulai ±0,45 detik setelah teks muncul.
