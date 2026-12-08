@@ -108,6 +108,9 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .tt{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:480px;margin:auto;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;box-shadow:0 10px 30px var(--sh);animation:up .25s ease}
 .em,.empty{text-align:center;padding:22px 10px;color:var(--mu)}
 .hint{font-size:13px;color:var(--mu);margin:0}.muted{color:var(--mu)}.small{font-size:13px}
+.rem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--grad);color:#fff;box-shadow:0 10px 24px var(--sh)}
+.rem b{display:block;font:700 15px/1.25 Sora,system-ui}.rem small{display:block;font-size:13px;opacity:.9}
+.rem .rn{font:800 26px/1 Sora,system-ui;font-variant-numeric:tabular-nums;flex:none;text-align:center}.rem .rn small{font:600 11px system-ui}
 </style>
 <div id="app" hidden>
 <header class="top">
@@ -116,6 +119,7 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
   <button id="setBtn" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main>
+<div class="rem" id="rem" role="status" hidden></div>
 
 <style>
 .hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--gl),transparent),linear-gradient(160deg,rgba(200,16,46,.16),rgba(255,77,94,.05))}
@@ -400,6 +404,12 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     </div>
     <h4 class="sec" style="margin:16px 4px 8px">Tampilan</h4>
     <div class="seg" role="group" aria-label="Tampilan"><button data-th="auto">Otomatis</button><button data-th="light">Terang</button><button data-th="dark">Gelap</button></div>
+    <div id="stPush" hidden>
+      <h4 class="sec" style="margin:18px 4px 8px">Notifikasi</h4>
+      <div class="gl stlist">
+        <button type="button" class="strow" id="pushBtn"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="stx"><b>Pengingat rundown</b><small id="pushSub">15 menit sebelum sesi selesai</small></span></button>
+      </div>
+    </div>
     <div id="stAdmin" hidden>
       <h4 class="sec" style="margin:18px 4px 8px">Kelola acara</h4>
       <div class="gl stlist">
@@ -409,7 +419,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.08-1</p>
+    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.08-2</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -464,7 +474,7 @@ const lvOf=l=>{l=String(l||'').toUpperCase().trim();const x=LEVELS.find(L=>L.re.
 const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l||'—')};
 
 /* ---- state & server ---- */
-const S={pes:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false};
+const S={pes:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
 let token=ls.get('ppnc-token','');
 const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check);
 const me=()=>S.me?{...S.me,nama:(S.pes.get(S.me.hid)||{}).nama||S.me.nama}:null;
@@ -478,8 +488,9 @@ async function call(action,data={}){
   if(j.error==='SESI'){endSession('Sesi berakhir. Silakan masuk lagi.');throw new Error('Sesi berakhir.')}
   if(j.error)throw new Error(j.error);
   if(j.me)S.me=j.me;if(j.data)applyData(j.data);
+  if(action==='boot'){S.push=j.push||null;setTimeout(pushInit,0)}
   return j}
-function endSession(msg){token='';ls.del('ppnc-token');S.me=null;showLogin();if(msg)$('#lgErr').textContent=msg}
+function endSession(msg){token='';ls.del('ppnc-token');S.me=null;pushOut();showLogin();if(msg)$('#lgErr').textContent=msg}
 
 /* crew = data peserta + tugas crew */
 const cv=(k,c)=>{c=c||S.crew.get(k);if(!c)return null;const p=S.pes.get(key(c.hid));return{...c,nama:(p&&p.nama)||c.nama||c.hid,level:p?p.level:'',hadir:!!(p&&p.hadir),waktu:p?p.waktu:0}};
@@ -518,7 +529,7 @@ function openSettings(){const u=me();if(!u)return;draftTh=theme;paintTheme(theme
   $('#stAv').textContent=String(u.nama||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   $('#stNama').textContent=u.nama;$('#stRole').textContent=roleTxt(u)+' · '+u.hid;
   $('#stAdmin').hidden=!isAdmin(u);$('#stJamSub').textContent=S.cfg.mulai?'Mulai pukul '+S.cfg.mulai:'Belum diatur';$('#stUpSub').textContent=S.pes.size?S.pes.size+' peserta tersimpan':'SQL atau CSV dari phpMyAdmin';
-  stPanel('stMain');$('#settings').hidden=false}
+  paintPush();stPanel('stMain');$('#settings').hidden=false}
 function stPanel(id){['stMain','stUp','stJam','stEks'].forEach(p=>$('#'+p).hidden=p!==id);if(id==='stJam')$('#mulai').value=S.cfg.mulai||'';$('#settings').scrollTop=0}
 $$('[data-panel]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.panel!=='stMain'&&!isAdmin(me()))return;if(b.dataset.panel==='stMain')openSettings();else stPanel(b.dataset.panel)}));
 const closeSettings=save=>{if(save&&draftTh!==theme){theme=draftTh;ls.set('ppnc-theme',theme);toast('Tampilan disimpan')}else paintTheme(theme);$('#settings').hidden=true};
@@ -728,10 +739,45 @@ $('#doimport').addEventListener('click',async e=>{if(!isAdmin(me()))return;
   try{const r=await act(e.currentTarget,()=>call('importPeserta',{rows,replace:$('#replace').checked}));$('#imsg').textContent=`Selesai: ${r.n} peserta diimpor.`;$('#stUpSub').textContent=S.pes.size+' peserta tersimpan'}
   catch(x){$('#imsg').textContent='Impor gagal: '+x.message}});
 
+/* ---- push (OneSignal) & pengingat rundown ---- */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const REMIND_MIN=15;
+let osLoaded=false;
+const OS=fn=>{window.OneSignalDeferred=window.OneSignalDeferred||[];window.OneSignalDeferred.push(fn)};
+const pid=h=>'ppnc_'+key(h).toLowerCase().replace(/[^a-z0-9]/g,'');
+function pushInit(){
+  if(!S.push||!S.push.appId||!S.me||location.protocol!=='https:')return;
+  if(!osLoaded){osLoaded=true;const base=location.pathname.replace(/[^/]*$/,'');
+    OS(async OneSignal=>{await OneSignal.init({appId:S.push.appId,serviceWorkerPath:base.slice(1)+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});OneSignal.Notifications.addEventListener('permissionChange',()=>paintPush())});
+    const s=document.createElement('script');s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;document.head.appendChild(s)}
+  const id=pid(S.me.hid);OS(async OneSignal=>{try{await OneSignal.login(id)}catch(e){}paintPush()});
+}
+function pushOut(){if(osLoaded)OS(async OneSignal=>{try{await OneSignal.logout()}catch(e){}})}
+function paintPush(){
+  const w=$('#stPush');w.hidden=!(S.push&&S.push.appId);if(w.hidden)return;
+  const sub=$('#pushSub');
+  if(isIOS&&!standalone){sub.textContent='Pasang dulu ke Layar Utama: Share → Add to Home Screen';return}
+  if(!('Notification' in window)){sub.textContent='HP ini tidak mendukung notifikasi';return}
+  sub.textContent=Notification.permission==='granted'?'Aktif · '+REMIND_MIN+' menit sebelum sesi selesai':Notification.permission==='denied'?'Diblokir. Izinkan notifikasi untuk PPNC di pengaturan HP':'Ketuk untuk mengaktifkan';
+}
+$('#pushBtn').addEventListener('click',()=>{if(!S.push)return;
+  if(isIOS&&!standalone){toast('Pasang dulu ke Layar Utama, lalu buka dari ikon PPNC');return}
+  if(!osLoaded){toast('Notifikasi belum siap, coba lagi sebentar');return}
+  OS(async OneSignal=>{try{await OneSignal.Notifications.requestPermission();if(OneSignal.Notifications.permission)toast('Notifikasi aktif')}catch(e){toast('Gagal mengaktifkan notifikasi')}paintPush()})});
+const hmTxt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function renderRem(){
+  const el=$('#rem'),it=rdItems(),d=new Date(),now=d.getHours()*60+d.getMinutes();let due=null;
+  it.forEach((x,i)=>{if(due)return;const nx=it[i+1]||null,e=hm(x.selesai)??(nx?hm(nx.mulai):null);if(e===null)return;const left=e-now;if(now>=hm(x.mulai)&&left>0&&left<=REMIND_MIN)due={x,left,e,nx}});
+  el.hidden=!due;if(!due)return;
+  el.innerHTML=`<div class="rn">${due.left}<small>menit</small></div><div><b>${esc(due.x.acara)} selesai pukul ${hmTxt(due.e)}</b><small>${due.nx?'Berikutnya '+esc(due.nx.mulai)+' · '+esc(due.nx.acara):'Sesi terakhir di rundown'}</small></div>`;
+}
+setInterval(()=>{if(!$('#app').hidden&&S.me)renderRem()},20000);
+
 /* ---- render & live sync ---- */
 function render(){
   if($('#app').hidden||!S.me)return;
   if(view==='beranda')renderBeranda();else if(view==='checkin')renderCheckin();else if(view==='rundown')renderRundown();else if(view==='video')renderVideo();else renderCrew();
+  renderRem();
 }
 let syncing=false;
 async function sync(){if(syncing||!token||$('#app').hidden||document.visibilityState!=='visible')return;syncing=true;

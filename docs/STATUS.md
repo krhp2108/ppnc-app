@@ -13,7 +13,13 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 ## Menunggu tindakan pemilik
 
 - [ ] Jalankan `setupVideo` sekali di editor Apps Script untuk memberi izin Drive. Sampai ini dilakukan, panggilan ke server bisa gagal karena scope baru belum diizinkan.
-- [ ] Kirim video referensi highlight PPNC sebelumnya, lalu lengkapi bagian "Referensi gaya" di `docs/highlight-video.md`.
+- [x] Kirim video referensi highlight PPNC sebelumnya. Analisanya ada di laptop lab: `D:\ppnc-edit\referensi\analisa\ANALISA.md`.
+- [ ] **Push pengingat rundown (OneSignal, pola Antler Faith):** buat app Web di dashboard OneSignal (Site URL `https://krhp2108.github.io`), isi Script Properties `ONESIGNAL_APP_ID` dan `ONESIGNAL_KEY`, lalu jalankan `setupPush` sekali di editor Apps Script. Fungsi ini juga menyetujui scope baru `script.scriptapp`, dan sampai itu dilakukan panggilan ke server bisa gagal. Cek dengan `testPush`. Crew mengaktifkan notifikasi di ⚙️ → Pengingat rundown. Di iPhone, aplikasi harus dipasang ke Layar Utama dulu.
+
+## Pengingat rundown
+
+- Banner merah di atas aplikasi muncul sendiri 15 menit sebelum sesi selesai (tanpa push, tanpa pengaturan).
+- Push: trigger `ppncJobRundown` tiap 5 menit mengirim ke semua crew (external_id `ppnc_<id herbalife>`), sekali per sesi per hari. Sesi tanpa jam selesai dianggap selesai saat sesi berikutnya mulai.
 
 ## Berikutnya
 

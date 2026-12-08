@@ -167,7 +167,7 @@ const PPNC_ACTIONS = {
 
   logout(b) { if (b.token) PropertiesService.getScriptProperties().deleteProperty('t_' + b.token); return { ok: true }; },
 
-  boot(b) { const me = ppncAuth_(b.token); return { me: me, data: ppncData_() }; },
+  boot(b) { const me = ppncAuth_(b.token); return { me: me, data: ppncData_(), push: ppncPushCfg_() }; },
 
   sync(b) {
     const me = ppncAuth_(b.token), rev = ppncRev_();
@@ -371,6 +371,75 @@ function setupVideo() {
   const d = ppncVideoFolders_();
   DriveApp.getRootFolder();
   return 'OK: folder ' + d.root.getName() + ' (' + d.root.getUrl() + ') dengan subfolder Mentah dan Hasil.';
+}
+
+/* ---------- push ke HP lewat OneSignal (pola Antler Faith) ----------
+   Isi di Project Settings > Script Properties:
+   ONESIGNAL_APP_ID = App ID dari dashboard OneSignal
+   ONESIGNAL_KEY    = REST API Key dari dashboard OneSignal
+   Kosong = push mati; pengingat tetap tampil sebagai banner di dalam aplikasi.
+   Lalu jalankan setupPush sekali dari editor untuk memasang trigger pengingat rundown. */
+const PPNC_PUSH_URL = 'https://krhp2108.github.io/ppnc-app/';
+const PPNC_REMIND_MIN = 15;
+function ppncPid_(hid) { return 'ppnc_' + ppncKey_(hid).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function ppncPushCfg_() {
+  const app = PropertiesService.getScriptProperties().getProperty('ONESIGNAL_APP_ID');
+  return app ? { appId: app } : null;
+}
+function ppncPush_(hids, msg, title) {
+  const p = PropertiesService.getScriptProperties(), app = p.getProperty('ONESIGNAL_APP_ID'), k = p.getProperty('ONESIGNAL_KEY');
+  if (!app || !k) return null;
+  const list = hids === '*' ? ppncRead_('crew').rows.map(r => r.hid) : hids;
+  const ids = list.map(ppncPid_).filter((v, i, a) => v !== 'ppnc_' && a.indexOf(v) === i);
+  if (!ids.length) return null;
+  try {
+    const r = UrlFetchApp.fetch('https://api.onesignal.com/notifications?c=push', {
+      method: 'post', contentType: 'application/json', headers: { Authorization: 'Key ' + k }, muteHttpExceptions: true,
+      payload: JSON.stringify({ app_id: app, target_channel: 'push', include_aliases: { external_id: ids }, headings: { en: title || 'PPNC Indonesia' }, contents: { en: msg }, web_url: PPNC_PUSH_URL })
+    });
+    return r.getResponseCode() + ' ' + r.getContentText();
+  } catch (e) { return 'ERROR ' + e; }
+}
+const ppncHm_ = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
+/** Sesi rundown yang sedang berjalan dan selesai dalam PPNC_REMIND_MIN menit. Tanpa jam selesai = sampai sesi berikutnya mulai. */
+function ppncDue_(items, nowMin) {
+  const it = items.filter(x => ppncHm_(x.mulai) !== null).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai));
+  const out = [];
+  it.forEach((x, i) => {
+    const next = it[i + 1] || null, end = ppncHm_(x.selesai) !== null ? ppncHm_(x.selesai) : (next ? ppncHm_(next.mulai) : null);
+    if (end === null) return;
+    const left = end - nowMin;
+    if (nowMin >= ppncHm_(x.mulai) && left > 0 && left <= PPNC_REMIND_MIN) out.push({ x: x, end: end, left: left, next: next });
+  });
+  return out;
+}
+const ppncHmTxt_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+/** Dijalankan trigger tiap 5 menit (pasang lewat setupPush). Kirim push ke semua crew sekali per sesi. */
+function ppncJobRundown() {
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('ONESIGNAL_APP_ID') || !p.getProperty('ONESIGNAL_KEY')) return;
+  const tz = Session.getScriptTimeZone(), now = new Date(), day = Utilities.formatDate(now, tz, 'yyyyMMdd');
+  const hh = Utilities.formatDate(now, tz, 'HH:mm').split(':'), nowMin = +hh[0] * 60 + +hh[1];
+  p.getKeys().forEach(k => { if (/^rem_/.test(k) && k.indexOf('rem_' + day + '_') !== 0) p.deleteProperty(k); });
+  ppncDue_(ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
+    const k = 'rem_' + day + '_' + d.x.id + '_' + d.end;
+    if (p.getProperty(k)) return;
+    p.setProperty(k, '1');
+    const msg = d.x.acara + ' selesai pukul ' + ppncHmTxt_(d.end) + ' (' + d.left + ' menit lagi).' + (d.next ? ' Berikutnya: ' + d.next.acara + ' ' + d.next.mulai + '.' : '');
+    console.log(ppncPush_('*', msg, 'Rundown · ' + d.left + ' menit lagi'));
+  });
+}
+/** Jalankan SEKALI dari editor (pilih setupPush > Run) setelah ONESIGNAL_APP_ID dan ONESIGNAL_KEY diisi. Aman diulang. */
+function setupPush() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'ppncJobRundown').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('ppncJobRundown').timeBased().everyMinutes(5).create();
+  return 'OK: pengingat rundown aktif tiap 5 menit' + (ppncPushCfg_() ? '.' : ', tapi ONESIGNAL_APP_ID / ONESIGNAL_KEY belum diisi, jadi push belum terkirim.');
+}
+/** Tes dari editor: pilih testPush > Run, lalu lihat Execution log. Mengirim push ke Director. */
+function testPush() {
+  if (!ppncPushCfg_()) return console.log('Script Properties ONESIGNAL_APP_ID / ONESIGNAL_KEY belum diisi');
+  console.log('Kirim ke external_id ' + ppncPid_(PPNC_DIRECTOR.hid));
+  console.log(ppncPush_([PPNC_DIRECTOR.hid], 'Tes push PPNC ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'HH:mm')));
 }
 
 /* ---------- web app entry points ---------- */
