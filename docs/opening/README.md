@@ -58,6 +58,8 @@ Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah ja
 - **Tanpa mic.** Operator yang memutuskan lolos/gagal: tiap shot menunggu Spasi; di shot teriakan (07, 09, 14) lingkaran berdenyut sampai operator menekan L (lolos) atau G (07 → GAGAL, 09/14 → "Lebih keras!"). Mode lanjut otomatis bisa dicentang di panel.
 - Shot 17 (pindai wajah) tanpa lingkaran: hanya grid, garis pemindai, dan persentase.
 - Perpindahan shot dibuat halus: teks crossfade dengan blur, warna dan gerak lingkaran berpindah perlahan, suara AI mulai ±0,45 detik setelah teks muncul.
+- Setelah WELCOME LEADERS!, Spasi → layar memudar gelap → video opening pemilik diputar layar penuh (offline). Video diambil dari `ppnc-video.mp4` di folder yang sama dengan `opening.html`, atau dipilih di panel (disimpan di IndexedDB Chrome). Video tidak di-commit ke repo.
+- Pelat GAGAL tanpa lingkaran. Toast L/G/R hanya muncul kalau info operator (H) menyala.
 - Shot 21: pekikan elang diambil dari video referensi pemilik (`audio/ppnc-elang.mp3`), bukan efek braam.
 
 ## Rencana teknis

@@ -43,6 +43,10 @@ body.cursorless{cursor:none}
 .scan.up::after{bottom:auto;top:3px;background:linear-gradient(to bottom,rgba(224,38,63,.2),transparent)}
 
 /* operator HUD */
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s ease;z-index:3}
+#fade.on{opacity:1}
+#vid{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:4}
+#vid.on{opacity:1}
 #hud{position:fixed;left:10px;bottom:10px;z-index:5;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#c9bfc8;background:rgba(10,8,12,.78);border:1px solid #2c2230;border-radius:8px;padding:8px 10px;max-width:min(560px,calc(100vw - 20px));pointer-events:none}
 #hud b{color:#fff}
 #hud .k{color:#ff9aa8}
@@ -95,6 +99,8 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
   <div class="low" id="low"></div>
 </div>
 
+<div id="fade"></div>
+<video id="vid" playsinline preload="auto"></video>
 <div id="hud" class="hide"></div>
 <div id="toast"></div>
 
@@ -120,7 +126,20 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
   </div>
 
   <div class="card">
-    <h2>2 · Pengaturan</h2>
+    <h2>2 · Video opening (setelah Welcome leaders)</h2>
+    <p class="small" style="margin:0 0 10px">Status: <b id="vidStatus">memeriksa…</b></p>
+    <div class="row">
+      <button id="btnVid">Pilih video…</button>
+      <button id="btnVidTest" class="sm">▶ Coba 3 detik</button>
+      <button id="btnVidClear" class="sm">Lupakan video pilihan</button>
+      <input type="file" id="vidPick" accept="video/*" hidden>
+    </div>
+    <p class="small mute" style="margin:8px 0 0">Setelah WELCOME LEADERS!, tekan <kbd>Spasi</kbd>: layar memudar gelap lalu video diputar layar penuh. Saat video jalan, <kbd>Spasi</kbd> = jeda/lanjut.<br>
+    Cara paling aman untuk offline: <b>taruh file video di folder yang sama dengan file ini, dengan nama <code>ppnc-video.mp4</code></b>, otomatis terdeteksi. Bisa juga lewat "Pilih video…", video disimpan di Chrome laptop ini. Pakai format MP4 (H.264) supaya pasti bisa diputar Chrome.</p>
+  </div>
+
+  <div class="card">
+    <h2>3 · Pengaturan</h2>
     <div class="sliders" id="sliders"></div>
   </div>
 
@@ -191,7 +210,7 @@ const VOICES = [
 ];
 const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas anda semua.','07':'Teriakkan: P P N C!','09':'Teriakkan lagi: P P N C!','12':'Jawab unstoppable saat saya berkata P P N C.','14':'P P N C!','18':'Wajah pemimpin N C terverifikasi.','20':'Selamat, sistem P P N C Unstoppable Indonesia berhasil dibuka.'};
 const VTEXT = Object.fromEntries(VOICES);
-const SHOTS = ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21'];
+const SHOTS = ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22'];
 const idx = id => SHOTS.indexOf(id);
 
 /* ========= settings ========= */
@@ -254,6 +273,7 @@ async function loadStored(){
   try{
     const keys = await idb('readonly',st=>st.getAllKeys());
     for(const k of keys||[]){
+      if(k==='video') continue;
       const b = await idb('readonly',st=>st.get(k));
       try{ buffers[k]=await ac.decodeAudioData(await b.arrayBuffer()); blobs[k]=b; embedded[k]=false; }catch(e){}
     }
@@ -381,7 +401,7 @@ function draw(now){
   if(S.mode==='speak') target = fakeSpeak ? .35+.3*Math.abs(Math.sin(t*7.3))*Math.abs(Math.sin(t*2.1)) : voiceLevel();
   else if(S.mode==='listen') target = .35+.25*Math.abs(Math.sin(t*3.1))*(.6+.4*Math.sin(t*1.3));
   S.level += (target-S.level)*(target>S.level?.45:.12);
-  S.scale += (S.scaleT-S.scale)*.045; S.alpha += (S.alphaT-S.alpha)*.05;
+  S.scale += (S.scaleT-S.scale)*.045; S.alpha += (S.alphaT-S.alpha)*(S.alphaRate||.05);
   const x=cx2; x.globalCompositeOperation='source-over'; x.fillStyle='#000'; x.fillRect(0,0,W,H);
   let R=Math.min(W,H)*.19*S.scale, A=S.alpha;
   if(S.burstAt){ const b=clamp((now-S.burstAt)/1500); R*=1+b*b*7; A*=1-b; }
@@ -443,7 +463,9 @@ function hideLow(){$('#low').className='low'}
 function clearStage(){
   setText(''); hideLow(); $('#plate').classList.remove('on'); const ti=$('#title'); ti.className='title';
   $('#grid').classList.remove('on'); $('#scan').className='scan'; scanStop=true;
-  S.burstAt=0; parts=[]; S.alphaT=1; S.scaleT=1; S.mode='idle';
+  S.burstAt=0; parts=[]; S.alphaT=1; S.alphaRate=.05; S.scaleT=1; S.mode='idle';
+  const v=$('#vid'); if(!v.paused) v.pause(); v.classList.remove('on'); $('#fade').classList.remove('on');
+  musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.value=set.musik;
 }
 
 /* ========= show flow ========= */
@@ -501,7 +523,7 @@ async function runShot(id,t){
     return next(t);
   }
   case '08': {
-    S.alphaT=0; S.scale*=1; $('#plate').classList.add('on'); sfxTetTot();
+    S.alphaRate=.3; S.alphaT=0; $('#plate').classList.add('on'); sfxTetTot();
     await sleep(2300); return next(t);
   }
   case '09': {
@@ -575,8 +597,22 @@ async function runShot(id,t){
   case '21': {
     playElang(); setText('Welcome leaders!','xl'); S.mode='listen';
     await sleep(buffers.elang?1100:200); if(!alive(t))return;
-    await voiceShot(id,t,{text:'Welcome leaders!',cls:'xl'});
-    return; // stays on screen
+    await voiceShot(id,t,{text:'Welcome leaders!',cls:'xl'}); if(!alive(t))return;
+    if(videoURL){ const v=$('#vid'); if(v.getAttribute('src')!==videoURL){ v.src=videoURL; v.load(); } }
+    if(set.auto){ await sleep(4000); return next(t); }
+    return; // stays on screen until Space
+  }
+  case '22': {
+    $('#fade').classList.add('on');
+    const g=musicBus.gain; g.cancelScheduledValues(ac.currentTime); g.setValueAtTime(g.value,ac.currentTime); g.linearRampToValueAtTime(0,ac.currentTime+2);
+    await sleep(2300); if(!alive(t))return;
+    stopMusic(); stopSfx();
+    if(!videoURL){ toast('Video opening belum dipilih (panel P)'); return; }
+    const v=$('#vid'); if(v.getAttribute('src')!==videoURL){ v.src=videoURL; }
+    v.currentTime=0; v.volume=1;
+    try{ await v.play(); }catch(e){ toast('Video tidak bisa diputar: '+e.message); return; }
+    v.classList.add('on');
+    return;
   }
   default: {
     await voiceShot(id,t); if(!alive(t))return;
@@ -595,16 +631,17 @@ document.addEventListener('keydown',e=>{
     if(k==='p'||k==='escape'){ closeSetup(); }
     return;
   }
-  if(k===' '){ e.preventDefault(); if(cur<0) go(0); else if(SHOTS[cur]!=='21') go(cur+1); }
-  else if(k==='r'){ go(cur<0?0:cur); toast('Ulang shot '+SHOTS[Math.max(cur,0)]); }
+  if(k===' '){ e.preventDefault(); if(cur<0) go(0); else if(SHOTS[cur]==='22'){ const v=$('#vid'); if(v.classList.contains('on')){ v.paused?v.play():v.pause(); } } else go(cur+1); }
+  else if(k==='r'){ go(cur<0?0:cur); opToast('Ulang shot '+SHOTS[Math.max(cur,0)]); }
   else if(k==='arrowleft'||k==='backspace'){ e.preventDefault(); go(Math.max(0,cur-1)); }
   else if(k==='0'){ stopMusic(); go(0); }
-  else if(k==='l'){ force='pass'; toast('Paksa lolos'); }
-  else if(k==='g'){ force='fail'; toast('Paksa gagal'); }
+  else if(k==='l'){ force='pass'; opToast('Paksa lolos'); }
+  else if(k==='g'){ force='fail'; opToast('Paksa gagal'); }
   else if(k==='f'){ toggleFs(); }
   else if(k==='h'){ $('#hud').classList.toggle('hide'); }
   else if(k==='p'){ openSetup(); }
 });
+function opToast(m){ if(!$('#hud').classList.contains('hide')) toast(m); }
 function toggleFs(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }
 
 /* ========= HUD ========= */
@@ -671,7 +708,7 @@ $('#btnSave').onclick=()=>{
   ids.forEach((id,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blobs[id]); a.download='ppnc-'+id+'.mp3'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }, i*350));
   log('Menyimpan '+ids.length+' file ke folder Download. Kalau Chrome bertanya "download banyak file", pilih Izinkan.');
 };
-$('#btnClear').onclick=async()=>{ if(!confirm('Hapus suara pilihanmu dan kembali ke suara tertanam?'))return; try{await idb('readwrite',st=>st.clear())}catch(e){} for(const k in buffers)delete buffers[k]; for(const k in blobs)delete blobs[k]; await loadStored(); log('Suara tersimpan dihapus.'); };
+$('#btnClear').onclick=async()=>{ if(!confirm('Hapus suara pilihanmu dan kembali ke suara tertanam?'))return; try{ const ks=await idb('readonly',st=>st.getAllKeys()); for(const k of ks) if(k!=='video') await idb('readwrite',st=>st.delete(k)); }catch(e){} for(const k in buffers)delete buffers[k]; for(const k in blobs)delete blobs[k]; await loadStored(); log('Suara tersimpan dihapus.'); };
 function buildSliders(){
   const box=$('#sliders');
   for(const [k,label,min,max,step,f] of SPEC){
@@ -698,7 +735,34 @@ $('#btnClose').onclick=()=>{ ac.resume(); closeSetup(); if(cur<0) go(0); };
 window.addEventListener('online',renderTable); window.addEventListener('offline',renderTable);
 try{ speechSynthesis.getVoices(); }catch(e){}
 
-buildSliders(); renderTable(); loadStored();
+/* ========= video opening ========= */
+let videoURL=null;
+function vidStatus(m){ $('#vidStatus').innerHTML=m; }
+async function resolveVideo(){
+  videoURL=null;
+  try{ const b=await idb('readonly',st=>st.get('video')); if(b){ videoURL=URL.createObjectURL(b); vidStatus('<span class="okc">✓ '+(b.name||'video pilihan')+'</span> (tersimpan di Chrome laptop ini)'); return; } }catch(e){}
+  const v=document.createElement('video'); v.preload='metadata'; v.muted=true;
+  v.onloadedmetadata=()=>{ if(videoURL) return; videoURL='ppnc-video.mp4'; vidStatus('<span class="okc">✓ ppnc-video.mp4</span> di folder yang sama ('+Math.round(v.duration)+' dtk)'); };
+  v.onerror=()=>{ if(!videoURL) vidStatus('<span class="bad">belum ada</span>: pilih video, atau taruh <code>ppnc-video.mp4</code> di sebelah file ini'); };
+  v.src='ppnc-video.mp4';
+}
+$('#btnVid').onclick=()=>$('#vidPick').click();
+$('#vidPick').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  vidStatus('menyimpan '+f.name+'…');
+  videoURL=URL.createObjectURL(f);
+  try{ await idb('readwrite',st=>st.put(f,'video')); vidStatus('<span class="okc">✓ '+f.name+'</span> (tersimpan di Chrome laptop ini, '+Math.round(f.size/1e6)+' MB)'); }
+  catch(err){ vidStatus('<span class="warn">✓ '+f.name+' dipakai sekarang, tapi tidak bisa disimpan permanen</span>. Taruh file sebagai <code>ppnc-video.mp4</code> di folder yang sama supaya aman.'); }
+};
+$('#btnVidClear').onclick=async()=>{ try{ await idb('readwrite',st=>st.delete('video')); }catch(e){} resolveVideo(); };
+$('#btnVidTest').onclick=async()=>{
+  if(!videoURL){ toast('Belum ada video'); return; }
+  const v=$('#vid'); v.src=videoURL; v.currentTime=0; v.classList.add('on'); v.style.zIndex=11;
+  try{ await v.play(); }catch(err){ toast('Video tidak bisa diputar: '+err.message); }
+  setTimeout(()=>{ v.pause(); v.classList.remove('on'); setTimeout(()=>v.style.zIndex='',1400); },3000);
+};
+
+buildSliders(); renderTable(); loadStored(); resolveVideo();
 requestAnimationFrame(draw);
 </script>
 </body>
