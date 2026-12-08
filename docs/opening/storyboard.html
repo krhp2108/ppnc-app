@@ -33,7 +33,7 @@ h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1}
 .facts span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;font-size:14px}
 </style>
 <header class="wrap hero">
-  <div class="eyebrow">Storyboard · revisi 5 · suara dipilih</div>
+  <div class="eyebrow">Storyboard · revisi 6</div>
   <h1>Opening PPNC: RAJAWALI AI memverifikasi para pemimpin</h1>
   <p>Satu layar = satu kalimat. Setiap shot di bawah ini adalah satu kalimat yang nanti dibacakan suara RAJAWALI AI dari ElevenLabs. Teks selalu berada di atas lingkaran, tidak pernah menumpuk di atasnya.</p>
   <div class="facts"><span>Rasio layar 4:3</span><span>21 shot · ± 2:15 menit</span><span>Dijalankan dari laptop + mic</span><span>Suara AI: Bambang · gaya robot · ElevenLabs</span></div>
@@ -126,10 +126,10 @@ h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1}
     <div class="info"><div class="head"><span class="no">10</span><span class="t">0:47</span><span class="tag ok">Lolos</span></div><p class="line none">Tanpa suara AI · efek suara “lolos”</p><p class="note">Tulisan VERIFIED dengan bunyi “jawaban benar”. Lingkaran menyala hijau sesaat, lalu kembali merah.</p></div></article>
 </div>
 
-<div class="act"><h2>Babak 3 · Gerbang 2</h2></div>
+<div class="act"><h2>Babak 3 · Panggil-jawab</h2></div>
 <div class="shots">
-  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt lg">Gerbang 2.</div></div>
-    <div class="info"><div class="head"><span class="no">11</span><span class="t">0:52</span><span class="tag">Suara AI</span></div><p class="line">“Gerbang 2.”</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Selanjutnya, dengan lebih keras lagi.</div></div>
+    <div class="info"><div class="head"><span class="no">11</span><span class="t">0:52</span><span class="tag">Suara AI</span></div><p class="line">“Selanjutnya, dengan lebih keras lagi.”</p></div></article>
   <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Jawab Unstoppable saat saya berkata PPNC.</div></div>
     <div class="info"><div class="head"><span class="no">12</span><span class="t">0:55</span><span class="tag">Suara AI</span></div><p class="line">“Jawab UNSTOPPABLE saat saya berkata PPNC.”</p></div></article>
   <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt lg">Anda siap?</div></div>
@@ -147,7 +147,7 @@ h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1}
   <article class="shot"><div class="frame"><div class="grid"></div><div class="scanline"></div><div class="txt lg">Facial verification</div><div class="low">Memindai… 68%</div></div>
     <div class="info"><div class="head"><span class="no">17</span><span class="t">1:19</span><span class="tag fx">Animasi</span></div><p class="line none">Tanpa suara AI · bunyi pindai elektronik</p><p class="note">Satu garis cahaya merah menyapu pelan seluruh layar dari atas ke bawah lalu naik lagi, dua kali bolak-balik (± 12 detik). Persentase di bawah naik sampai 100%.</p></div></article>
   <article class="shot"><div class="frame"><canvas data-mode="ok"></canvas><div class="txt">Wajah pemimpin NC terverifikasi.</div></div>
-    <div class="info"><div class="head"><span class="no">18</span><span class="t">1:32</span><span class="tag ok">Lolos</span></div><p class="line">“Wajah pemimpin NC terverifikasi.”</p></div></article>
+    <div class="info"><div class="head"><span class="no">18</span><span class="t">1:32</span><span class="tag ok">Lolos</span></div><p class="line">“Wajah pemimpin NC terverifikasi.”</p><p class="note">“NC” dibaca lafal Inggris: <i>en-si</i>.</p></div></article>
   <article class="shot"><div class="frame"><canvas data-mode="ok"></canvas><div class="txt">Membuka seluruh sistem.</div><div class="low" style="color:#9dffcc">Unlocked</div></div>
     <div class="info"><div class="head"><span class="no">19</span><span class="t">1:37</span><span class="tag fx">Unlocked</span></div><p class="line">“Membuka seluruh sistem.”</p><p class="note">Gembok cahaya terbuka dengan bunyi klik berat, lalu lingkaran mengembang memenuhi layar dan pecah menjadi cahaya merah.</p></div></article>
 </div>
@@ -174,7 +174,8 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid #4a3a4a;border-bottom-
   <h2>Cara kerjanya di hari H</h2>
   <div class="cols">
     <div class="card"><h3>Bukan video biasa</h3><p style="margin:0">Opening dijalankan sebagai aplikasi layar penuh di Chrome, pada laptop yang tersambung ke proyektor 4:3. Lingkaran digambar langsung dan bergerak mengikuti suara AI dan mic.</p></div>
-    <div class="card"><h3>Kontrol operator</h3><ul><li><kbd>Spasi</kbd> mulai / lanjut</li><li><kbd>L</kbd> paksa lolos · <kbd>G</kbd> paksa gagal</li><li><kbd>R</kbd> ulang shot</li><li><kbd>M</kbd> matikan mic, opening jalan otomatis seperti video</li></ul></div>
+    <div class="card"><h3>Tanpa internet</h3><p style="margin:0">Semua file (suara AI, musik, efek suara, huruf) disimpan di satu folder di laptop, jadi opening tetap jalan tanpa internet. Satu-satunya yang butuh internet adalah pengenal kata “unstoppable” di shot 14. Kalau offline, fitur itu mati sendiri, dan lolos tetap ditentukan oleh kerasnya suara.</p></div>
+    <div class="card"><h3>Kontrol operator</h3><ul><li><kbd>Spasi</kbd> mulai / lanjut</li><li><kbd>L</kbd> paksa lolos · <kbd>G</kbd> paksa gagal</li><li><kbd>R</kbd> ulang shot: putar ulang shot yang sedang tampil dari awal, misalnya kalau peserta belum siap atau mic bermasalah</li><li><kbd>M</kbd> matikan mic, opening jalan otomatis seperti video</li></ul></div>
     <div class="card"><h3>Sudah diputuskan</h3><ul><li>Pindai wajah tanpa kamera: hanya garis pemindai.</li><li>“Verified” cukup tulisan + efek suara lolos.</li><li>“Welcome leaders!” diucapkan suara RAJAWALI AI.</li><li>Suara RAJAWALI: Bambang (ElevenLabs v4), gaya robot, tempo terukur, sedikit hangat dan bangga. Kata Inggris (AI, Unstoppable, Welcome leaders) dibaca dengan lafal Inggris.</li></ul></div>
   </div>
 </section>

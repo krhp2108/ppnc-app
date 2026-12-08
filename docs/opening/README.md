@@ -1,6 +1,6 @@
 # Opening PPNC · RAJAWALI AI
 
-Status: **storyboard revisi 5, suara RAJAWALI sudah dipilih** (8 Des 2026). Langkah berikutnya: membuat semua kalimat naskah dengan suara versi J, memilih musik, lalu membangun aplikasi opening.
+Status: **storyboard revisi 6, suara RAJAWALI sudah dipilih** (8 Des 2026). Langkah berikutnya: membuat semua kalimat naskah dengan suara versi J, memilih musik, lalu membangun aplikasi opening.
 
 - `storyboard.html`: storyboard lengkap, 21 shot dengan rasio 4:3 dan lingkaran pita cahaya yang bergerak. Bisa dibuka langsung di browser.
 - `referensi/sheet_1..4.jpg`: contact sheet video opening PPNC tahun lalu (1:44). Alurnya: logo, inti energi, "TRS AI" memperkenalkan diri, materi terkunci, hitung mundur, gagal, coba lagi, verifikasi berhasil, "Selamat datang di PPNC Unstoppable Indonesia".
@@ -34,13 +34,13 @@ Status: **storyboard revisi 5, suara RAJAWALI sudah dipilih** (8 Des 2026). Lang
 | 08 | Gagal. |
 | 09 | Teriakkan lagi: PPNC! |
 | 09b | Lebih keras! *(cadangan, hanya kalau teriakan kedua kurang keras)* |
-| 11 | Gerbang 2. |
+| 11 | Selanjutnya, dengan lebih keras lagi. |
 | 12 | Jawab UNSTOPPABLE saat saya berkata PPNC. |
 | 13 | Anda siap? |
 | 14 | PPNC! |
 | 15 | Suara terkonfirmasi. |
 | 16 | Sekarang saya akan memindai wajah anda. |
-| 18 | Wajah pemimpin NC terverifikasi. |
+| 18 | Wajah pemimpin NC terverifikasi. *(NC lafal Inggris: tulis `N.C.` di naskah suara)* |
 | 19 | Membuka seluruh sistem. |
 | 20 | Selamat, sistem PPNC UNSTOPPABLE INDONESIA berhasil dibuka. |
 | 21 | Welcome leaders! |
@@ -52,5 +52,6 @@ Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 10 Verified (efek suara), 17 p
 Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang tersambung ke proyektor dan mic:
 - Lingkaran pita cahaya digambar dengan canvas, mengikuti level audio dari suara AI saat AI bicara, dan dari mic (Web Audio API) saat mendengarkan peserta.
 - Saat shot 06 dibacakan, mic mengukur kebisingan ruangan sebagai titik nol.
-- Gerbang 2 memakai Web Speech API (`id-ID`/`en-US`) untuk menangkap kata "unstoppable" sebagai bonus. Yang menentukan lolos tetap kerasnya suara.
+- Shot 14 (panggil-jawab) memakai Web Speech API (`id-ID`/`en-US`) untuk menangkap kata "unstoppable" sebagai bonus. Yang menentukan lolos tetap kerasnya suara.
+- **Harus bisa offline:** semua aset (suara, musik, efek, font) disimpan lokal di satu folder; jangan memuat apa pun dari CDN. Web Speech API butuh internet, jadi kalau offline bonus "unstoppable" otomatis dimatikan tanpa error.
 - Kontrol operator: Spasi = lanjut, L = paksa lolos, G = paksa gagal, R = ulang shot, M = matikan mic (opening berjalan otomatis seperti video).
