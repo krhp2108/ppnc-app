@@ -1,6 +1,6 @@
 # Opening PPNC · RAJAWALI AI
 
-Status: **storyboard revisi 4 disetujui, dijeda sebelum render** (8 Des 2026). Langkah berikutnya: membuat suara RAJAWALI AI di ElevenLabs, memilih musik, lalu membangun aplikasi opening.
+Status: **storyboard revisi 5, suara RAJAWALI sudah dipilih** (8 Des 2026). Langkah berikutnya: membuat semua kalimat naskah dengan suara versi J, memilih musik, lalu membangun aplikasi opening.
 
 - `storyboard.html`: storyboard lengkap, 21 shot dengan rasio 4:3 dan lingkaran pita cahaya yang bergerak. Bisa dibuka langsung di browser.
 - `referensi/sheet_1..4.jpg`: contact sheet video opening PPNC tahun lalu (1:44). Alurnya: logo, inti energi, "TRS AI" memperkenalkan diri, materi terkunci, hitung mundur, gagal, coba lagi, verifikasi berhasil, "Selamat datang di PPNC Unstoppable Indonesia".
@@ -9,6 +9,7 @@ Status: **storyboard revisi 4 disetujui, dijeda sebelum render** (8 Des 2026). L
 ## Keputusan yang sudah final
 
 - Nama AI: **RAJAWALI AI**. Suaranya berat dan tenang, ala sistem keamanan (ElevenLabs, sudah tersambung di akun pemilik).
+- **Suara dipilih (8 Des, versi J):** voice **Bambang** (`j7n5yC6BN3oA2ZIWImty`), model `eleven_v4`, dengan tag di awal kalimat `[robotic AI voice, measured steady pace, subtle warmth and quiet pride]`. Tulis "AI" sebagai `A.I.` supaya dibaca lafal Inggris. **Jangan menaruh tag di tengah kalimat atau memakai tanda kutip di dalam tag**, karena tag bisa ikut terbaca atau menimbulkan jeda. Efek robot tambahan (metalik, gema) dipasang di halaman opening, bukan di ElevenLabs.
 - Layar acara **4:3**.
 - **Satu layar = satu kalimat.** Teks selalu di sepertiga atas layar dan lingkaran di tengah bawah. Keduanya tidak boleh bertumpuk.
 - Lingkaran memakai warna merah PPNC (#E0263F) dan putih, bukan ungu.
