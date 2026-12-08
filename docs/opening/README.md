@@ -1,6 +1,6 @@
 # Opening PPNC · RAJAWALI AI
 
-Status: **storyboard revisi 6, suara RAJAWALI sudah dipilih** (8 Des 2026). Langkah berikutnya: membuat semua kalimat naskah dengan suara versi J, memilih musik, lalu membangun aplikasi opening.
+Status: **storyboard revisi 7, suara RAJAWALI sudah dipilih** (8 Des 2026). Langkah berikutnya: membuat semua kalimat naskah dengan suara versi J, memilih musik, lalu membangun aplikasi opening.
 
 - `storyboard.html`: storyboard lengkap, 21 shot dengan rasio 4:3 dan lingkaran pita cahaya yang bergerak. Bisa dibuka langsung di browser.
 - `referensi/sheet_1..4.jpg`: contact sheet video opening PPNC tahun lalu (1:44). Alurnya: logo, inti energi, "TRS AI" memperkenalkan diri, materi terkunci, hitung mundur, gagal, coba lagi, verifikasi berhasil, "Selamat datang di PPNC Unstoppable Indonesia".
@@ -12,7 +12,7 @@ Status: **storyboard revisi 6, suara RAJAWALI sudah dipilih** (8 Des 2026). Lang
 - **Suara dipilih (8 Des, versi J):** voice **Bambang** (`j7n5yC6BN3oA2ZIWImty`), model `eleven_v4`, dengan tag di awal kalimat `[robotic AI voice, measured steady pace, subtle warmth and quiet pride]`. Tulis "AI" sebagai `A.I.` supaya dibaca lafal Inggris. **Jangan menaruh tag di tengah kalimat atau memakai tanda kutip di dalam tag**, karena tag bisa ikut terbaca atau menimbulkan jeda. Efek robot tambahan (metalik, gema) dipasang di halaman opening, bukan di ElevenLabs.
   - **PPNC** ditulis `Pe-pe-en-si` di naskah suara (P lafal Indonesia, NC lafal Inggris). **NC** ditulis `en-si`.
   - Kalimat perintah memakai tag yang sama (energi tidak dinaikkan).
-  - **Kalimat sangat pendek** (Gagal., Lebih keras!, Anda siap?, PPNC!) dibuat **tanpa tag**, karena pada kalimat pendek tag cenderung ikut terbaca.
+  - **Kalimat sangat pendek** (Lebih keras!, Anda siap?, PPNC!) dibuat **tanpa tag**, karena pada kalimat pendek tag cenderung ikut terbaca.
   - Akun ElevenLabs masih paket gratis: maksimal sekitar 3 kalimat per menit.
 - Layar acara **4:3**.
 - **Satu layar = satu kalimat.** Teks selalu di sepertiga atas layar dan lingkaran di tengah bawah. Keduanya tidak boleh bertumpuk.
@@ -35,7 +35,6 @@ Status: **storyboard revisi 6, suara RAJAWALI sudah dipilih** (8 Des 2026). Lang
 | 05 | Sebelum memulai PPNC, saya perlu memastikan identitas anda semua. |
 | 06 | Verifikasi suara diperlukan. |
 | 07 | Teriakkan: PPNC! |
-| 08 | Gagal. |
 | 09 | Teriakkan lagi: PPNC! |
 | 09b | Lebih keras! *(cadangan, hanya kalau teriakan kedua kurang keras)* |
 | 11 | Selanjutnya, dengan lebih keras lagi. |
@@ -49,7 +48,7 @@ Status: **storyboard revisi 6, suara RAJAWALI sudah dipilih** (8 Des 2026). Lang
 | 20 | Selamat, sistem PPNC UNSTOPPABLE INDONESIA berhasil dibuka. |
 | 21 | Welcome leaders! |
 
-Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 10 Verified (efek suara), 17 pindai wajah (bunyi pindai).
+Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah jawab "tet-tot", tidak diucapkan), 10 Verified (efek suara), 17 pindai wajah (bunyi pindai).
 
 ## Rencana teknis
 
@@ -58,4 +57,5 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Saat shot 06 dibacakan, mic mengukur kebisingan ruangan sebagai titik nol.
 - Shot 14 (panggil-jawab) memakai Web Speech API (`id-ID`/`en-US`) untuk menangkap kata "unstoppable" sebagai bonus. Yang menentukan lolos tetap kerasnya suara.
 - **Harus bisa offline:** semua aset (suara, musik, efek, font) disimpan lokal di satu folder; jangan memuat apa pun dari CDN. Web Speech API butuh internet, jadi kalau offline bonus "unstoppable" otomatis dimatikan tanpa error.
+- Efek suara pendek (tet-tot gagal, ding lolos, bunyi pindai) dibuat langsung dengan Web Audio (oscillator), tanpa file dan tanpa kredit ElevenLabs. Tet-tot: dua nada square/sawtooth turun, misalnya sekitar 330 Hz lalu 220 Hz, masing-masing ±0,35 detik.
 - Kontrol operator: Spasi = lanjut, L = paksa lolos, G = paksa gagal, R = ulang shot, M = matikan mic (opening berjalan otomatis seperti video).
