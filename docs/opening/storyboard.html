@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard Opening PPNC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pre-production shot list for a live stage show: hushed, precise, then explosive.
+   IDEA: the 4:3 stage screen itself, one sentence at a time: black field, the living ribbon ring, one clean line of text above it.
+   PICTURE: the ribbon ring drawn live in every shot; a full-screen scan line for facial verification; a red FAILED plate.
+   COLOUR and TYPE: black stage, white-hot ribbon edged in PPNC red, green only for "verified"; Montserrat wide-tracked captions, Sora headings.
+   LAYOUT: title + ring spec, then numbered shots in a two-column grid (frame, then the one sentence and a short note), then hari-H plan. */
+:root{color-scheme:dark;--bg:#060508;--panel:#110e14;--ink:#f3eef2;--mute:#a69aa6;--line:#28202c;--red:#e0263f;--red2:#ff5a6e;--ok:#2fd38a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#330a14,transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:clamp(28px,5vw,60px) 0 10px}
+.eyebrow{font:700 12px Sora;letter-spacing:.14em;color:var(--red2);text-transform:uppercase}
+.hero h1{font-size:clamp(30px,5.5vw,48px);font-weight:800;margin:10px 0 12px;text-wrap:balance}
+.hero p{max-width:70ch;color:#d9cfd8;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.facts span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;font-size:14px}
+</style>
+<header class="wrap hero">
+  <div class="eyebrow">Storyboard · revisi 4 · sebelum render</div>
+  <h1>Opening PPNC: RAJAWALI AI memverifikasi para pemimpin</h1>
+  <p>Satu layar = satu kalimat. Setiap shot di bawah ini adalah satu kalimat yang nanti dibacakan suara RAJAWALI AI dari ElevenLabs. Teks selalu berada di atas lingkaran, tidak pernah menumpuk di atasnya.</p>
+  <div class="facts"><span>Rasio layar 4:3</span><span>21 shot · ± 2:15 menit</span><span>Dijalankan dari laptop + mic</span><span>Suara AI berat · ElevenLabs</span></div>
+</header>
+
+<style>
+.frame{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000;border:1px solid #221a26;box-shadow:0 18px 44px -24px rgba(224,38,63,.45);container-type:inline-size}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%}
+.frame .txt{position:absolute;left:8%;right:8%;top:9%;height:20%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 3.4cqw/1.55 Montserrat,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 12px rgba(255,255,255,.35);text-wrap:balance}
+.frame .txt.lg{font-size:5cqw;font-weight:600;letter-spacing:.18em}
+.frame .low{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:500 2.6cqw Montserrat;letter-spacing:.3em;text-transform:uppercase;color:#ff9aa8}
+.frame .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.plate{font:700 5cqw Montserrat;letter-spacing:.22em;color:#fff;background:#d81f37;padding:1.4cqw 3.4cqw;border-radius:4px;box-shadow:0 0 40px rgba(224,38,63,.8)}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ff5a6e 15%,#fff 50%,#ff5a6e 85%,transparent);box-shadow:0 0 18px 4px rgba(255,90,110,.6);animation:sweep 6s ease-in-out infinite}
+.scanline::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:14cqw;background:linear-gradient(to top,rgba(224,38,63,.18),transparent)}
+@keyframes sweep{0%,100%{top:0}50%{top:calc(100% - 2px)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,90,110,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,110,.06) 1px,transparent 1px);background-size:8cqw 8cqw}
+.spec{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,3vw,34px);align-items:center;padding:24px 0 30px}
+@media(max-width:760px){.spec{grid-template-columns:minmax(0,1fr)}}
+.spec h2{font-size:clamp(22px,3vw,30px);margin-bottom:10px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin-top:12px}
+.modes button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;font:600 14px system-ui;cursor:pointer;min-height:44px}
+.modes button small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.modes button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.modes button:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+</style>
+<section class="wrap">
+  <div class="spec">
+    <div class="frame" id="demo"><canvas data-mode="speak"></canvas><div class="txt" id="demoTxt">Verifikasi suara diperlukan.</div></div>
+    <div>
+      <h2>Lingkaran pita cahaya</h2>
+      <p style="margin:0">Beberapa pita cahaya tipis bertumpuk menjadi satu lingkaran yang meliuk dan berpendar: putih menyala di tengah, merah PPNC di tepinya. Lingkaran selalu di tengah bawah layar dan teks di sepertiga atas, sehingga keduanya tidak pernah bertumpuk. Ketuk tiap keadaan:</p>
+      <div class="modes" role="group" aria-label="Keadaan lingkaran">
+        <button data-m="idle" data-t="">Standby<small>bernapas pelan</small></button>
+        <button data-m="speak" data-t="Verifikasi suara diperlukan." aria-pressed="true">AI bicara<small>meliuk ikut suara AI</small></button>
+        <button data-m="listen" data-t="Teriakkan: PPNC!">Mendengar<small>mengembang ikut teriakan</small></button>
+        <button data-m="ok" data-t="Verified.">Berhasil<small>menyala hijau</small></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:26px 22px;padding:8px 0 10px}
+.shot{scroll-margin-top:20px}
+.shot .info{margin-top:10px}
+.shot .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.shot .no{font:800 15px Sora;color:var(--red2)}
+.shot .t{font:600 13px Sora;color:var(--mute)}
+.tag{display:inline-block;font:700 10px Sora;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:#2a1018;color:var(--red2)}
+.tag.live{background:var(--red);color:#fff}
+.tag.ok{background:#0f2a1f;color:var(--ok)}
+.tag.fx{background:#1c1a2a;color:#c9c2ff}
+.line{font:500 16px/1.4 Montserrat,sans-serif;color:#fff;margin:6px 0 4px}
+.line.none{color:var(--mute);font-style:italic;font-size:14px}
+.crowd{color:var(--red2);font:italic 500 14px Montserrat}
+.note{font-size:14px;color:#cfc4ce;margin:4px 0 0}
+.act{border-top:1px solid var(--line);padding:26px 0 4px;margin-top:10px}
+.act h2{font-size:clamp(18px,2.4vw,22px)}
+.act p{margin:4px 0 0;color:var(--mute);font-size:14px}
+</style>
+<main class="wrap">
+<p class="mute small" style="margin:0">Gambar adalah sketsa susunan layar, bukan hasil render. Teks <span style="color:var(--red2);font-style:italic">merah miring</span> adalah jawaban peserta, bukan suara AI.</p>
+
+<div class="act"><h2>Babak 1 · Sistem bangun</h2></div>
+<div class="shots">
+  <article class="shot"><div class="frame"><canvas data-mode="idle"></canvas></div>
+    <div class="info"><div class="head"><span class="no">01</span><span class="t">Sebelum mulai</span><span class="tag">Loop</span></div><p class="line none">Tanpa suara AI</p><p class="note">Lingkaran redup bernapas pelan selama peserta masuk. Operator menekan Spasi untuk mulai.</p></div></article>
+  <article class="shot"><div class="frame"><div class="center"><span style="font:800 15cqw Sora;color:#e0263f;letter-spacing:.04em;text-shadow:0 0 30px rgba(224,38,63,.7)">PPNC</span><span style="font:600 3.4cqw Montserrat;letter-spacing:.5em;color:#fff">INDONESIA</span></div></div>
+    <div class="info"><div class="head"><span class="no">02</span><span class="t">0:00</span><span class="tag fx">Render</span></div><p class="line none">Tanpa suara AI · musik masuk</p><p class="note">PPNC INDONESIA menyala lewat glitch, lalu terurai menjadi garis cahaya yang membentuk lingkaran.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt lg">Sistem aktif.</div></div>
+    <div class="info"><div class="head"><span class="no">03</span><span class="t">0:08</span><span class="tag">Suara AI</span></div><p class="line">“Sistem aktif.”</p><p class="note">Lingkaran menyala penuh tepat di kata “aktif”.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Halo, saya adalah Rajawali AI.</div></div>
+    <div class="info"><div class="head"><span class="no">04</span><span class="t">0:12</span><span class="tag">Suara AI</span></div><p class="line">“Halo, saya adalah RAJAWALI AI.”</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Sebelum memulai PPNC, saya perlu memastikan identitas anda semua.</div></div>
+    <div class="info"><div class="head"><span class="no">05</span><span class="t">0:17</span><span class="tag">Suara AI</span></div><p class="line">“Sebelum memulai PPNC, saya perlu memastikan identitas anda semua.”</p><p class="note">Jeda 2 detik setelahnya supaya ruangan ikut menunggu.</p></div></article>
+</div>
+
+<div class="act"><h2>Babak 2 · Verifikasi suara</h2><p>Mic aktif. Saat shot 06 dibacakan, mic diam-diam mengukur kebisingan ruangan sebagai titik nol.</p></div>
+<div class="shots">
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Verifikasi suara diperlukan.</div></div>
+    <div class="info"><div class="head"><span class="no">06</span><span class="t">0:26</span><span class="tag">Suara AI</span></div><p class="line">“Verifikasi suara diperlukan.”</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="listen"></canvas><div class="txt lg">Teriakkan: PPNC!</div></div>
+    <div class="info"><div class="head"><span class="no">07</span><span class="t">0:30</span><span class="tag live">Mic</span></div><p class="line">“Teriakkan: PPNC!”</p><p class="crowd">(PPNC!)</p><p class="note">Lingkaran mengembang mengikuti teriakan selama 4 detik.</p></div></article>
+  <article class="shot"><div class="frame"><div class="center"><span class="plate">GAGAL</span></div></div>
+    <div class="info"><div class="head"><span class="no">08</span><span class="t">0:36</span><span class="tag">Suara AI</span></div><p class="line">“Gagal.”</p><p class="note">Lingkaran hilang dan diganti pelat merah GAGAL dengan bunyi <i>buzzer</i>. Teriakan pertama selalu gagal, sesuai naskah.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="listen"></canvas><div class="txt lg">Teriakkan lagi: PPNC!</div></div>
+    <div class="info"><div class="head"><span class="no">09</span><span class="t">0:40</span><span class="tag live">Mic</span></div><p class="line">“Teriakkan lagi: PPNC!”</p><p class="crowd">(PPNC!!)</p><p class="note">Lolos kalau lebih keras dari teriakan pertama. Kalau belum, AI berkata “Lebih keras!” dan memberi satu kesempatan lagi.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="ok"></canvas><div class="txt lg" style="color:#9dffcc">Verified.</div></div>
+    <div class="info"><div class="head"><span class="no">10</span><span class="t">0:47</span><span class="tag ok">Lolos</span></div><p class="line none">Tanpa suara AI · efek suara “lolos”</p><p class="note">Tulisan VERIFIED dengan bunyi “jawaban benar”. Lingkaran menyala hijau sesaat, lalu kembali merah.</p></div></article>
+</div>
+
+<div class="act"><h2>Babak 3 · Gerbang 2</h2></div>
+<div class="shots">
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt lg">Gerbang 2.</div></div>
+    <div class="info"><div class="head"><span class="no">11</span><span class="t">0:52</span><span class="tag">Suara AI</span></div><p class="line">“Gerbang 2.”</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Jawab Unstoppable saat saya berkata PPNC.</div></div>
+    <div class="info"><div class="head"><span class="no">12</span><span class="t">0:55</span><span class="tag">Suara AI</span></div><p class="line">“Jawab UNSTOPPABLE saat saya berkata PPNC.”</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt lg">Anda siap?</div></div>
+    <div class="info"><div class="head"><span class="no">13</span><span class="t">1:00</span><span class="tag">Suara AI</span></div><p class="line">“Anda siap?”</p><p class="note">Jeda 2 detik, biarkan peserta menjawab.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="listen"></canvas><div class="txt lg">PPNC!</div><div class="low">“Unstoppable” · terdengar ✓</div></div>
+    <div class="info"><div class="head"><span class="no">14</span><span class="t">1:04</span><span class="tag live">Mic</span></div><p class="line">“PPNC!”</p><p class="crowd">(UNSTOPPABLE!)</p><p class="note">Kalau pengenal suara Chrome menangkap kata “unstoppable”, muncul “terdengar ✓” di bawah lingkaran. Yang menentukan tetap kerasnya suara.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="ok"></canvas><div class="txt">Suara terkonfirmasi.</div></div>
+    <div class="info"><div class="head"><span class="no">15</span><span class="t">1:10</span><span class="tag ok">Lolos</span></div><p class="line">“Suara terkonfirmasi.”</p></div></article>
+</div>
+
+<div class="act"><h2>Babak 4 · Pindai wajah & terbuka</h2></div>
+<div class="shots">
+  <article class="shot"><div class="frame"><canvas data-mode="speak"></canvas><div class="txt">Sekarang saya akan memindai wajah anda.</div></div>
+    <div class="info"><div class="head"><span class="no">16</span><span class="t">1:14</span><span class="tag">Suara AI</span></div><p class="line">“Sekarang saya akan memindai wajah anda.”</p></div></article>
+  <article class="shot"><div class="frame"><div class="grid"></div><div class="scanline"></div><div class="txt lg">Facial verification</div><div class="low">Memindai… 68%</div></div>
+    <div class="info"><div class="head"><span class="no">17</span><span class="t">1:19</span><span class="tag fx">Animasi</span></div><p class="line none">Tanpa suara AI · bunyi pindai elektronik</p><p class="note">Satu garis cahaya merah menyapu pelan seluruh layar dari atas ke bawah lalu naik lagi, dua kali bolak-balik (± 12 detik). Persentase di bawah naik sampai 100%.</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="ok"></canvas><div class="txt">Wajah pemimpin NC terverifikasi.</div></div>
+    <div class="info"><div class="head"><span class="no">18</span><span class="t">1:32</span><span class="tag ok">Lolos</span></div><p class="line">“Wajah pemimpin NC terverifikasi.”</p></div></article>
+  <article class="shot"><div class="frame"><canvas data-mode="ok"></canvas><div class="txt">Membuka seluruh sistem.</div><div class="low" style="color:#9dffcc">Unlocked</div></div>
+    <div class="info"><div class="head"><span class="no">19</span><span class="t">1:37</span><span class="tag fx">Unlocked</span></div><p class="line">“Membuka seluruh sistem.”</p><p class="note">Gembok cahaya terbuka dengan bunyi klik berat, lalu lingkaran mengembang memenuhi layar dan pecah menjadi cahaya merah.</p></div></article>
+</div>
+
+<div class="act"><h2>Babak 5 · Penutup</h2></div>
+<div class="shots">
+  <article class="shot"><div class="frame"><div class="txt" style="top:34%;height:32%">Selamat, sistem PPNC Unstoppable Indonesia berhasil dibuka.</div></div>
+    <div class="info"><div class="head"><span class="no">20</span><span class="t">1:45</span><span class="tag">Suara AI</span></div><p class="line">“Selamat, sistem PPNC UNSTOPPABLE INDONESIA berhasil dibuka.”</p></div></article>
+  <article class="shot"><div class="frame"><div class="center"><span style="font:600 7.4cqw/1.2 Montserrat;letter-spacing:.16em;color:#fff;text-shadow:0 0 30px rgba(224,38,63,.9)">WELCOME<br>LEADERS!</span></div></div>
+    <div class="info"><div class="head"><span class="no">21</span><span class="t">1:52, lalu diam</span><span class="tag">Suara AI</span></div><p class="line">“Welcome leaders!”</p><p class="note">Muncul bersamaan dengan puncak musik, dan tetap di layar sampai MC naik panggung.</p></div></article>
+</div>
+</main>
+
+<style>
+.band{border-top:1px solid var(--line);margin-top:30px;padding:clamp(28px,4vw,48px) 0}
+.band h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px 18px}
+.card h3{font-size:16px;margin-bottom:8px;color:var(--red2)}
+.card ul,.card ol{margin:0;padding-left:18px}.card li{margin:5px 0}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid #4a3a4a;border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#1c141f}
+</style>
+<section class="wrap band">
+  <h2>Cara kerjanya di hari H</h2>
+  <div class="cols">
+    <div class="card"><h3>Bukan video biasa</h3><p style="margin:0">Opening dijalankan sebagai aplikasi layar penuh di Chrome, pada laptop yang tersambung ke proyektor 4:3. Lingkaran digambar langsung dan bergerak mengikuti suara AI dan mic.</p></div>
+    <div class="card"><h3>Kontrol operator</h3><ul><li><kbd>Spasi</kbd> mulai / lanjut</li><li><kbd>L</kbd> paksa lolos · <kbd>G</kbd> paksa gagal</li><li><kbd>R</kbd> ulang shot</li><li><kbd>M</kbd> matikan mic, opening jalan otomatis seperti video</li></ul></div>
+    <div class="card"><h3>Sudah diputuskan</h3><ul><li>Pindai wajah tanpa kamera: hanya garis pemindai.</li><li>“Verified” cukup tulisan + efek suara lolos.</li><li>“Welcome leaders!” diucapkan suara RAJAWALI AI.</li></ul></div>
+  </div>
+</section>
+
+<footer class="wrap" style="padding:0 0 40px"><p class="mute small">Referensi: video opening PPNC tahun lalu dan rekaman lingkaran verifikasi suara yang kamu kirim.</p></footer>
+
+<script>
+{
+const canvases=[...document.querySelectorAll('.frame canvas')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const palettes={
+  idle:['255,255,255','224,38,63','255,90,110'],
+  speak:['255,255,255','255,90,110','224,38,63','255,170,185'],
+  listen:['255,255,255','224,38,63','255,60,90','255,140,160'],
+  ok:['255,255,255','47,211,138','160,255,210','255,90,110']
+};
+function draw(c,t){
+  const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+  if(!W||!H)return;
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const x=c.getContext('2d'),m=c.dataset.mode||'speak',pal=palettes[m];
+  x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const cx=W/2,cy=H*.62,R=Math.min(W,H)*.2;
+  const base={idle:.04,speak:.09,listen:.17,ok:.06}[m];
+  const amp=base*(m==='speak'?(.6+.4*Math.abs(Math.sin(t*2.3))):m==='listen'?(.7+.3*Math.abs(Math.sin(t*5))):1);
+  const breathe=m==='idle'?.55+.25*Math.sin(t*1.1):1;
+  x.globalCompositeOperation='lighter';
+  for(let k=0;k<7;k++){
+    const col=pal[k%pal.length],f1=2+k%3,f2=3+(k*2)%5,ph=k*1.7,sp=.6+k*.13;
+    x.beginPath();
+    for(let i=0;i<=180;i++){
+      const a=i/180*Math.PI*2;
+      const rr=R*(1+amp*(Math.sin(a*f1+t*sp+ph)*.6+Math.sin(a*f2-t*sp*1.3+ph)*.4));
+      const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;
+      if(i)x.lineTo(px,py);else x.moveTo(px,py);
+    }
+    x.closePath();
+    x.lineWidth=Math.max(1,R*(k%2?.03:.11));
+    x.strokeStyle=`rgba(${col},${(k%2?.75:.3)*breathe})`;
+    x.shadowColor=`rgba(${col},${.9*breathe})`;x.shadowBlur=R*.35;
+    x.stroke();
+  }
+  x.shadowBlur=0;
+}
+const vis=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target)}));
+canvases.forEach(c=>io.observe(c));
+const t0=performance.now();
+function loop(now){const t=(now-t0)/1000;vis.forEach(c=>draw(c,t));if(!reduce)requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+if(reduce)setTimeout(()=>canvases.forEach(c=>draw(c,2)),300);
+const demo=document.querySelector('#demo canvas');
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  demo.dataset.mode=b.dataset.m;document.getElementById('demoTxt').textContent=b.dataset.t;
+  if(reduce)draw(demo,2);
+}));
+}
+</script>
+</body>
+</html>

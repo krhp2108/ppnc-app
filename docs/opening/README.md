@@ -1,0 +1,55 @@
+# Opening PPNC · RAJAWALI AI
+
+Status: **storyboard revisi 4 disetujui, dijeda sebelum render** (8 Des 2026). Langkah berikutnya: membuat suara RAJAWALI AI di ElevenLabs, memilih musik, lalu membangun aplikasi opening.
+
+- `storyboard.html`: storyboard lengkap, 21 shot dengan rasio 4:3 dan lingkaran pita cahaya yang bergerak. Bisa dibuka langsung di browser.
+- `referensi/sheet_1..4.jpg`: contact sheet video opening PPNC tahun lalu (1:44). Alurnya: logo, inti energi, "TRS AI" memperkenalkan diri, materi terkunci, hitung mundur, gagal, coba lagi, verifikasi berhasil, "Selamat datang di PPNC Unstoppable Indonesia".
+- `referensi/lingkaran-*.jpg`: referensi lingkaran verifikasi suara dari konser. Bentuknya beberapa pita cahaya tipis bertumpuk dan meliuk, putih di tengah dengan tepi berwarna. Ada juga pelat merah "FAILED" dan teks kapital tipis berjarak lebar di atas lingkaran.
+
+## Keputusan yang sudah final
+
+- Nama AI: **RAJAWALI AI**. Suaranya berat dan tenang, ala sistem keamanan (ElevenLabs, sudah tersambung di akun pemilik).
+- Layar acara **4:3**.
+- **Satu layar = satu kalimat.** Teks selalu di sepertiga atas layar dan lingkaran di tengah bawah. Keduanya tidak boleh bertumpuk.
+- Lingkaran memakai warna merah PPNC (#E0263F) dan putih, bukan ungu.
+- Ajakan ke peserta selalu memakai kata "lebih keras", bukan "semangat".
+- Teriakan pertama **selalu gagal** (sesuai naskah). Teriakan kedua lolos kalau lebih keras dari yang pertama. Kalau masih kurang, AI berkata "Lebih keras!" dan memberi satu kesempatan lagi, lalu sistem otomatis meloloskan.
+- "Verified" **tidak diucapkan**: cukup tulisan dan efek suara lolos/benar.
+- "Welcome leaders!" **diucapkan** suara AI.
+- Pindai wajah **tanpa kamera**: satu garis cahaya merah menyapu pelan seluruh layar dari atas ke bawah lalu naik lagi, dua kali, dengan tulisan FACIAL VERIFICATION dan persentase.
+- Tanpa file logo: memakai tulisan PPNC INDONESIA.
+- Musik: trailer sinematik bebas royalti yang menggelegar (braam + drum).
+- Tagline: **Unstoppable Indonesia**. Panggil-jawab: AI "PPNC!", peserta "UNSTOPPABLE!".
+
+## Naskah suara (yang dibacakan ElevenLabs, satu file per baris)
+
+| Shot | Kalimat |
+|---|---|
+| 03 | Sistem aktif. |
+| 04 | Halo, saya adalah RAJAWALI AI. |
+| 05 | Sebelum memulai PPNC, saya perlu memastikan identitas anda semua. |
+| 06 | Verifikasi suara diperlukan. |
+| 07 | Teriakkan: PPNC! |
+| 08 | Gagal. |
+| 09 | Teriakkan lagi: PPNC! |
+| 09b | Lebih keras! *(cadangan, hanya kalau teriakan kedua kurang keras)* |
+| 11 | Gerbang 2. |
+| 12 | Jawab UNSTOPPABLE saat saya berkata PPNC. |
+| 13 | Anda siap? |
+| 14 | PPNC! |
+| 15 | Suara terkonfirmasi. |
+| 16 | Sekarang saya akan memindai wajah anda. |
+| 18 | Wajah pemimpin NC terverifikasi. |
+| 19 | Membuka seluruh sistem. |
+| 20 | Selamat, sistem PPNC UNSTOPPABLE INDONESIA berhasil dibuka. |
+| 21 | Welcome leaders! |
+
+Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 10 Verified (efek suara), 17 pindai wajah (bunyi pindai).
+
+## Rencana teknis
+
+Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang tersambung ke proyektor dan mic:
+- Lingkaran pita cahaya digambar dengan canvas, mengikuti level audio dari suara AI saat AI bicara, dan dari mic (Web Audio API) saat mendengarkan peserta.
+- Saat shot 06 dibacakan, mic mengukur kebisingan ruangan sebagai titik nol.
+- Gerbang 2 memakai Web Speech API (`id-ID`/`en-US`) untuk menangkap kata "unstoppable" sebagai bonus. Yang menentukan lolos tetap kerasnya suara.
+- Kontrol operator: Spasi = lanjut, L = paksa lolos, G = paksa gagal, R = ulang shot, M = matikan mic (opening berjalan otomatis seperti video).

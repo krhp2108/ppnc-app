@@ -8,6 +8,8 @@ Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimp
 - `apps-script/` adalah server Google Apps Script yang menempel di Google Sheet "PPNC Indonesia". Tab Sheet-nya Peserta, Crew, Rundown, Config. Urutan kolom dibaca berdasarkan posisi, jadi jangan ubah nama tab atau urutan kolom.
 - `dev/` berisi server lokal yang menjalankan `Code.js` dengan Sheet dan Drive tiruan (`npm run dev` → http://localhost:8787).
 - `docs/highlight-video.md` adalah panduan membuat video highlight dari cuplikan crew. **Baca dulu sebelum mengedit video.**
+- `docs/opening/` berisi opening interaktif RAJAWALI AI: storyboard final, naskah suara, dan keputusan.
+- `docs/STATUS.md` berisi progres terakhir dan langkah berikutnya. **Baca ini dulu di awal sesi baru.**
 
 ## Deploy
 
