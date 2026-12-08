@@ -420,7 +420,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.08-4</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.08-5</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -802,6 +802,14 @@ async function sync(){if(syncing||!token||$('#app').hidden||document.visibilityS
   try{const r=await call('sync',{rev:S.rev});if(!r.same)render()}catch(e){}finally{syncing=false}}
 setInterval(sync,6000);
 document.addEventListener('visibilitychange',sync);
+
+/* ---- versi baru: muat ulang tanpa memasang ulang ke Layar Utama ---- */
+const verOf=s=>(/Versi (\d{4}\.\d{2}\.\d{2}-\d+)/.exec(s)||[])[1]||'';
+const myVer=verOf($('#appVer').textContent);let verAt=0;
+async function checkVer(){if(Date.now()-verAt<60000||document.visibilityState!=='visible')return;verAt=Date.now();
+  try{const r=await fetch(location.pathname+'?cek='+Date.now(),{cache:'no-store'});const v=verOf(await r.text());
+    if(v&&v!==myVer){toast('Versi baru '+v+' dimuat…');setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(v)),900)}}catch(e){}}
+document.addEventListener('visibilitychange',checkVer);setTimeout(checkVer,4000);
 
 /* ---- boot ---- */
 (async()=>{
