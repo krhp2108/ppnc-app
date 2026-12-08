@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening PPNC · RAJAWALI AI</title>
+<style>
+:root{color-scheme:dark;--red:#e0263f;--red2:#ff5a6e;--ok:#2fd38a;--ink:#f3eef2;--mute:#a69aa6;--line:#2c2230;--panel:#120e15}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body.cursorless{cursor:none}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,133.333vh);aspect-ratio:4/3;background:#000;overflow:hidden;container-type:inline-size}
+#ring{position:absolute;inset:0;width:100%;height:100%}
+.txt{position:absolute;left:7%;right:7%;top:8%;height:22%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 3.6cqw/1.5 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.35);text-wrap:balance;opacity:0;transition:opacity .35s}
+.txt.on{opacity:1}
+.txt.lg{font-size:6.5cqw;font-weight:700;letter-spacing:.2em}
+.txt.xl{font-size:7.2cqw;font-weight:800;letter-spacing:.16em;text-shadow:0 0 30px rgba(224,38,63,.9),0 0 8px #fff}
+.txt.ok{color:#dfffee;text-shadow:0 0 18px rgba(47,211,138,.8)}
+.low{position:absolute;left:0;right:0;bottom:6%;text-align:center;font:600 2.4cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ff9aa8;opacity:0;transition:opacity .3s}
+.low.on{opacity:1}
+.low.listen::before{content:"";display:inline-block;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--red);margin-right:1.2cqw;vertical-align:.1cqw;animation:blink 1s steps(2) infinite}
+.low.ok{color:#9ff5c9}
+@keyframes blink{50%{opacity:.2}}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.plate{font:800 7cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.24em;color:#fff;background:#d81f37;padding:1.6cqw 4cqw 1.6cqw 5cqw;border-radius:.6cqw;box-shadow:0 0 60px rgba(224,38,63,.85);opacity:0;transform:scale(1.3);transition:opacity .12s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.plate.on{opacity:1;transform:scale(1)}
+.title{font:800 8.4cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.14em;color:#fff;text-align:center;line-height:1.05;opacity:0;position:relative}
+.title small{display:block;font-size:.42em;letter-spacing:.62em;color:var(--red2);margin-top:1.6cqw;font-weight:600}
+.title.on{animation:glitch 2.6s steps(1) forwards}
+.title.out{opacity:0!important;filter:blur(18px);transform:scale(1.25);transition:all 1.2s ease-in}
+.title.on::before,.title.on::after{content:attr(data-t);position:absolute;inset:0;white-space:pre-line}
+.title.on::before{color:var(--red);transform:translate(-.6cqw,0);clip-path:inset(10% 0 55% 0);animation:gl1 .9s steps(2) 3}
+.title.on::after{color:#fff;transform:translate(.5cqw,0);clip-path:inset(60% 0 8% 0);animation:gl2 .7s steps(2) 4}
+@keyframes glitch{0%{opacity:0}6%{opacity:1}9%{opacity:.1}13%{opacity:1}20%{opacity:.4}24%,100%{opacity:1}}
+@keyframes gl1{0%{clip-path:inset(10% 0 70% 0)}50%{clip-path:inset(55% 0 20% 0)}100%{clip-path:inset(0 0 100% 0)}}
+@keyframes gl2{0%{clip-path:inset(70% 0 5% 0)}50%{clip-path:inset(20% 0 60% 0)}100%{clip-path:inset(100% 0 0 0)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,90,110,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,110,.07) 1px,transparent 1px);background-size:6cqw 6cqw;opacity:0;transition:opacity .6s}
+.grid.on{opacity:1}
+.scan{position:absolute;left:0;right:0;height:3px;top:0;background:linear-gradient(90deg,transparent,#ff5a6e 15%,#fff 50%,#ff5a6e 85%,transparent);box-shadow:0 0 22px 5px rgba(255,90,110,.6);opacity:0}
+.scan.on{opacity:1}
+.scan::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:14cqw;background:linear-gradient(to top,rgba(224,38,63,.2),transparent)}
+.scan.up::after{bottom:auto;top:3px;background:linear-gradient(to bottom,rgba(224,38,63,.2),transparent)}
+
+/* operator HUD */
+#hud{position:fixed;left:10px;bottom:10px;z-index:5;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#c9bfc8;background:rgba(10,8,12,.78);border:1px solid #2c2230;border-radius:8px;padding:8px 10px;max-width:min(560px,calc(100vw - 20px));pointer-events:none}
+#hud b{color:#fff}
+#hud .k{color:#ff9aa8}
+#hud.hide{display:none}
+#meter{height:6px;background:#2a1f2c;border-radius:3px;margin-top:5px;overflow:hidden;position:relative}
+#meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2fd38a,#ffd23f,#e0263f);width:0}
+#toast{position:fixed;right:12px;top:12px;z-index:6;background:#1d1420;border:1px solid #4a2a34;color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+
+/* setup panel */
+#setup{position:fixed;inset:0;z-index:10;overflow:auto;background:radial-gradient(900px 500px at 80% -10%,#330a14,transparent 60%),#070509f2}
+#setup.hide{display:none}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1{font:800 clamp(24px,4vw,34px)/1.15 system-ui,sans-serif;margin:6px 0 6px}
+h2{font:700 17px system-ui,sans-serif;margin:0 0 10px;color:var(--red2)}
+.eyebrow{font:700 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--red2)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px 18px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:600 14px system-ui;border:1px solid #47323d;background:#1e1520;color:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--red2)}
+button.primary{background:var(--red);border-color:var(--red);font-size:16px;padding:12px 22px}
+button.sm{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px}
+button:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 6px;border-top:1px solid #241b27;vertical-align:middle}
+td.id{font:700 13px ui-monospace,monospace;color:var(--red2);width:44px}
+td.st{width:120px;font-size:12px}
+.okc{color:var(--ok)}.warn{color:#ffd23f}.bad{color:#ff7a88}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}
+.sliders label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+.sliders input{grid-column:1/-1;width:100%;accent-color:var(--red)}
+.sliders output{color:#fff;font:600 13px ui-monospace,monospace}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid #4a3a4a;border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#1c141f}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px;font-size:14px}
+select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323d;border-radius:8px;padding:7px}
+#micbar{flex:1;min-width:160px;height:10px;background:#2a1f2c;border-radius:5px;overflow:hidden;position:relative}
+#micbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2fd38a,#ffd23f,#e0263f);width:0}
+#log{font:12px ui-monospace,monospace;color:#cbbfca;white-space:pre-wrap;margin-top:8px;max-height:140px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="ring"></canvas>
+  <div class="grid" id="grid"></div>
+  <div class="scan" id="scan"></div>
+  <div class="txt" id="txt"></div>
+  <div class="center"><div class="title" id="title" data-t="PPNC&#10;INDONESIA">PPNC<br>INDONESIA</div></div>
+  <div class="center"><div class="plate" id="plate">GAGAL</div></div>
+  <div class="low" id="low"></div>
+</div>
+
+<div id="hud" class="hide"></div>
+<div id="toast"></div>
+
+<section id="setup" aria-label="Persiapan opening">
+<div class="wrap">
+  <div class="eyebrow">Opening PPNC · uji coba</div>
+  <h1>RAJAWALI AI: persiapan operator</h1>
+  <p class="mute">Siapkan suara dan mic di sini, lalu tekan <b>Mulai</b>. Semua jalan offline begitu suara sudah tersimpan di laptop. Panel ini bisa dibuka lagi kapan saja dengan tombol <kbd>P</kbd>.</p>
+
+  <div class="card">
+    <h2>1 · Suara RAJAWALI</h2>
+    <p class="small mute" id="audioSummary"></p>
+    <div class="row">
+      <button id="btnFetch">Ambil semua suara dari ElevenLabs</button>
+      <button id="btnPick">Pilih file suara di laptop…</button>
+      <button id="btnSave">Simpan backup ke laptop (17 mp3)</button>
+      <button id="btnClear" class="sm">Hapus suara tersimpan</button>
+      <input type="file" id="filePick" accept="audio/*" multiple hidden>
+      <input type="file" id="fileOne" accept="audio/*" hidden>
+    </div>
+    <p class="small mute" style="margin:8px 0 0">"Ambil semua" butuh internet dan link ElevenLabs berlaku sampai <b>14.00 WIB, 8 Des</b>. Setelah berhasil, suara tersimpan permanen di Chrome laptop ini. Nama file backup: <code>ppnc-03.mp3</code>, <code>ppnc-09b.mp3</code>, dst. File dengan nama seperti itu otomatis masuk ke slot yang benar saat dipilih. Musik opsional: beri nama <code>ppnc-musik.mp3</code>.</p>
+    <div id="log"></div>
+    <table id="voiceTable" style="margin-top:10px"></table>
+  </div>
+
+  <div class="card">
+    <h2>2 · Mic</h2>
+    <div class="row">
+      <button id="btnMic">Nyalakan mic</button>
+      <select id="micSel" hidden></select>
+      <div id="micbar"><i></i></div>
+      <span id="micDbTxt" class="small mono">–</span>
+    </div>
+    <p class="small mute" style="margin:8px 0 0">Mic dibaca apa adanya (tanpa peredam bising dan tanpa penguat otomatis Chrome) supaya teriakan pertama dan kedua bisa dibandingkan. Titik nol ruangan diukur otomatis saat jeda setelah shot 05. Kalau mic dimatikan (<kbd>M</kbd>), opening tetap jalan seperti video: teriakan pertama gagal, sisanya lolos.</p>
+  </div>
+
+  <div class="card">
+    <h2>3 · Pengaturan</h2>
+    <div class="sliders" id="sliders"></div>
+  </div>
+
+  <div class="card">
+    <h2>Tombol operator</h2>
+    <div class="keys">
+      <div><kbd>Spasi</kbd> mulai / lanjut</div>
+      <div><kbd>L</kbd> paksa lolos</div>
+      <div><kbd>G</kbd> paksa gagal</div>
+      <div><kbd>R</kbd> ulang shot ini</div>
+      <div><kbd>←</kbd> shot sebelumnya</div>
+      <div><kbd>M</kbd> mic nyala / mati</div>
+      <div><kbd>F</kbd> layar penuh</div>
+      <div><kbd>H</kbd> info operator (level mic, hasil teriakan)</div>
+      <div><kbd>P</kbd> buka panel ini</div>
+      <div><kbd>0</kbd> kembali ke standby (shot 01)</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:20px">
+    <button class="primary" id="btnStart">Mulai (layar penuh)</button>
+    <button id="btnClose">Tutup panel</button>
+  </div>
+</div>
+</section>
+
+<script>
+"use strict";
+/* ========= data ========= */
+const ONLINE = {
+"03": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/auILzbsdTewPjcVBCqpS/LNUSVjviuzwHEBaL59oG/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=3tVZ3u_HXz53YciYAzs6maQu27U=",
+"04": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/5O8gsZbj2R0VWSHFsL4J/YpBF9MUtS1XkR28trsfd/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=M23RWN_dUYvK906RsJ1_iAn3YMA=",
+"05": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/QRFxcDbGxWFanVCg4ntD/fTF6GOPa9yTZOCepfq4y/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=_6gnxiGmmSJBSOG1wJPCAsOnwzs=",
+"06": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/yu15eqFux9JyT2TVfWsz/8wq0GVmXg0YlQxn67ct3/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=vKPTFcgx-BjRzpeBLHnew2XYRqE=",
+"07": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/DYqj0njSr9PiI7sI2OOS/sgxKEKkf1BQbcRLBGjMN/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=24oG-TyUQaJRIUt7kBAvTVoKM58=",
+"09": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/ch0RTMNqeKtGzv3R9zz3/Jmpca2YQ4Tu9KElbHIRK/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=j8ftgxtnFv4tqiEadDMXhNhlnDo=",
+"09b": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/DMwBsEojGMCzyHTzW2iH/f7oVylYPTKwQ9soluwPi/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=NkkxntrN60oDLo83ifb-UUV3jyI=",
+"11": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/6qyLHQM3oVwDcGbUk3j8/nAEJCZsdRkFeTGrqzBNk/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=b5K47Jqr18F-lAfTBf5r4a6wbCo=",
+"12": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/Y1iR3VSeLkzYrohAcPXw/XSjE16zmB5DfxeZwnKai/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=7nAXzCFAriM1CLCHGdjaCvda3jk=",
+"13": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/om1XjjOFW0v7KNDmG5pA/5eUnUNNK2VxVVTrWxgre/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=9ONCnVoJq08fz8pUEamqGfU3D0w=",
+"14": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/qU8oavit2W5rfNoQ1K6p/qgiHEZEfKfnt72L1FmeA/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=dznir7YwB1IUlAHYuG4X7cW97L4=",
+"15": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/HDUWqb1VAKPGHEjRTSkq/gKJdNFRHf85HBhHxFErd/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=Tk1fChEyeee_XKpaVrU1r_pMz8Y=",
+"16": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/FYnzydbCDz6lFtTBvfAj/JtEU9voSBOH4fUG4HaBu/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=y9J4lc0hzEpeROfvw6ZfvjH27b0=",
+"18": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/w4QBTm0gRvYSSRolWrgd/J1thiuLv9XKYnhsNWYWi/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=YCVc8i9qBWEW12LU0jjPWbsCoQ8=",
+"19": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/DvjpjeBWcJioYJXyiKiV/EmiJKZenVLW98W09lJR6/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=Y2iOT3HkXMvz7TSdlnVPBZbhYX4=",
+"20": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/8rgUMZZoXtkVtLMvSp6V/yFeCP29lurybVeeIEtQm/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=8I9_EesSPRio70twVZgmMdrkEHE=",
+"21": "https://elevenlabsusercontent.com/database/workspace/cd5a27cb132549b7986e400c405e60d7/content_generation/48usPYyaCo2ozDboX3EE/56TZHw70UfJ2kgEPVVBt/content.mp3?Expires=1796734800&KeyName=assets-cdn-key-1&Signature=qRGUa6SzM0psGmbppTq3J3GlPhw="
+};
+const VOICES = [
+  ['03','Sistem aktif.'],
+  ['04','Halo, saya adalah RAJAWALI AI.'],
+  ['05','Sebelum memulai PPNC, saya perlu memastikan identitas anda semua.'],
+  ['06','Verifikasi suara diperlukan.'],
+  ['07','Teriakkan: PPNC!'],
+  ['09','Teriakkan lagi: PPNC!'],
+  ['09b','Lebih keras!'],
+  ['11','Selanjutnya, dengan lebih keras lagi.'],
+  ['12','Jawab UNSTOPPABLE saat saya berkata PPNC.'],
+  ['13','Anda siap?'],
+  ['14','PPNC!'],
+  ['15','Suara terkonfirmasi.'],
+  ['16','Sekarang saya akan memindai wajah anda.'],
+  ['18','Wajah pemimpin NC terverifikasi.'],
+  ['19','Membuka seluruh sistem.'],
+  ['20','Selamat, sistem PPNC Unstoppable Indonesia berhasil dibuka.'],
+  ['21','Welcome leaders!'],
+];
+const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas anda semua.','07':'Teriakkan: P P N C!','09':'Teriakkan lagi: P P N C!','12':'Jawab unstoppable saat saya berkata P P N C.','14':'P P N C!','18':'Wajah pemimpin N C terverifikasi.','20':'Selamat, sistem P P N C Unstoppable Indonesia berhasil dibuka.'};
+const VTEXT = Object.fromEntries(VOICES);
+const SHOTS = ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21'];
+const idx = id => SHOTS.indexOf(id);
+
+/* ========= settings ========= */
+const DEF = {robot:.3, gema:.25, vol:1, sfx:.7, musik:.6, rate14:.9, listen:4, margin:2, callMin:10};
+const SPEC = [
+  ['robot','Efek robot (metalik)',0,1,.05,v=>Math.round(v*100)+'%'],
+  ['gema','Gema ruangan',0,1,.05,v=>Math.round(v*100)+'%'],
+  ['vol','Volume suara AI',0,1.5,.05,v=>Math.round(v*100)+'%'],
+  ['sfx','Volume efek suara',0,1.5,.05,v=>Math.round(v*100)+'%'],
+  ['musik','Volume musik (kalau ada file musik)',0,1.5,.05,v=>Math.round(v*100)+'%'],
+  ['rate14','Kecepatan "PPNC!" di shot 14',.7,1,.01,v=>v.toFixed(2)+'×'],
+  ['listen','Lama mendengar teriakan',2,8,.5,v=>v+' dtk'],
+  ['margin','Teriakan 2 harus lebih keras dari teriakan 1 sebanyak',0,8,.5,v=>'+'+v+' dB'],
+  ['callMin','Jawaban UNSTOPPABLE minimal di atas titik nol',0,30,1,v=>'+'+v+' dB'],
+];
+let set = {...DEF, ...JSON.parse(localStorage.getItem('ppnc-opening-set')||'{}')};
+const saveSet = () => localStorage.setItem('ppnc-opening-set', JSON.stringify(set));
+
+/* ========= audio graph ========= */
+const ac = new (window.AudioContext||window.webkitAudioContext)();
+const master = ac.createGain(); master.connect(ac.destination);
+const fxIn = ac.createGain();
+const dry = ac.createGain(), rmWet = ac.createGain(), metalWet = ac.createGain();
+const rm = ac.createGain(); rm.gain.value = 0;
+const rmOsc = ac.createOscillator(); rmOsc.frequency.value = 42; rmOsc.connect(rm.gain); rmOsc.start();
+const dly = ac.createDelay(.05); dly.delayTime.value = .0085; const fb = ac.createGain(); fb.gain.value = .5;
+const voiceOut = ac.createGain(), voiceVol = ac.createGain();
+fxIn.connect(dry).connect(voiceOut);
+fxIn.connect(rm).connect(rmWet).connect(voiceOut);
+fxIn.connect(dly); dly.connect(fb).connect(dly); dly.connect(metalWet).connect(voiceOut);
+voiceOut.connect(voiceVol).connect(master);
+const conv = ac.createConvolver(), revWet = ac.createGain();
+conv.buffer = (()=>{const len=ac.sampleRate*2.2,b=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}return b})();
+voiceVol.connect(conv).connect(revWet).connect(master);
+const anV = ac.createAnalyser(); anV.fftSize = 1024; voiceVol.connect(anV);
+const sfxBus = ac.createGain(); sfxBus.connect(master);
+const musicBus = ac.createGain(); musicBus.connect(master);
+function applySet(){
+  const r=set.robot;
+  dry.gain.value = 1 - r*.45; rmWet.gain.value = r*.9; metalWet.gain.value = r*.7;
+  revWet.gain.value = set.gema*.9; voiceVol.gain.value = set.vol;
+  sfxBus.gain.value = set.sfx; musicBus.gain.value = set.musik;
+}
+applySet();
+const noiseBuf = (()=>{const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})();
+
+/* ========= storage ========= */
+const dbp = new Promise((res,rej)=>{const r=indexedDB.open('ppnc-opening',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+function idb(mode,fn){return dbp.then(d=>new Promise((res,rej)=>{const tx=d.transaction('audio',mode),st=tx.objectStore('audio');const out=fn(st);tx.oncomplete=()=>res(out&&out.result);tx.onerror=()=>rej(tx.error)}))}
+const buffers = {};   // id -> AudioBuffer
+const blobs = {};     // id -> Blob
+async function storeBlob(id, blob){
+  const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+  buffers[id]=buf; blobs[id]=blob;
+  try{ await idb('readwrite',st=>st.put(blob,id)); }catch(e){ log('Tidak bisa menyimpan permanen ('+e.message+'), tapi suara tetap dipakai selama halaman terbuka.'); }
+}
+async function loadStored(){
+  try{
+    const keys = await idb('readonly',st=>st.getAllKeys());
+    for(const k of keys||[]){
+      const b = await idb('readonly',st=>st.get(k));
+      try{ buffers[k]=await ac.decodeAudioData(await b.arrayBuffer()); blobs[k]=b; }catch(e){}
+    }
+  }catch(e){ log('Penyimpanan Chrome tidak tersedia: '+e.message); }
+  renderTable();
+}
+
+/* ========= helpers ========= */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
+function log(m){const el=$('#log');el.textContent+=m+'\n';el.scrollTop=1e9}
+let toastT; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1600)}
+
+/* ========= SFX (synth, offline) ========= */
+let liveNodes = [];
+function track(n){liveNodes.push(n);return n}
+function stopSfx(){liveNodes.forEach(n=>{try{n.stop()}catch(e){}});liveNodes=[]}
+function env(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(type,f,t,dur,peak,dest=sfxBus){const o=track(ac.createOscillator()),g=ac.createGain();o.type=type;o.frequency.value=f;env(g,t,.008,peak,dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.05);return o}
+function noise(t,dur,peak,filterType,freq,q=1){const s=track(ac.createBufferSource()),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;s.loop=true;f.type=filterType;f.frequency.value=freq;f.Q.value=q;env(g,t,.005,peak,dur);s.connect(f).connect(g).connect(sfxBus);s.start(t);s.stop(t+dur+.05);return f}
+function sfxTetTot(){const t=ac.currentTime+.02,lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(sfxBus);
+  [[330,0],[220,.42]].forEach(([f,o])=>{const a=track(ac.createOscillator()),b=track(ac.createOscillator()),g=ac.createGain();a.type='square';b.type='sawtooth';a.frequency.value=f;b.frequency.value=f*1.005;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.22,t+o+.01);g.gain.setValueAtTime(.22,t+o+.33);g.gain.linearRampToValueAtTime(0,t+o+(o?.48:.36));a.connect(g);b.connect(g);g.connect(lp);a.start(t+o);b.start(t+o);a.stop(t+o+.5);b.stop(t+o+.5)})}
+function sfxDing(){const t=ac.currentTime+.02;tone('triangle',660,t,.25,.35);tone('sine',1320,t,.2,.12);tone('triangle',990,t+.14,.6,.38);tone('sine',1980,t+.14,.5,.1)}
+function sfxBraam(big=1){const t=ac.currentTime+.02,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=4;
+  f.frequency.setValueAtTime(140,t);f.frequency.exponentialRampToValueAtTime(1500*big,t+.45);f.frequency.exponentialRampToValueAtTime(180,t+4.2);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32*big,t+.06);g.gain.exponentialRampToValueAtTime(.0008,t+5);
+  [55,55.35,82.4,82.9,110,110.5].forEach(fr=>{const o=track(ac.createOscillator());o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+5.1)});
+  f.connect(g).connect(sfxBus);
+  const sub=track(ac.createOscillator()),sg=ac.createGain();sub.frequency.setValueAtTime(70,t);sub.frequency.exponentialRampToValueAtTime(36,t+1.2);env(sg,t,.01,.7*big,2.8);sub.connect(sg).connect(sfxBus);sub.start(t);sub.stop(t+3);
+  noise(t,1.2,.35*big,'lowpass',500)}
+function sfxClunk(){const t=ac.currentTime+.02;noise(t,.35,.6,'lowpass',900);const o=track(ac.createOscillator()),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.4);env(g,t,.004,.9,.6);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+.7);tone('square',2200,t+.02,.08,.05);tone('sine',1760,t+.1,.5,.06)}
+function sfxScan(sec){const t=ac.currentTime+.02,hum=track(ac.createOscillator()),hf=ac.createBiquadFilter(),hg=ac.createGain(),lfo=track(ac.createOscillator()),lg=ac.createGain();
+  hum.type='sawtooth';hum.frequency.value=74;hf.type='lowpass';hf.frequency.value=380;lfo.frequency.value=1/3;lg.gain.value=260;lfo.connect(lg).connect(hf.frequency);
+  hg.gain.setValueAtTime(0,t);hg.gain.linearRampToValueAtTime(.12,t+.6);hg.gain.setValueAtTime(.12,t+sec-.6);hg.gain.linearRampToValueAtTime(0,t+sec);
+  hum.connect(hf).connect(hg).connect(sfxBus);hum.start(t);lfo.start(t);hum.stop(t+sec+.1);lfo.stop(t+sec+.1);
+  for(let x=.3;x<sec-.2;x+=.32)tone('sine',x%1.28<.32?1760:1320,t+x,.06,.07)}
+function sfxWhoosh(){const t=ac.currentTime+.02,f=noise(t,1.6,.25,'bandpass',300,2);f.frequency.setValueAtTime(200,t);f.frequency.exponentialRampToValueAtTime(5000,t+1.4)}
+let musicEl=null;
+function startMusic(){ if(!blobs.musik) return false; stopMusic(); const s=ac.createBufferSource(); s.buffer=buffers.musik; s.connect(musicBus); s.start(); musicEl=s; return true; }
+function stopMusic(){ if(musicEl){try{musicEl.stop()}catch(e){} musicEl=null} }
+
+/* ========= voice playback ========= */
+let curVoice=null, fakeSpeak=false;
+function stopVoice(){ if(curVoice){const c=curVoice;curVoice=null;c.stop()} try{speechSynthesis.cancel()}catch(e){} fakeSpeak=false; }
+function say(id, rate=1){
+  return new Promise(res=>{
+    let done=false; const fin=()=>{ if(done)return; done=true; fakeSpeak=false; if(curVoice&&curVoice.id===id)curVoice=null; res(); };
+    if(buffers[id]){
+      const s=ac.createBufferSource(); s.buffer=buffers[id]; s.playbackRate.value=rate; s.connect(fxIn); s.onended=fin; s.start();
+      curVoice={id,stop(){s.onended=null;try{s.stop()}catch(e){}fin()}}; return;
+    }
+    // fallback 1: online link straight into an <audio> (no robot effect)
+    if(ONLINE[id] && navigator.onLine){
+      const a=new Audio(ONLINE[id]); a.playbackRate=rate; a.volume=clamp(set.vol);
+      fakeSpeak=true; a.onended=fin; a.onerror=()=>{ if(!done){ fakeSpeak=false; ttsSay(id).then(fin) } };
+      a.play().catch(()=>{ if(!done) ttsSay(id).then(fin) });
+      curVoice={id,stop(){a.pause();fin()}}; return;
+    }
+    ttsSay(id).then(fin); curVoice={id,stop(){try{speechSynthesis.cancel()}catch(e){}fin()}};
+  });
+}
+function ttsSay(id){
+  return new Promise(res=>{
+    const text=TTS_TEXT[id]||VTEXT[id]||'';
+    const est=600+text.length*75;
+    if(!('speechSynthesis' in window)){ fakeSpeak=true; setTimeout(res,est); return; }
+    const u=new SpeechSynthesisUtterance(text); u.lang='id-ID'; u.rate=.9; u.pitch=.6;
+    const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang)); if(v)u.voice=v;
+    fakeSpeak=true; let ok=false; const end=()=>{if(ok)return;ok=true;res()};
+    u.onend=end; u.onerror=end; setTimeout(end,est+3000); speechSynthesis.speak(u);
+  });
+}
+
+/* ========= mic ========= */
+let micStream=null, micSrc=null, anM=ac.createAnalyser(); anM.fftSize=2048;
+let micOn=false, micDb=-100, baseline=-60, baselineMeasured=false;
+const tbuf=new Float32Array(2048);
+async function startMic(deviceId){
+  try{
+    if(micStream) micStream.getTracks().forEach(t=>t.stop());
+    micStream = await navigator.mediaDevices.getUserMedia({audio:{deviceId:deviceId?{exact:deviceId}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(micSrc) micSrc.disconnect();
+    micSrc = ac.createMediaStreamSource(micStream); micSrc.connect(anM);
+    micOn=true; $('#btnMic').textContent='Mic menyala ✓';
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+    const sel=$('#micSel'); sel.innerHTML=''; devs.forEach(d=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Mic';sel.appendChild(o)});
+    const cur=micStream.getAudioTracks()[0].getSettings().deviceId; if(cur) sel.value=cur; sel.hidden=devs.length<2;
+  }catch(e){ micOn=false; toast('Mic tidak bisa dipakai: '+e.message); log('Mic gagal: '+e.message); }
+}
+function stopMic(){ micOn=false; if(micStream) micStream.getTracks().forEach(t=>t.stop()); micStream=null; $('#btnMic').textContent='Nyalakan mic'; }
+function readMic(){
+  if(!micOn) return;
+  anM.getFloatTimeDomainData(tbuf); let s=0; for(let i=0;i<tbuf.length;i++) s+=tbuf[i]*tbuf[i];
+  const db=20*Math.log10(Math.sqrt(s/tbuf.length)+1e-9);
+  micDb = db>micDb ? micDb*.5+db*.5 : micDb*.9+db*.1;   // fast attack, slow release
+}
+const vbuf=new Float32Array(1024);
+function voiceLevel(){ anV.getFloatTimeDomainData(vbuf); let s=0; for(let i=0;i<vbuf.length;i++) s+=vbuf[i]*vbuf[i]; return clamp(Math.sqrt(s/vbuf.length)*5); }
+
+/* speech recognition bonus (online only) */
+let recog=null, heard=false;
+function startRecog(){
+  heard=false; const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R||!navigator.onLine) return;
+  try{ recog=new R(); recog.lang='id-ID'; recog.interimResults=true; recog.continuous=true;
+    recog.onresult=e=>{ for(const r of e.results){ const tx=r[0].transcript.toLowerCase(); if(/stop|stap|stab|tobel|tabel|unstop/.test(tx)){ heard=true; showLow('“Unstoppable” · terdengar ✓','ok'); } } };
+    recog.onerror=()=>{}; recog.start(); }catch(e){ recog=null; }
+}
+function stopRecog(){ if(recog){ try{recog.abort()}catch(e){} recog=null; } }
+
+/* ========= stage state + ring ========= */
+const S={mode:'idle',scale:1,scaleT:1,alpha:1,alphaT:1,level:0,burstAt:0};
+const PAL={idle:['255,255,255','224,38,63','255,90,110'],speak:['255,255,255','255,90,110','224,38,63','255,170,185'],listen:['255,255,255','224,38,63','255,60,90','255,140,160'],ok:['255,255,255','47,211,138','160,255,210','120,240,190']};
+const cv=$('#ring'), cx2=cv.getContext('2d');
+let parts=[];
+function draw(now){
+  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(1.5,devicePixelRatio||1);
+  const W=Math.round(r.width*dpr), H=Math.round(r.height*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  readMic();
+  // level
+  let target=0;
+  if(S.mode==='speak') target = fakeSpeak ? .35+.3*Math.abs(Math.sin(t*7.3))*Math.abs(Math.sin(t*2.1)) : voiceLevel();
+  else if(S.mode==='listen') target = micOn ? clamp((micDb-baseline)/30) : .25+.2*Math.sin(t*5);
+  S.level += (target-S.level)*(target>S.level?.45:.12);
+  S.scale += (S.scaleT-S.scale)*.05; S.alpha += (S.alphaT-S.alpha)*.08;
+  const x=cx2; x.globalCompositeOperation='source-over'; x.fillStyle='#000'; x.fillRect(0,0,W,H);
+  let R=Math.min(W,H)*.19*S.scale, A=S.alpha;
+  if(S.burstAt){ const b=clamp((now-S.burstAt)/1500); R*=1+b*b*7; A*=1-b; }
+  const cx=W/2, cy=H*.63, m=S.mode, pal=PAL[m]||PAL.idle;
+  const base={idle:.04,speak:.05,listen:.08,ok:.05}[m]||.04;
+  const amp = base + S.level*(m==='listen'?.32:.16);
+  const breathe = m==='idle' ? .6+.25*Math.sin(t*1.1) : 1;
+  const grow = 1 + (m==='listen'? S.level*.35 : S.level*.08);
+  if(A>.01 && R>1){
+    x.globalCompositeOperation='lighter';
+    for(let k=0;k<7;k++){
+      const col=pal[k%pal.length], f1=2+k%3, f2=3+(k*2)%5, ph=k*1.7, sp=(.6+k*.13)*(1+S.level*1.5);
+      x.beginPath();
+      for(let i=0;i<=160;i++){
+        const a=i/160*Math.PI*2;
+        const rr=R*grow*(1+amp*(Math.sin(a*f1+t*sp+ph)*.6+Math.sin(a*f2-t*sp*1.3+ph)*.4));
+        const px=cx+Math.cos(a)*rr, py=cy+Math.sin(a)*rr;
+        i?x.lineTo(px,py):x.moveTo(px,py);
+      }
+      x.closePath();
+      x.lineWidth=Math.max(1,R*(k%2?.028:.1));
+      x.strokeStyle=`rgba(${col},${(k%2?.78:.3)*breathe*A})`;
+      x.shadowColor=`rgba(${col},${.9*breathe*A})`; x.shadowBlur=R*.3;
+      x.stroke();
+    }
+    x.shadowBlur=0;
+  }
+  if(parts.length){
+    x.globalCompositeOperation='lighter';
+    parts=parts.filter(p=>(p.l-=.012)>0);
+    for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vx*=.985; p.vy*=.985;
+      x.fillStyle=`rgba(${p.c},${p.l})`; x.beginPath(); x.arc(p.x,p.y,p.s*dpr,0,7); x.fill(); }
+  }
+  hudTick();
+  requestAnimationFrame(draw);
+}
+function burst(){
+  S.burstAt=performance.now();
+  const W=cv.width,H=cv.height,cx=W/2,cy=H*.63,R=Math.min(W,H)*.19;
+  for(let i=0;i<220;i++){const a=Math.random()*7,sp=(2+Math.random()*9)*(W/1000);parts.push({x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,s:1+Math.random()*2.5,c:Math.random()<.35?'255,255,255':'255,70,95'})}
+}
+
+/* ========= stage text ========= */
+function setText(s,cls=''){const el=$('#txt');el.className='txt';if(!s)return;el.textContent=s;if(cls)el.classList.add(...cls.split(' '));void el.offsetWidth;el.classList.add('on')}
+function showLow(s,cls=''){const el=$('#low');el.className='low';el.textContent=s;if(cls)el.classList.add(cls);el.classList.add('on')}
+function hideLow(){$('#low').className='low'}
+function clearStage(){
+  setText(''); hideLow(); $('#plate').classList.remove('on'); const ti=$('#title'); ti.className='title';
+  $('#grid').classList.remove('on'); $('#scan').className='scan'; scanStop=true;
+  S.burstAt=0; parts=[]; S.alphaT=1; S.scaleT=1; S.mode='idle';
+}
+
+/* ========= show flow ========= */
+let runId=0, cur=-1, force=null, listening=null, shout1=NaN, shout2=NaN, lastPeak=NaN, scanStop=true;
+const alive = t => t===runId;
+function go(i){ if(i<0||i>=SHOTS.length) return; cur=i; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
+function next(t){ if(alive(t)) go(cur+1); }
+
+async function listen(t, opts={}){
+  if(force){ return {peak:NaN, forced:force}; }
+  const ms=set.listen*1000; const st={peak:-200,t0:performance.now()}; listening=st;
+  S.mode='listen'; showLow('Mendengarkan','listen');
+  if(opts.recog) startRecog();
+  while(alive(t) && !force && performance.now()-st.t0<ms){ if(micOn) st.peak=Math.max(st.peak,micDb); await sleep(30); }
+  const out={peak: micOn ? st.peak-baseline : NaN, forced: force};
+  listening=null; if(opts.recog) stopRecog();
+  if(alive(t)){ S.mode='idle'; if(!(opts.recog&&heard)) hideLow(); }
+  lastPeak=out.peak; return out;
+}
+async function voiceShot(id,t,opts={}){
+  setText(opts.text ?? VTEXT[id], opts.cls||'');
+  S.mode=opts.mode||'speak';
+  await say(opts.voice||id, opts.rate||1);
+  if(alive(t)) S.mode=opts.after||'idle';
+}
+
+async function runShot(id,t){
+  switch(id){
+  case '01': S.alphaT=.8; return; // standby, wait for Space
+  case '02': {
+    S.alphaT=0; S.scaleT=.05; S.scale=.05;
+    if(!startMusic()) sfxBraam(1); sfxWhoosh();
+    const ti=$('#title'); ti.classList.add('on');
+    await sleep(3600); if(!alive(t))return;
+    ti.classList.add('out'); S.alphaT=1; S.scaleT=1;
+    await sleep(2000); return next(t);
+  }
+  case '05': {
+    await voiceShot(id,t); if(!alive(t))return;
+    // pause 2 s, measure room noise as zero point
+    const samples=[]; const t0=performance.now();
+    while(alive(t) && performance.now()-t0<2000){ if(micOn) samples.push(micDb); await sleep(40); }
+    if(samples.length>10){ samples.sort((a,b)=>a-b); baseline=Math.max(-90,samples[Math.floor(samples.length*.5)]); baselineMeasured=true; }
+    return next(t);
+  }
+  case '07': {
+    shout1=NaN; shout2=NaN;
+    await voiceShot(id,t); if(!alive(t))return;
+    const r=await listen(t); if(!alive(t))return;
+    shout1=r.peak;
+    if(r.forced==='pass') return go(idx('10'));
+    return next(t);
+  }
+  case '08': {
+    S.alphaT=0; S.scale*=1; $('#plate').classList.add('on'); sfxTetTot();
+    await sleep(2300); return next(t);
+  }
+  case '09': {
+    await voiceShot(id,t); if(!alive(t))return;
+    let r=await listen(t); if(!alive(t))return;
+    shout2=r.peak;
+    const pass = r.forced==='pass' || (r.forced!=='fail' && (!micOn || isNaN(shout1) || shout2 >= shout1+set.margin));
+    if(!pass){
+      force=null;
+      await voiceShot('09b',t,{text:'Lebih keras!',cls:'lg'}); if(!alive(t))return;
+      r=await listen(t); if(!alive(t))return;
+      shout2=Math.max(shout2, r.peak||-200);
+    }
+    return go(idx('10'));
+  }
+  case '10': {
+    S.mode='ok'; setText('Verified','lg ok'); sfxDing();
+    await sleep(2400); if(!alive(t))return; return next(t);
+  }
+  case '13': {
+    await voiceShot(id,t,{cls:'lg'}); if(!alive(t))return;
+    await sleep(2000); return next(t);
+  }
+  case '14': {
+    await voiceShot(id,t,{cls:'xl',rate:set.rate14}); if(!alive(t))return;
+    let r=await listen(t,{recog:true}); if(!alive(t))return;
+    const pass = r.forced==='pass' || (r.forced!=='fail' && (!micOn || r.peak >= set.callMin));
+    if(!pass){
+      force=null;
+      await voiceShot('09b',t,{text:'Lebih keras!',cls:'lg'}); if(!alive(t))return;
+      await voiceShot('14',t,{cls:'xl',rate:set.rate14}); if(!alive(t))return;
+      await listen(t,{recog:true}); if(!alive(t))return;
+    }
+    await sleep(500); return next(t);
+  }
+  case '15': case '18': {
+    sfxDing();
+    await voiceShot(id,t,{mode:'ok',after:'ok'}); if(!alive(t))return;
+    await sleep(900); if(!alive(t))return; S.mode='idle'; return next(t);
+  }
+  case '17': {
+    S.alphaT=.25; $('#grid').classList.add('on'); setText('Facial verification');
+    const sec=12, sc=$('#scan'); sc.classList.add('on'); scanStop=false; sfxScan(sec);
+    const t0=performance.now();
+    while(alive(t) && !scanStop){
+      const e=(performance.now()-t0)/1000; if(e>=sec) break;
+      const ph=(e%6)/6; const down=ph<.5; const p=down?ph*2:2-ph*2;   // 0..1..0 every 6 s
+      const y=(p*p*(3-2*p))*100;
+      sc.style.top=`calc(${y}% - ${y/100*3}px)`; sc.classList.toggle('up',!down);
+      showLow('Memindai… '+Math.min(100,Math.floor(e/sec*100))+'%');
+      await sleep(30);
+    }
+    if(!alive(t))return;
+    showLow('Memindai… 100%'); await sleep(500); if(!alive(t))return;
+    return next(t);
+  }
+  case '19': {
+    await voiceShot(id,t); if(!alive(t))return;
+    sfxClunk(); showLow('Unlocked'); await sleep(350); if(!alive(t))return;
+    if(!blobs.musik) sfxBraam(.8); burst();
+    await sleep(2300); return next(t);
+  }
+  case '20': {
+    S.burstAt=0; S.scale=.05; S.scaleT=1;
+    await voiceShot(id,t); if(!alive(t))return;
+    await sleep(500); return next(t);
+  }
+  case '21': {
+    if(!blobs.musik) sfxBraam(1.1);
+    await voiceShot(id,t,{text:'Welcome leaders!',cls:'xl'});
+    return; // stays on screen
+  }
+  default: {
+    await voiceShot(id,t); if(!alive(t))return;
+    await sleep(700); return next(t);
+  }}
+}
+
+/* ========= keys ========= */
+document.addEventListener('keydown',e=>{
+  const inSetup=!$('#setup').classList.contains('hide');
+  if(inSetup && e.target.closest && e.target.closest('input,select,button') && e.key===' ') return;
+  const k=e.key.toLowerCase();
+  ac.resume();
+  if(!$('#setup').classList.contains('hide')){
+    if(k===' '){ e.preventDefault(); start(); }
+    if(k==='p'||k==='escape'){ closeSetup(); }
+    return;
+  }
+  if(k===' '){ e.preventDefault(); if(cur<0) go(0); else if(SHOTS[cur]!=='21') go(cur+1); }
+  else if(k==='r'){ go(cur<0?0:cur); toast('Ulang shot '+SHOTS[Math.max(cur,0)]); }
+  else if(k==='arrowleft'||k==='backspace'){ e.preventDefault(); go(Math.max(0,cur-1)); }
+  else if(k==='0'){ stopMusic(); go(0); }
+  else if(k==='l'){ force='pass'; toast('Paksa lolos'); }
+  else if(k==='g'){ force='fail'; toast('Paksa gagal'); }
+  else if(k==='m'){ if(micOn){ stopMic(); toast('Mic mati: jalan otomatis'); } else { startMic($('#micSel').value||undefined).then(()=>micOn&&toast('Mic nyala')); } }
+  else if(k==='f'){ toggleFs(); }
+  else if(k==='h'){ $('#hud').classList.toggle('hide'); }
+  else if(k==='p'){ openSetup(); }
+});
+function toggleFs(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }
+
+/* ========= HUD ========= */
+let hudLast=0;
+function fmt(v){ return isNaN(v)?'–':(v>=0?'+':'')+v.toFixed(1)+' dB'; }
+function hudTick(){
+  const now=performance.now(); if(now-hudLast<120) return; hudLast=now;
+  const lvl = micOn ? clamp((micDb-baseline)/40) : 0;
+  const shot = cur<0 ? 'belum mulai' : SHOTS[cur];
+  const h=$('#hud');
+  if(!h.classList.contains('hide')){
+    h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">mendengar</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}
+    · mic ${micOn?micDb.toFixed(0)+' dBFS':'<span class="k">mati</span>'} · titik nol ${baseline.toFixed(0)}${baselineMeasured?'':' (perkiraan)'}<br>
+    teriakan 1 ${fmt(shout1)} · teriakan 2 ${fmt(shout2)} · terakhir ${fmt(lastPeak)}${heard?' · unstoppable ✓':''}<br>
+    <span class="k">Spasi</span> lanjut · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">R</span> ulang · <span class="k">←</span> mundur · <span class="k">M</span> mic · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
+    <div id="meter"><i style="width:${lvl*100}%"></i></div>`;
+  }
+  if(!$('#setup').classList.contains('hide')){
+    $('#micbar i').style.width=(micOn?clamp((micDb+70)/70)*100:0)+'%';
+    $('#micDbTxt').textContent=micOn?micDb.toFixed(0)+' dBFS':'–';
+  }
+}
+
+/* ========= setup panel ========= */
+function renderTable(){
+  const tb=$('#voiceTable'); tb.innerHTML='';
+  let have=0;
+  for(const [id,text] of [...VOICES,['musik','Musik pembuka (opsional)']]){
+    const tr=document.createElement('tr');
+    const ok=!!buffers[id]; if(ok&&id!=='musik') have++;
+    const st = ok ? '<span class="okc">✓ tersimpan</span>' : (id==='musik' ? '<span class="mute">tidak ada → pakai efek synth</span>' : (ONLINE[id]&&navigator.onLine ? '<span class="warn">online saja</span>' : '<span class="bad">belum ada</span>'));
+    tr.innerHTML=`<td class="id">${id==='musik'?'♪':id}</td><td>${text}</td><td class="st">${st}</td><td style="white-space:nowrap;text-align:right"></td>`;
+    const c=tr.lastElementChild;
+    if(id!=='musik'){ const b=document.createElement('button'); b.className='sm'; b.textContent='▶ Coba'; b.onclick=()=>{ac.resume();stopVoice();say(id, id==='14'?set.rate14:1)}; c.appendChild(b); }
+    const p=document.createElement('button'); p.className='sm'; p.textContent='Pilih file'; p.style.marginLeft='6px'; p.onclick=()=>{ pickFor=id; $('#fileOne').click(); }; c.appendChild(p);
+    tb.appendChild(tr);
+  }
+  $('#audioSummary').innerHTML = `<b>${have} dari ${VOICES.length}</b> suara tersimpan di laptop ini.` + (have<VOICES.length ? ' Suara yang belum tersimpan diputar dari link ElevenLabs (kalau online, tanpa efek robot) atau dibacakan suara cadangan Chrome.' : ' Siap jalan offline.');
+}
+let pickFor=null;
+$('#fileOne').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f||!pickFor)return; try{ await storeBlob(pickFor,f); log(`✓ ${pickFor} ← ${f.name}`);}catch(err){ log(`✗ ${f.name}: bukan file audio yang bisa dibaca`);} renderTable(); };
+$('#btnPick').onclick=()=>$('#filePick').click();
+$('#filePick').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value='';
+  for(const f of files){
+    const m=f.name.match(/^(?:ppnc[-_ ]?)?(\d{2}b?|musik)\b.*\.(mp3|wav|m4a|ogg|aac|webm)$/i);
+    const id=m && (m[1].toLowerCase());
+    if(!id || !(id in VTEXT || id==='musik')){ log(`– ${f.name}: nama tidak dikenali. Pakai tombol "Pilih file" di baris yang sesuai.`); continue; }
+    try{ await storeBlob(id,f); log(`✓ ${id} ← ${f.name}`);}catch(err){ log(`✗ ${f.name}: gagal dibaca`); }
+  }
+  renderTable();
+};
+$('#btnFetch').onclick=async()=>{
+  ac.resume(); let ok=0, fail=0;
+  for(const [id] of VOICES){
+    if(buffers[id]) { ok++; continue; }
+    try{
+      const r=await fetch(ONLINE[id],{mode:'cors'}); if(!r.ok) throw new Error('HTTP '+r.status);
+      await storeBlob(id, await r.blob()); ok++; log('✓ '+id+' diambil');
+    }catch(e){
+      fail++; log('✗ '+id+': '+e.message);
+      if(fail===1 && /fetch|cors|network/i.test(e.message)){ log('Browser memblokir pengambilan langsung (CORS) atau link sudah kedaluwarsa. Cara lain: buka kanvas ElevenLabs, download take yang dipilih, lalu pakai "Pilih file" di baris yang sesuai.'); break; }
+    }
+    renderTable();
+  }
+  renderTable(); log(`Selesai: ${ok} tersimpan${fail?', '+fail+' gagal':''}.`);
+};
+$('#btnSave').onclick=()=>{
+  const ids=Object.keys(blobs); if(!ids.length){ log('Belum ada suara tersimpan untuk di-backup.'); return; }
+  ids.forEach((id,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blobs[id]); a.download='ppnc-'+id+'.mp3'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); }, i*350));
+  log('Menyimpan '+ids.length+' file ke folder Download. Kalau Chrome bertanya "download banyak file", pilih Izinkan.');
+};
+$('#btnClear').onclick=async()=>{ if(!confirm('Hapus semua suara yang tersimpan di Chrome laptop ini?'))return; try{await idb('readwrite',st=>st.clear())}catch(e){} for(const k in buffers)delete buffers[k]; for(const k in blobs)delete blobs[k]; renderTable(); log('Suara tersimpan dihapus.'); };
+$('#btnMic').onclick=()=>{ ac.resume(); startMic(); };
+$('#micSel').onchange=e=>startMic(e.target.value);
+function buildSliders(){
+  const box=$('#sliders');
+  for(const [k,label,min,max,step,f] of SPEC){
+    const l=document.createElement('label'); l.innerHTML=`<span>${label}</span><output></output><input type="range" min="${min}" max="${max}" step="${step}">`;
+    const inp=l.querySelector('input'), out=l.querySelector('output'); inp.value=set[k]; out.textContent=f(+set[k]);
+    inp.oninput=()=>{ set[k]=+inp.value; out.textContent=f(set[k]); applySet(); saveSet(); };
+    box.appendChild(l);
+  }
+  const rs=document.createElement('button'); rs.className='sm'; rs.textContent='Kembalikan ke awal'; rs.onclick=()=>{ set={...DEF}; saveSet(); applySet(); box.innerHTML=''; buildSliders(); }; box.appendChild(rs);
+}
+function openSetup(){ $('#setup').classList.remove('hide'); document.body.classList.remove('cursorless'); renderTable(); }
+function closeSetup(){ if(document.activeElement) document.activeElement.blur(); $('#setup').classList.add('hide'); document.body.classList.add('cursorless'); }
+function start(){
+  ac.resume(); closeSetup();
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  if(cur<0) go(0);
+}
+$('#btnStart').onclick=start;
+$('#btnClose').onclick=()=>{ ac.resume(); closeSetup(); if(cur<0) go(0); };
+window.addEventListener('online',renderTable); window.addEventListener('offline',renderTable);
+try{ speechSynthesis.getVoices(); }catch(e){}
+
+buildSliders(); renderTable(); loadStored();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

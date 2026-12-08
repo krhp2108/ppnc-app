@@ -1,7 +1,9 @@
 # Opening PPNC · RAJAWALI AI
 
-Status: **storyboard revisi 7, suara RAJAWALI sudah dipilih** (8 Des 2026). Langkah berikutnya: membuat semua kalimat naskah dengan suara versi J, memilih musik, lalu membangun aplikasi opening.
+Status: **semua suara RAJAWALI selesai, `opening.html` versi uji coba siap** (8 Des 2026). Langkah berikutnya: uji coba di laptop + mic, simpan backup mp3 ke folder `audio/`, pilih musik.
 
+- `opening.html`: **halaman opening untuk uji coba** (satu file, buka langsung di Chrome). Panel persiapan: ambil/pilih suara (disimpan permanen di Chrome laptop), backup `ppnc-NN.mp3`, nyalakan mic, slider efek robot/gema/volume/ambang. Efek suara (braam, tet-tot, ding, pindai, klik gembok) dibuat dengan Web Audio, tanpa file. Musik opsional: `ppnc-musik.mp3`.
+  - Take yang dipakai: 03 `LNUSVjviuzwHEBaL59oG`, 04 `YpBF9MUtS1XkR28trsfd` (J), 05 `fTF6GOPa9yTZOCepfq4y`, 06 `8wq0GVmXg0YlQxn67ct3`, 07 `sgxKEKkf1BQbcRLBGjMN`, 09 `Jmpca2YQ4Tu9KElbHIRK`, 09b `f7oVylYPTKwQ9soluwPi`, 11 `nAEJCZsdRkFeTGrqzBNk`, 12 `XSjE16zmB5DfxeZwnKai` (dipilih pemilik), 13 `5eUnUNNK2VxVVTrWxgre`, 14 `qgiHEZEfKfnt72L1FmeA`, 15 `gKJdNFRHf85HBhHxFErd`, 16 `JtEU9voSBOH4fUG4HaBu`, 18 `J1thiuLv9XKYnhsNWYWi`, 19 `EmiJKZenVLW98W09lJR6`, 20 `yFeCP29lurybVeeIEtQm`, 21 `56TZHw70UfJ2kgEPVVBt` (flow ElevenLabs `6CmA0pU6fPzFzMdSvlBd`).
 - `storyboard.html`: storyboard lengkap, 21 shot dengan rasio 4:3 dan lingkaran pita cahaya yang bergerak. Bisa dibuka langsung di browser.
 - `referensi/sheet_1..4.jpg`: contact sheet video opening PPNC tahun lalu (1:44). Alurnya: logo, inti energi, "TRS AI" memperkenalkan diri, materi terkunci, hitung mundur, gagal, coba lagi, verifikasi berhasil, "Selamat datang di PPNC Unstoppable Indonesia".
 - `referensi/lingkaran-*.jpg`: referensi lingkaran verifikasi suara dari konser. Bentuknya beberapa pita cahaya tipis bertumpuk dan meliuk, putih di tengah dengan tepi berwarna. Ada juga pelat merah "FAILED" dan teks kapital tipis berjarak lebar di atas lingkaran.
