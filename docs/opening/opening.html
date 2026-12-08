@@ -137,9 +137,9 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
   <div class="card">
     <h2>Tombol operator</h2>
     <div class="keys">
-      <div><kbd>Spasi</kbd> mulai / lanjut</div>
-      <div><kbd>L</kbd> paksa lolos</div>
-      <div><kbd>G</kbd> paksa gagal</div>
+      <div><kbd>Spasi</kbd> mulai / lanjut ke shot berikutnya</div>
+      <div><kbd>L</kbd> lolos (shot teriakan 07, 09, 14)</div>
+      <div><kbd>G</kbd> gagal: 07 → GAGAL, 09/14 → "Lebih keras!"</div>
       <div><kbd>R</kbd> ulang shot ini</div>
       <div><kbd>←</kbd> shot sebelumnya</div>
       <div><kbd>M</kbd> mic nyala / mati</div>
@@ -206,7 +206,7 @@ const SHOTS = ['01','02','03','04','05','06','07','08','09','10','11','12','13',
 const idx = id => SHOTS.indexOf(id);
 
 /* ========= settings ========= */
-const DEF = {robot:.3, gema:.25, vol:1, sfx:.7, musik:.6, rate14:.9, listen:4, margin:2, callMin:10};
+const DEF = {auto:false, robot:.3, gema:.25, vol:1, sfx:.7, musik:.6, rate14:.9, listen:4, margin:2, callMin:10};
 const SPEC = [
   ['robot','Efek robot (metalik)',0,1,.05,v=>Math.round(v*100)+'%'],
   ['gema','Gema ruangan',0,1,.05,v=>Math.round(v*100)+'%'],
@@ -450,15 +450,16 @@ function clearStage(){
 /* ========= show flow ========= */
 let runId=0, cur=-1, force=null, listening=null, shout1=NaN, shout2=NaN, lastPeak=NaN, scanStop=true;
 const alive = t => t===runId;
-function go(i){ if(i<0||i>=SHOTS.length) return; cur=i; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
-function next(t){ if(alive(t)) go(cur+1); }
+function go(i){ if(i<0||i>=SHOTS.length) return; cur=i; waiting=false; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
+let waiting=false;
+function next(t){ if(!alive(t))return; if(set.auto) go(cur+1); else waiting=true; }
 
 async function listen(t, opts={}){
   if(force){ return {peak:NaN, forced:force}; }
   const ms=set.listen*1000; const st={peak:-200,t0:performance.now()}; listening=st;
   S.mode='listen'; showLow('Mendengarkan','listen');
   if(opts.recog) startRecog();
-  while(alive(t) && !force && performance.now()-st.t0<ms){ if(micOn) st.peak=Math.max(st.peak,micDb); await sleep(30); }
+  while(alive(t) && !force && (!set.auto || performance.now()-st.t0<ms)){ if(micOn) st.peak=Math.max(st.peak,micDb); await sleep(30); }
   const out={peak: micOn ? st.peak-baseline : NaN, forced: force};
   listening=null; if(opts.recog) stopRecog();
   if(alive(t)){ S.mode='idle'; if(!(opts.recog&&heard)) hideLow(); }
@@ -496,6 +497,7 @@ async function runShot(id,t){
     const r=await listen(t); if(!alive(t))return;
     shout1=r.peak;
     if(r.forced==='pass') return go(idx('10'));
+    if(r.forced) return go(idx('08'));
     return next(t);
   }
   case '08': {
@@ -506,12 +508,13 @@ async function runShot(id,t){
     await voiceShot(id,t); if(!alive(t))return;
     let r=await listen(t); if(!alive(t))return;
     shout2=r.peak;
-    const pass = r.forced==='pass' || (r.forced!=='fail' && (!micOn || isNaN(shout1) || shout2 >= shout1+set.margin));
-    if(!pass){
+    let pass = r.forced==='pass' || (r.forced!=='fail' && (!micOn || isNaN(shout1) || shout2 >= shout1+set.margin));
+    while(!pass){
       force=null;
       await voiceShot('09b',t,{text:'Lebih keras!',cls:'lg'}); if(!alive(t))return;
       r=await listen(t); if(!alive(t))return;
       shout2=Math.max(shout2, r.peak||-200);
+      pass = set.auto || r.forced!=='fail';
     }
     return go(idx('10'));
   }
@@ -526,13 +529,15 @@ async function runShot(id,t){
   case '14': {
     await voiceShot(id,t,{cls:'xl',rate:set.rate14}); if(!alive(t))return;
     let r=await listen(t,{recog:true}); if(!alive(t))return;
-    const pass = r.forced==='pass' || (r.forced!=='fail' && (!micOn || r.peak >= set.callMin));
-    if(!pass){
+    let pass = r.forced==='pass' || (r.forced!=='fail' && (!micOn || r.peak >= set.callMin));
+    while(!pass){
       force=null;
       await voiceShot('09b',t,{text:'Lebih keras!',cls:'lg'}); if(!alive(t))return;
       await voiceShot('14',t,{cls:'xl',rate:set.rate14}); if(!alive(t))return;
-      await listen(t,{recog:true}); if(!alive(t))return;
+      r=await listen(t,{recog:true}); if(!alive(t))return;
+      pass = set.auto || r.forced!=='fail';
     }
+    if(r.forced) return go(idx('15'));
     await sleep(500); return next(t);
   }
   case '15': case '18': {
@@ -612,7 +617,7 @@ function hudTick(){
   const shot = cur<0 ? 'belum mulai' : SHOTS[cur];
   const h=$('#hud');
   if(!h.classList.contains('hide')){
-    h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">mendengar</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}
+    h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">mendengar</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}${waiting?' · <span class="k">tunggu Spasi</span>':''}
     · mic ${micOn?micDb.toFixed(0)+' dBFS':'<span class="k">mati</span>'} · titik nol ${baseline.toFixed(0)}${baselineMeasured?'':' (perkiraan)'}<br>
     teriakan 1 ${fmt(shout1)} · teriakan 2 ${fmt(shout2)} · terakhir ${fmt(lastPeak)}${heard?' · unstoppable ✓':''}<br>
     <span class="k">Spasi</span> lanjut · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">R</span> ulang · <span class="k">←</span> mundur · <span class="k">M</span> mic · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
@@ -684,6 +689,10 @@ function buildSliders(){
     inp.oninput=()=>{ set[k]=+inp.value; out.textContent=f(set[k]); applySet(); saveSet(); };
     box.appendChild(l);
   }
+  const ck=document.createElement('label'); ck.style.cssText='display:flex;gap:10px;align-items:center;grid-column:1/-1;font-size:14px';
+  ck.innerHTML='<input type="checkbox" style="width:auto;accent-color:#e0263f;transform:scale(1.3)"> <span><b>Lanjut otomatis</b> seperti video. Kalau tidak dicentang (bawaan), setiap shot berhenti dan menunggu <kbd>Spasi</kbd>; di shot teriakan, mic terus mendengar sampai kamu menekan <kbd>L</kbd> (lolos) atau <kbd>G</kbd> (gagal / "Lebih keras!").</span>';
+  const cb=ck.querySelector('input'); cb.checked=!!set.auto; cb.onchange=()=>{ set.auto=cb.checked; saveSet(); };
+  box.prepend(ck);
   const rs=document.createElement('button'); rs.className='sm'; rs.textContent='Kembalikan ke awal'; rs.onclick=()=>{ set={...DEF}; saveSet(); applySet(); box.innerHTML=''; buildSliders(); }; box.appendChild(rs);
 }
 function openSetup(){ $('#setup').classList.remove('hide'); document.body.classList.remove('cursorless'); renderTable(); }
