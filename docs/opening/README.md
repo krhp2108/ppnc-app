@@ -10,7 +10,8 @@ Status: **storyboard revisi 7, suara RAJAWALI sudah dipilih** (8 Des 2026). Lang
 
 - Nama AI: **RAJAWALI AI**. Suaranya berat dan tenang, ala sistem keamanan (ElevenLabs, sudah tersambung di akun pemilik).
 - **Suara dipilih (8 Des, versi J):** voice **Bambang** (`j7n5yC6BN3oA2ZIWImty`), model `eleven_v4`, dengan tag di awal kalimat `[robotic AI voice, measured steady pace, subtle warmth and quiet pride]`. Tulis "AI" sebagai `A.I.` supaya dibaca lafal Inggris. **Jangan menaruh tag di tengah kalimat atau memakai tanda kutip di dalam tag**, karena tag bisa ikut terbaca atau menimbulkan jeda. Efek robot tambahan (metalik, gema) dipasang di halaman opening, bukan di ElevenLabs.
-  - **PPNC** ditulis `Pe-pe-en-si` di naskah suara (P lafal Indonesia, NC lafal Inggris). **NC** ditulis `en-si`.
+  - **Pelafalan PPNC yang benar ada di `referensi/ppnc-pelafalan-referensi.mp3`** (dari video referensi pemilik). Ejaan teks yang sudah dicoba: `Pe-pe-en-si` (e-nya salah, terbaca pepet), `Pé-pé-en-si`/`Peh-peh-en-si` (masih salah), `Pei-pei-en-si` (lafal benar tapi terlalu cepat), `Pei, pei, en, si` (lebih pelan). Cara paling pasti: Voice Changer ElevenLabs dari rekaman referensi ke suara Bambang.
+  - (lama) **PPNC** ditulis `Pe-pe-en-si` di naskah suara (P lafal Indonesia, NC lafal Inggris). **NC** ditulis `en-si`.
   - Kalimat perintah memakai tag yang sama (energi tidak dinaikkan).
   - **Kalimat sangat pendek** (Lebih keras!, Anda siap?, PPNC!) dibuat **tanpa tag**, karena pada kalimat pendek tag cenderung ikut terbaca.
   - Akun ElevenLabs masih paket gratis: maksimal sekitar 3 kalimat per menit.
