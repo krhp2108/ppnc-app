@@ -420,7 +420,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.08-3</p>
+    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.08-4</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -763,7 +763,12 @@ function paintPush(){
   const w=$('#stPush');w.hidden=!(S.push&&S.push.appId);if(w.hidden)return;
   const sub=$('#pushSub'),dg=$('#pushDiag'),ps=pushState(),perm='Notification' in window?Notification.permission:'tidak ada';
   dg.hidden=!isAdmin(me());
-  dg.textContent=`Diagnosa · izin ${perm} · sdk ${osDiag.sdk} · init ${osDiag.init} · login ${osDiag.login} · langganan ${ps?(ps.id?ps.id.slice(0,8):'tanpa id')+(ps.on?' aktif':' mati')+(ps.tok?' · token ada':' · token kosong'):'—'}`;
+  dg.textContent=`Diagnosa · izin ${perm} · sdk ${osDiag.sdk} · init ${osDiag.init} · login ${osDiag.login} · langganan ${ps?(ps.id?ps.id.slice(0,8):'tanpa id')+(ps.on?' aktif':' mati')+(ps.tok?' · token ada':' · token kosong'):'—'} · ${osDiag.sw||'sw ?'}`;
+  if(!dg.hidden&&!osDiag.swBusy&&navigator.serviceWorker){osDiag.swBusy=1;const base=dg.textContent.replace(/ · [^·]*$/,'');
+    (async()=>{try{const rs=await navigator.serviceWorker.getRegistrations(),parts=[];
+      for(const r of rs){const s=r.pushManager?await r.pushManager.getSubscription().catch(()=>null):null;parts.push(r.scope.replace(location.origin,'')+' '+(r.active?'aktif':r.installing?'pasang':r.waiting?'tunggu':'?')+(s?' push-ok':' push-kosong'))}
+      osDiag.sw='sw '+(parts.join(', ')||'tidak ada')}catch(e){osDiag.sw='sw gagal: '+errTxt(e)}
+      osDiag.swBusy=0;dg.textContent=base+' · '+osDiag.sw})()}
   if(isIOS&&!standalone){sub.textContent='Pasang dulu ke Layar Utama: Share → Add to Home Screen';return}
   if(perm==='tidak ada'){sub.textContent='HP ini tidak mendukung notifikasi';return}
   if(perm==='denied'){sub.textContent='Diblokir. Izinkan notifikasi untuk PPNC di pengaturan HP';return}
