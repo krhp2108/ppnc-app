@@ -11,19 +11,20 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.5 sy
 body.cursorless{cursor:none}
 #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,133.333vh);aspect-ratio:4/3;background:#000;overflow:hidden;container-type:inline-size}
 #ring{position:absolute;inset:0;width:100%;height:100%}
-.txt{position:absolute;left:7%;right:7%;top:8%;height:22%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 3.6cqw/1.5 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.35);text-wrap:balance;opacity:0;transition:opacity .35s}
-.txt.on{opacity:1}
+.txt{position:absolute;left:7%;right:7%;top:8%;height:22%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 3.6cqw/1.5 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.35);text-wrap:balance;opacity:0;filter:blur(8px);transform:translateY(1.2cqw);transition:opacity .8s ease,filter .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),letter-spacing 1.2s ease}
+.txt.on{opacity:1;filter:none;transform:none}
+.txt.gone{opacity:0;filter:blur(10px);transform:translateY(-1cqw);transition-duration:.55s}
 .txt.lg{font-size:6.5cqw;font-weight:700;letter-spacing:.2em}
 .txt.xl{font-size:7.2cqw;font-weight:800;letter-spacing:.16em;text-shadow:0 0 30px rgba(224,38,63,.9),0 0 8px #fff}
 .txt.ok{color:#dfffee;text-shadow:0 0 18px rgba(47,211,138,.8)}
-.low{position:absolute;left:0;right:0;bottom:6%;text-align:center;font:600 2.4cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ff9aa8;opacity:0;transition:opacity .3s}
+.low{position:absolute;left:0;right:0;bottom:6%;text-align:center;font:600 2.4cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#ff9aa8;opacity:0;transition:opacity .7s ease}
 .low.on{opacity:1}
 .low.listen::before{content:"";display:inline-block;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--red);margin-right:1.2cqw;vertical-align:.1cqw;animation:blink 1s steps(2) infinite}
 .low.ok{color:#9ff5c9}
 @keyframes blink{50%{opacity:.2}}
 .center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.plate{font:800 7cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.24em;color:#fff;background:#d81f37;padding:1.6cqw 4cqw 1.6cqw 5cqw;border-radius:.6cqw;box-shadow:0 0 60px rgba(224,38,63,.85);opacity:0;transform:scale(1.3);transition:opacity .12s,transform .25s cubic-bezier(.2,1.6,.4,1)}
-.plate.on{opacity:1;transform:scale(1)}
+.plate{font:800 7cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.24em;color:#fff;background:#d81f37;padding:1.6cqw 4cqw 1.6cqw 5cqw;border-radius:.6cqw;box-shadow:0 0 60px rgba(224,38,63,.85);opacity:0;transform:scale(.92);filter:blur(6px);transition:opacity .6s ease,transform .6s ease,filter .6s ease}
+.plate.on{opacity:1;transform:scale(1);filter:none;transition:opacity .12s,transform .25s cubic-bezier(.2,1.6,.4,1),filter .12s}
 .title{font:800 8.4cqw Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.14em;color:#fff;text-align:center;line-height:1.05;opacity:0;position:relative}
 .title small{display:block;font-size:.42em;letter-spacing:.62em;color:var(--red2);margin-top:1.6cqw;font-weight:600}
 .title.on{animation:glitch 2.6s steps(1) forwards}
@@ -34,9 +35,9 @@ body.cursorless{cursor:none}
 @keyframes glitch{0%{opacity:0}6%{opacity:1}9%{opacity:.1}13%{opacity:1}20%{opacity:.4}24%,100%{opacity:1}}
 @keyframes gl1{0%{clip-path:inset(10% 0 70% 0)}50%{clip-path:inset(55% 0 20% 0)}100%{clip-path:inset(0 0 100% 0)}}
 @keyframes gl2{0%{clip-path:inset(70% 0 5% 0)}50%{clip-path:inset(20% 0 60% 0)}100%{clip-path:inset(100% 0 0 0)}}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,90,110,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,110,.07) 1px,transparent 1px);background-size:6cqw 6cqw;opacity:0;transition:opacity .6s}
+.grid{position:absolute;inset:0;transition:opacity 1s ease!important;background-image:linear-gradient(rgba(255,90,110,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,110,.07) 1px,transparent 1px);background-size:6cqw 6cqw;opacity:0;transition:opacity .6s}
 .grid.on{opacity:1}
-.scan{position:absolute;left:0;right:0;height:3px;top:0;background:linear-gradient(90deg,transparent,#ff5a6e 15%,#fff 50%,#ff5a6e 85%,transparent);box-shadow:0 0 22px 5px rgba(255,90,110,.6);opacity:0}
+.scan{position:absolute;left:0;right:0;height:3px;top:0;background:linear-gradient(90deg,transparent,#ff5a6e 15%,#fff 50%,#ff5a6e 85%,transparent);box-shadow:0 0 22px 5px rgba(255,90,110,.6);opacity:0;transition:opacity .8s ease}
 .scan.on{opacity:1}
 .scan::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:14cqw;background:linear-gradient(to top,rgba(224,38,63,.2),transparent)}
 .scan.up::after{bottom:auto;top:3px;background:linear-gradient(to bottom,rgba(224,38,63,.2),transparent)}
@@ -88,7 +89,7 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
   <canvas id="ring"></canvas>
   <div class="grid" id="grid"></div>
   <div class="scan" id="scan"></div>
-  <div class="txt" id="txt"></div>
+  <div class="txt" id="txtA"></div><div class="txt" id="txtB"></div>
   <div class="center"><div class="title" id="title" data-t="PPNC&#10;INDONESIA">PPNC<br>INDONESIA</div></div>
   <div class="center"><div class="plate" id="plate">GAGAL</div></div>
   <div class="low" id="low"></div>
@@ -101,7 +102,7 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
 <div class="wrap">
   <div class="eyebrow">Opening PPNC · uji coba</div>
   <h1>RAJAWALI AI: persiapan operator</h1>
-  <p class="mute">Siapkan suara dan mic di sini, lalu tekan <b>Mulai</b>. Semua jalan offline begitu suara sudah tersimpan di laptop. Panel ini bisa dibuka lagi kapan saja dengan tombol <kbd>P</kbd>.</p>
+  <p class="mute">Cek suara di sini, lalu tekan <b>Mulai</b>. Semua jalan offline begitu suara sudah tersimpan di laptop. Panel ini bisa dibuka lagi kapan saja dengan tombol <kbd>P</kbd>.</p>
 
   <div class="card">
     <h2>1 · Suara RAJAWALI</h2>
@@ -119,18 +120,7 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
   </div>
 
   <div class="card">
-    <h2>2 · Mic</h2>
-    <div class="row">
-      <button id="btnMic">Nyalakan mic</button>
-      <select id="micSel" hidden></select>
-      <div id="micbar"><i></i></div>
-      <span id="micDbTxt" class="small mono">–</span>
-    </div>
-    <p class="small mute" style="margin:8px 0 0">Mic dibaca apa adanya (tanpa peredam bising dan tanpa penguat otomatis Chrome) supaya teriakan pertama dan kedua bisa dibandingkan. Titik nol ruangan diukur otomatis saat jeda setelah shot 05. Kalau mic dimatikan (<kbd>M</kbd>), opening tetap jalan seperti video: teriakan pertama gagal, sisanya lolos.</p>
-  </div>
-
-  <div class="card">
-    <h2>3 · Pengaturan</h2>
+    <h2>2 · Pengaturan</h2>
     <div class="sliders" id="sliders"></div>
   </div>
 
@@ -142,9 +132,8 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
       <div><kbd>G</kbd> gagal: 07 → GAGAL, 09/14 → "Lebih keras!"</div>
       <div><kbd>R</kbd> ulang shot ini</div>
       <div><kbd>←</kbd> shot sebelumnya</div>
-      <div><kbd>M</kbd> mic nyala / mati</div>
       <div><kbd>F</kbd> layar penuh</div>
-      <div><kbd>H</kbd> info operator (level mic, hasil teriakan)</div>
+      <div><kbd>H</kbd> info operator (shot sekarang)</div>
       <div><kbd>P</kbd> buka panel ini</div>
       <div><kbd>0</kbd> kembali ke standby (shot 01)</div>
     </div>
@@ -214,9 +203,7 @@ const SPEC = [
   ['sfx','Volume efek suara',0,1.5,.05,v=>Math.round(v*100)+'%'],
   ['musik','Volume musik (kalau ada file musik)',0,1.5,.05,v=>Math.round(v*100)+'%'],
   ['rate14','Kecepatan "PPNC!" di shot 14',.7,1,.01,v=>v.toFixed(2)+'×'],
-  ['listen','Lama mendengar teriakan',2,8,.5,v=>v+' dtk'],
-  ['margin','Teriakan 2 harus lebih keras dari teriakan 1 sebanyak',0,8,.5,v=>'+'+v+' dB'],
-  ['callMin','Jawaban UNSTOPPABLE minimal di atas titik nol',0,30,1,v=>'+'+v+' dB'],
+  ['listen','Lama jeda teriakan (mode otomatis)',2,8,.5,v=>v+' dtk'],
 ];
 let set = {...DEF, ...JSON.parse(localStorage.getItem('ppnc-opening-set')||'{}')};
 const saveSet = () => localStorage.setItem('ppnc-opening-set', JSON.stringify(set));
@@ -370,7 +357,7 @@ function voiceLevel(){ anV.getFloatTimeDomainData(vbuf); let s=0; for(let i=0;i<
 
 /* speech recognition bonus (online only) */
 let recog=null, heard=false;
-function startRecog(){
+function startRecog(){ return;
   heard=false; const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R||!navigator.onLine) return;
   try{ recog=new R(); recog.lang='id-ID'; recog.interimResults=true; recog.continuous=true;
@@ -380,7 +367,7 @@ function startRecog(){
 function stopRecog(){ if(recog){ try{recog.abort()}catch(e){} recog=null; } }
 
 /* ========= stage state + ring ========= */
-const S={mode:'idle',scale:1,scaleT:1,alpha:1,alphaT:1,level:0,burstAt:0};
+const S={base:.04,mix:1,col:null,mode:'idle',scale:1,scaleT:1,alpha:1,alphaT:1,level:0,burstAt:0};
 const PAL={idle:['255,255,255','224,38,63','255,90,110'],speak:['255,255,255','255,90,110','224,38,63','255,170,185'],listen:['255,255,255','224,38,63','255,60,90','255,140,160'],ok:['255,255,255','47,211,138','160,255,210','120,240,190']};
 const cv=$('#ring'), cx2=cv.getContext('2d');
 let parts=[];
@@ -392,21 +379,25 @@ function draw(now){
   // level
   let target=0;
   if(S.mode==='speak') target = fakeSpeak ? .35+.3*Math.abs(Math.sin(t*7.3))*Math.abs(Math.sin(t*2.1)) : voiceLevel();
-  else if(S.mode==='listen') target = micOn ? clamp((micDb-baseline)/30) : .25+.2*Math.sin(t*5);
+  else if(S.mode==='listen') target = .35+.25*Math.abs(Math.sin(t*3.1))*(.6+.4*Math.sin(t*1.3));
   S.level += (target-S.level)*(target>S.level?.45:.12);
-  S.scale += (S.scaleT-S.scale)*.05; S.alpha += (S.alphaT-S.alpha)*.08;
+  S.scale += (S.scaleT-S.scale)*.045; S.alpha += (S.alphaT-S.alpha)*.05;
   const x=cx2; x.globalCompositeOperation='source-over'; x.fillStyle='#000'; x.fillRect(0,0,W,H);
   let R=Math.min(W,H)*.19*S.scale, A=S.alpha;
   if(S.burstAt){ const b=clamp((now-S.burstAt)/1500); R*=1+b*b*7; A*=1-b; }
   const cx=W/2, cy=H*.63, m=S.mode, pal=PAL[m]||PAL.idle;
-  const base={idle:.04,speak:.05,listen:.08,ok:.05}[m]||.04;
-  const amp = base + S.level*(m==='listen'?.32:.16);
-  const breathe = m==='idle' ? .6+.25*Math.sin(t*1.1) : 1;
-  const grow = 1 + (m==='listen'? S.level*.35 : S.level*.08);
+  if(!S.col) S.col=[...Array(7)].map((_,k)=>pal[k%pal.length].split(',').map(Number));
+  for(let k=0;k<7;k++){ const tg=pal[k%pal.length].split(',').map(Number); for(let j=0;j<3;j++) S.col[k][j]+=(tg[j]-S.col[k][j])*.05; }
+  S.base += (({idle:.04,speak:.05,listen:.08,ok:.05}[m]||.04)-S.base)*.04;
+  S.mix += ((m==='idle'?1:0)-S.mix)*.04;
+  S.lmix = (S.lmix||0) + ((m==='listen'?1:0)-(S.lmix||0))*.05;
+  const amp = S.base + S.level*(.16+.16*S.lmix);
+  const breathe = 1 - S.mix*(.4-.25*Math.sin(t*1.1));
+  const grow = 1 + S.level*(.08+.27*S.lmix);
   if(A>.01 && R>1){
     x.globalCompositeOperation='lighter';
     for(let k=0;k<7;k++){
-      const col=pal[k%pal.length], f1=2+k%3, f2=3+(k*2)%5, ph=k*1.7, sp=(.6+k*.13)*(1+S.level*1.5);
+      const col=S.col[k].map(Math.round).join(','), f1=2+k%3, f2=3+(k*2)%5, ph=k*1.7, sp=(.6+k*.13)*(1+S.level*1.5);
       x.beginPath();
       for(let i=0;i<=160;i++){
         const a=i/160*Math.PI*2;
@@ -438,7 +429,15 @@ function burst(){
 }
 
 /* ========= stage text ========= */
-function setText(s,cls=''){const el=$('#txt');el.className='txt';if(!s)return;el.textContent=s;if(cls)el.classList.add(...cls.split(' '));void el.offsetWidth;el.classList.add('on')}
+let txtCur=null;
+function setText(s,cls=''){
+  const key=s+'|'+cls; if(txtCur && txtCur.dataset.k===key) return;
+  if(txtCur){ txtCur.classList.remove('on'); txtCur.classList.add('gone'); }
+  if(!s){ txtCur=null; return; }
+  const el = txtCur===$('#txtA') ? $('#txtB') : $('#txtA');
+  el.className='txt'; if(cls) el.classList.add(...cls.split(' ')); el.textContent=s; el.dataset.k=key;
+  void el.offsetWidth; el.classList.add('on'); txtCur=el;
+}
 function showLow(s,cls=''){const el=$('#low');el.className='low';el.textContent=s;if(cls)el.classList.add(cls);el.classList.add('on')}
 function hideLow(){$('#low').className='low'}
 function clearStage(){
@@ -467,6 +466,7 @@ async function listen(t, opts={}){
 }
 async function voiceShot(id,t,opts={}){
   setText(opts.text ?? VTEXT[id], opts.cls||'');
+  await sleep(opts.delay ?? 450); if(!alive(t)) return;
   S.mode=opts.mode||'speak';
   await say(opts.voice||id, opts.rate||1);
   if(alive(t)) S.mode=opts.after||'idle';
@@ -546,7 +546,7 @@ async function runShot(id,t){
     await sleep(900); if(!alive(t))return; S.mode='idle'; return next(t);
   }
   case '17': {
-    S.alphaT=.25; $('#grid').classList.add('on'); setText('Facial verification');
+    S.alphaT=0; $('#grid').classList.add('on'); setText('Facial verification');
     const sec=12, sc=$('#scan'); sc.classList.add('on'); scanStop=false; sfxScan(sec);
     const t0=performance.now();
     while(alive(t) && !scanStop){
@@ -601,7 +601,6 @@ document.addEventListener('keydown',e=>{
   else if(k==='0'){ stopMusic(); go(0); }
   else if(k==='l'){ force='pass'; toast('Paksa lolos'); }
   else if(k==='g'){ force='fail'; toast('Paksa gagal'); }
-  else if(k==='m'){ if(micOn){ stopMic(); toast('Mic mati: jalan otomatis'); } else { startMic($('#micSel').value||undefined).then(()=>micOn&&toast('Mic nyala')); } }
   else if(k==='f'){ toggleFs(); }
   else if(k==='h'){ $('#hud').classList.toggle('hide'); }
   else if(k==='p'){ openSetup(); }
@@ -617,15 +616,9 @@ function hudTick(){
   const shot = cur<0 ? 'belum mulai' : SHOTS[cur];
   const h=$('#hud');
   if(!h.classList.contains('hide')){
-    h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">mendengar</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}${waiting?' · <span class="k">tunggu Spasi</span>':''}
-    · mic ${micOn?micDb.toFixed(0)+' dBFS':'<span class="k">mati</span>'} · titik nol ${baseline.toFixed(0)}${baselineMeasured?'':' (perkiraan)'}<br>
-    teriakan 1 ${fmt(shout1)} · teriakan 2 ${fmt(shout2)} · terakhir ${fmt(lastPeak)}${heard?' · unstoppable ✓':''}<br>
-    <span class="k">Spasi</span> lanjut · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">R</span> ulang · <span class="k">←</span> mundur · <span class="k">M</span> mic · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
-    <div id="meter"><i style="width:${lvl*100}%"></i></div>`;
-  }
-  if(!$('#setup').classList.contains('hide')){
-    $('#micbar i').style.width=(micOn?clamp((micDb+70)/70)*100:0)+'%';
-    $('#micDbTxt').textContent=micOn?micDb.toFixed(0)+' dBFS':'–';
+    h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">menunggu L / G</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}${waiting?' · <span class="k">tunggu Spasi</span>':''}<br>
+    <span class="k">Spasi</span> lanjut · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">R</span> ulang · <span class="k">←</span> mundur · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
+`;
   }
 }
 
@@ -679,8 +672,6 @@ $('#btnSave').onclick=()=>{
   log('Menyimpan '+ids.length+' file ke folder Download. Kalau Chrome bertanya "download banyak file", pilih Izinkan.');
 };
 $('#btnClear').onclick=async()=>{ if(!confirm('Hapus suara pilihanmu dan kembali ke suara tertanam?'))return; try{await idb('readwrite',st=>st.clear())}catch(e){} for(const k in buffers)delete buffers[k]; for(const k in blobs)delete blobs[k]; await loadStored(); log('Suara tersimpan dihapus.'); };
-$('#btnMic').onclick=()=>{ ac.resume(); startMic(); };
-$('#micSel').onchange=e=>startMic(e.target.value);
 function buildSliders(){
   const box=$('#sliders');
   for(const [k,label,min,max,step,f] of SPEC){
@@ -690,7 +681,7 @@ function buildSliders(){
     box.appendChild(l);
   }
   const ck=document.createElement('label'); ck.style.cssText='display:flex;gap:10px;align-items:center;grid-column:1/-1;font-size:14px';
-  ck.innerHTML='<input type="checkbox" style="width:auto;accent-color:#e0263f;transform:scale(1.3)"> <span><b>Lanjut otomatis</b> seperti video. Kalau tidak dicentang (bawaan), setiap shot berhenti dan menunggu <kbd>Spasi</kbd>; di shot teriakan, mic terus mendengar sampai kamu menekan <kbd>L</kbd> (lolos) atau <kbd>G</kbd> (gagal / "Lebih keras!").</span>';
+  ck.innerHTML='<input type="checkbox" style="width:auto;accent-color:#e0263f;transform:scale(1.3)"> <span><b>Lanjut otomatis</b> seperti video. Kalau tidak dicentang (bawaan), setiap shot berhenti dan menunggu <kbd>Spasi</kbd>; di shot teriakan, lingkaran terus berdenyut sampai kamu menekan <kbd>L</kbd> (lolos) atau <kbd>G</kbd> (gagal / "Lebih keras!").</span>';
   const cb=ck.querySelector('input'); cb.checked=!!set.auto; cb.onchange=()=>{ set.auto=cb.checked; saveSet(); };
   box.prepend(ck);
   const rs=document.createElement('button'); rs.className='sm'; rs.textContent='Kembalikan ke awal'; rs.onclick=()=>{ set={...DEF}; saveSet(); applySet(); box.innerHTML=''; buildSliders(); }; box.appendChild(rs);

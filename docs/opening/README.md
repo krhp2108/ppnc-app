@@ -53,6 +53,13 @@ Status: **semua suara RAJAWALI selesai, `opening.html` versi uji coba siap** (8 
 
 Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah jawab "tet-tot", tidak diucapkan), 10 Verified (efek suara), 17 pindai wajah (bunyi pindai).
 
+## Keputusan uji coba (8 Des)
+
+- **Tanpa mic.** Operator yang memutuskan lolos/gagal: tiap shot menunggu Spasi; di shot teriakan (07, 09, 14) lingkaran berdenyut sampai operator menekan L (lolos) atau G (07 → GAGAL, 09/14 → "Lebih keras!"). Mode lanjut otomatis bisa dicentang di panel.
+- Shot 17 (pindai wajah) tanpa lingkaran: hanya grid, garis pemindai, dan persentase.
+- Perpindahan shot dibuat halus: teks crossfade dengan blur, warna dan gerak lingkaran berpindah perlahan, suara AI mulai ±0,45 detik setelah teks muncul.
+- Shot 21: pekikan elang diambil dari video referensi pemilik (`audio/ppnc-elang.mp3`), bukan efek braam.
+
 ## Rencana teknis
 
 Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang tersambung ke proyektor dan mic:
