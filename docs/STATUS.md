@@ -14,7 +14,7 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 
 - [ ] Jalankan `setupVideo` sekali di editor Apps Script untuk memberi izin Drive. Sampai ini dilakukan, panggilan ke server bisa gagal karena scope baru belum diizinkan.
 - [x] Kirim video referensi highlight PPNC sebelumnya. Analisanya ada di laptop lab: `D:\ppnc-edit\referensi\analisa\ANALISA.md`.
-- [ ] **Push pengingat rundown (OneSignal, pola Antler Faith):** buat app Web di dashboard OneSignal (Site URL `https://krhp2108.github.io`), isi Script Properties `ONESIGNAL_APP_ID` dan `ONESIGNAL_KEY`, lalu jalankan `setupPush` sekali di editor Apps Script. Fungsi ini juga menyetujui scope baru `script.scriptapp`, dan sampai itu dilakukan panggilan ke server bisa gagal. Cek dengan `testPush`. Crew mengaktifkan notifikasi di ⚙️ → Pengingat rundown. Di iPhone, aplikasi harus dipasang ke Layar Utama dulu.
+- [x] **Push pengingat rundown (OneSignal):** sudah jalan, `testPush` masuk ke iPhone Director (8 Des 2026). Script Properties `ONESIGNAL_APP_ID`/`ONESIGNAL_KEY` terisi dan trigger dari `setupPush` aktif. Penting: di dashboard OneSignal (Settings → Push & In-App → Web → Advanced Push Settings) jalur service worker diatur ke `/ppnc-app/` (file `OneSignalSDKWorker.js`, scope `/ppnc-app/`). Tanpa itu OneSignal mencari worker di akar situs dan init gagal. Crew cukup sekali: pasang ke Layar Utama, login, lalu ⚙️ → Pengingat rundown. Mulai Versi 2026.12.08-5 aplikasi memuat versi baru sendiri, jadi jangan pasang ulang (izin notifikasi ikut ter-reset).
 
 ## Pengingat rundown
 
