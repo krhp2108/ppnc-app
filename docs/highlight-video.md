@@ -1,0 +1,36 @@
+# Panduan video highlight PPNC
+
+Tujuan: video highlight **2–3 menit** yang diputar di hari terakhir acara. Isinya cuplikan terbaik selama 3 hari PPNC, dari bahan yang diunggah tim Creative lewat aplikasi.
+
+## Letak file
+
+Di laptop lab, pasang **Google Drive for Desktop** dengan akun Google pemilik Sheet PPNC. Folder Drive-nya biasanya ada di:
+- macOS: `~/Library/CloudStorage/GoogleDrive-<email>/My Drive/PPNC Video/`
+- Windows: `G:\My Drive\PPNC Video\`
+
+Isinya:
+- `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. **Hanya dibaca, jangan dihapus, dipindah, atau diganti namanya.**
+- `Hasil/` berisi video jadi. Semua video di sini otomatis tampil di tab Video aplikasi, dengan tombol download untuk semua crew.
+
+Jika Drive for Desktop disetel *streaming*, salin dulu cuplikan yang dipakai ke folder kerja lokal (misalnya `~/ppnc-edit/`), supaya proses render tidak menunggu unduhan satu per satu.
+
+## Format hasil
+
+- **Versi layar acara (utama):** 4:3, 1440×1080, H.264 High, 30 fps, AAC 48 kHz stereo, `-movflags +faststart`. Layar di venue berukuran 4:3.
+- **Versi media sosial (opsional):** 16:9 1920×1080, dan/atau 9:16 1080×1920 untuk Story/Reels.
+- Nama file: `Highlight PPNC Hari 1.mp4`, …, `Highlight PPNC Full.mp4`. Untuk revisi, tambahkan ` v2`, ` v3` di akhir nama. Jangan menimpa versi sebelumnya.
+- Cuplikan vertikal dari HP: letakkan di tengah dengan latar belakang versi blur dari klip yang sama. Jangan dipotong sampai wajah terpotong.
+
+## Cara kerja yang disarankan
+
+1. **Inventaris.** Jalankan `ffprobe` untuk setiap cuplikan: durasi, resolusi, orientasi (perhatikan rotation metadata), dan fps. Kelompokkan per hari berdasarkan tanggal di nama file.
+2. **Lihat isinya.** Buat contact sheet (1 frame per 2 detik) dan ukur keras suara per detik. Momen bagus biasanya punya sorakan atau teriakan (energi audio tinggi), wajah peserta, gerakan, atau suasana panggung.
+3. **Pilih.** Ambil potongan 1,5–4 detik dari momen terbaik. Hindari bagian buram, goyang berat, gelap, atau orang lewat menutupi kamera. Usahakan banyak orang dan banyak tim yang berbeda ikut muncul.
+4. **Susun alur:** pembuka (suasana datang, registrasi), tengah (sesi materi, interaksi, kebersamaan), puncak (sorakan, momen haru), penutup (foto bersama), lalu kartu akhir **PPNC INDONESIA · UNSTOPPABLE INDONESIA**.
+5. **Musik:** bebas royalti dan bersemangat. Potongan klip mengikuti ketukan musik.
+6. **Warna dan teks:** sedikit penyesuaian warna supaya klip dari HP yang berbeda-beda terlihat seragam. Teks memakai huruf kapital tipis berjarak lebar, putih, dengan aksen merah PPNC (#E0263F), seragam dengan aplikasi dan opening.
+7. **Cek:** tonton hasilnya (contact sheet dan cek audio), pastikan tidak ada frame hitam atau suara yang terpotong. Setelah itu baru simpan ke `Hasil/`.
+
+## Referensi gaya
+
+_Akan dilengkapi dari video referensi highlight PPNC sebelumnya: tempo potongan, jenis transisi, gaya teks, dan cara memakai musik._

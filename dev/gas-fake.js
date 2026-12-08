@@ -52,10 +52,47 @@ function createGas(dataFile) {
     deleteSheet: s => { delete db.sheets[s.name]; db.order = db.order.filter(x => x !== s.name); }
   };
   const fmt = (d, f) => {
-    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d);
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d);
     const g = t => p.find(x => x.type === t).value;
-    return f.replace('HH', g('hour')).replace('mm', g('minute')).replace('ss', g('second'));
+    return f.replace('yyyy', g('year')).replace('MM', g('month')).replace('dd', g('day')).replace('HH', g('hour')).replace('mm', g('minute')).replace('ss', g('second'));
   };
+  // Google Drive tiruan: folder = direktori di dev/.drive
+  const driveDir = path.join(path.dirname(dataFile), '.drive');
+  const pending = {};
+  class DFile {
+    constructor(p) { this.p = p; }
+    getId() { return Buffer.from(this.p).toString('base64url'); }
+    getName() { return path.basename(this.p); }
+    getSize() { return fs.statSync(this.p).size; }
+    getMimeType() { return /\.(mp4|mov|m4v|webm)$/i.test(this.p) ? 'video/mp4' : 'application/octet-stream'; }
+    getDateCreated() { return fs.statSync(this.p).mtime; }
+    getDescription() { try { return fs.readFileSync(this.p + '.desc', 'utf8'); } catch (e) { return ''; } }
+    getSharingAccess() { return 'ANYONE_WITH_LINK'; }
+    setSharing() { return this; }
+  }
+  class DFolder {
+    constructor(p) { this.p = p; fs.mkdirSync(p, { recursive: true }); }
+    getId() { return Buffer.from(this.p).toString('base64url'); }
+    getName() { return path.basename(this.p); }
+    getUrl() { return 'file://' + this.p; }
+    getFoldersByName(n) { const q = path.join(this.p, n); const ok = fs.existsSync(q); let used = false; return { hasNext: () => ok && !used, next: () => { used = true; return new DFolder(q); } }; }
+    createFolder(n) { return new DFolder(path.join(this.p, n)); }
+    getFiles() { const l = fs.readdirSync(this.p).filter(f => !f.endsWith('.desc')).map(f => path.join(this.p, f)).filter(f => fs.statSync(f).isFile()); let i = 0; return { hasNext: () => i < l.length, next: () => new DFile(l[i++]) }; }
+  }
+  const rootF = new DFolder(driveDir);
+  const fromId = id => Buffer.from(id, 'base64url').toString();
+  const port = Number(process.env.PORT || 8787);
+  const DriveAppFake = {
+    Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' }, Permission: { VIEW: 'VIEW' },
+    getFoldersByName: n => rootF.getFoldersByName(n), createFolder: n => rootF.createFolder(n),
+    getFolderById: id => { const p = fromId(id); if (!fs.existsSync(p)) throw new Error('no folder'); return new DFolder(p); },
+    getRootFolder: () => rootF
+  };
+  const UrlFetchAppFake = { fetch: (url, o) => {
+    const meta = JSON.parse(o.payload), id = crypto.randomUUID();
+    pending[id] = { dir: fromId(meta.parents[0]), name: meta.name, desc: meta.description };
+    return { getResponseCode: () => 200, getHeaders: () => ({ Location: `http://localhost:${port}/fake-upload/${id}` }) };
+  } };
   const globals = {
     SpreadsheetApp: { getActiveSpreadsheet: () => ss },
     PropertiesService: { getScriptProperties: () => ({
@@ -71,10 +108,11 @@ function createGas(dataFile) {
       getUuid: () => crypto.randomUUID(), sleep() {}, formatDate: (d, tz, f) => fmt(d, f)
     },
     Session: { getScriptTimeZone: () => 'Asia/Jakarta' },
+    DriveApp: DriveAppFake, UrlFetchApp: UrlFetchAppFake, ScriptApp: { getOAuthToken: () => 'dev' },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; } }) },
     console
   };
-  return { globals, save };
+  return { globals, save, pending, driveDir };
 }
 
 module.exports = { createGas, root: path.join(__dirname, '..') };

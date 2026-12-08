@@ -281,6 +281,45 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
   <div class="tl" id="rdList"></div>
 </section>
 
+<style>
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln)}
+.vrow:first-child{border-top:0;padding-top:0}.vrow:last-child{padding-bottom:0}
+.vrow b{display:block;font:600 15px system-ui;overflow-wrap:anywhere}
+.vrow small{display:block}
+.dl{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:12px;background:var(--grad);color:#fff;text-decoration:none;font:700 14px Sora,system-ui;white-space:nowrap}
+.dl svg{width:16px;height:16px}
+.upbox{display:grid;gap:10px}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:2px dashed color-mix(in srgb,var(--b) 45%,transparent);border-radius:16px;color:var(--b);font:700 15px Sora,system-ui;cursor:pointer;text-align:center;padding:10px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick:focus-within{outline:3px solid var(--b);outline-offset:2px}
+.up{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--ln)}
+.up:first-child{border-top:0}
+.up .nm2{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.up .nm2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up .pb{height:6px;border-radius:9px;background:var(--ln);overflow:hidden}
+.up .pb i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.up.done .pb i{background:var(--g)}.up.err .pb i{background:var(--b)}
+.stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat2 .num{font-size:24px;font-weight:700;display:block}
+</style>
+<section id="v-video" style="display:grid;gap:12px" hidden>
+  <h2 class="sec">Video highlight</h2>
+  <div class="gl" id="vHasil"><div class="empty">Memuat…</div></div>
+  <div id="vUpWrap" hidden style="display:grid;gap:12px">
+    <h2 class="sec">Upload cuplikan</h2>
+    <div class="gl upbox">
+      <p class="hint" style="margin:0">Pilih video dari galeri HP. Video masuk ke Google Drive PPNC (folder Mentah), lalu diedit menjadi highlight. Biarkan aplikasi tetap terbuka sampai upload selesai.</p>
+      <label class="pick"><input type="file" id="vFile" accept="video/*" multiple>＋ Pilih video</label>
+      <div id="vQueue"></div>
+    </div>
+    <h2 class="sec">Cuplikan terkumpul</h2>
+    <div class="gl">
+      <div class="stat2"><div><span class="num" id="vN">0</span><small>video</small></div><div><span class="num" id="vSize">0 MB</span><small>total ukuran</small></div></div>
+      <div id="vMentah" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
 <section id="v-crew" style="display:grid;gap:12px" hidden>
   <div class="tools"><input id="cq" type="search" placeholder="Cari crew…" aria-label="Cari crew"><button class="cap" id="addCrew" hidden>+ Tambah crew</button></div>
   <div id="crewlist"></div>
@@ -291,6 +330,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
   <button data-v="beranda" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button>
   <button data-v="checkin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span>Check-in</span></button>
   <button data-v="rundown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Rundown</span></button>
+  <button data-v="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Video</span></button>
   <button data-v="crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6 0 4.6 1.6 5.4 4.5"/></svg><span>Crew</span></button>
 </nav>
 <div class="tt" id="toast" hidden></div>
@@ -369,7 +409,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.06-5</p>
+    <p class="hint" style="text-align:center;margin-top:12px">Versi 2026.12.08-1</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -490,7 +530,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#settings').hid
 /* ---- navigation ---- */
 function go(v){view=v;
   $$('nav.tabbar button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  ['beranda','checkin','rundown','crew'].forEach(x=>$('#v-'+x).hidden=x!==v);scrollTo(0,0);render()}
+  ['beranda','checkin','rundown','video','crew'].forEach(x=>$('#v-'+x).hidden=x!==v);scrollTo(0,0);render();if(v==='video')loadVideo()}
 $$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 
 /* ---- beranda ---- */
@@ -563,6 +603,37 @@ $('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:
   if(!item.mulai||!item.acara){$('#rErr').textContent='Isi jam mulai dan nama acara.';return}
   if(item.selesai&&hm(item.selesai)<=hm(item.mulai)){$('#rErr').textContent='Jam selesai harus setelah jam mulai.';return}
   try{await act(e.submitter,()=>call('rdSave',{item}),'Rundown disimpan');closeRd()}catch(x){$('#rErr').textContent=x.message}});
+
+
+/* ---- video: upload cuplikan (Creative, Director, Prodco) & download highlight (semua crew) ---- */
+let vid=null;
+const fmtB=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':n>=1048576?Math.round(n/1048576)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const fmtD=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function loadVideo(){try{vid=await call('videoList');renderVideo()}catch(e){$('#vHasil').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+function renderVideo(){
+  if(!vid)return;
+  const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
+  $('#vHasil').innerHTML=vid.hasil.length?vid.hasil.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a></div>`).join(''):'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
+  $('#vUpWrap').hidden=!vid.canUpload;
+  if(vid.canUpload&&vid.mentah){$('#vN').textContent=vid.mentah.n;$('#vSize').textContent=fmtB(vid.mentah.bytes);
+    $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
+}
+function putFile(url,file,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Upload gagal ('+x.status+')'));x.onerror=()=>no(new Error('Koneksi terputus'));x.send(file)})}
+let uploading=0;
+$('#vFile').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const q=$('#vQueue');
+  const rows=files.map(f=>{const d=document.createElement('div');d.className='up';d.innerHTML=`<div class="nm2"><span></span><small>${esc(fmtB(f.size))}</small></div><div class="pb"><i></i></div><small class="st">Menunggu…</small>`;d.querySelector('span').textContent=f.name;q.prepend(d);return d});
+  uploading++;
+  for(let i=0;i<files.length;i++){const f=files[i],row=rows[i],st=row.querySelector('.st'),bar=row.querySelector('i');
+    try{st.textContent='Menyiapkan…';
+      const r=await call('videoUploadUrl',{name:f.name,size:f.size,mime:f.type||'video/mp4',origin:location.origin});
+      await putFile(r.url,f,p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent='Mengunggah '+Math.round(p*100)+'%'});
+      bar.style.width='100%';row.classList.add('done');st.textContent='✓ Terkirim ke Google Drive'}
+    catch(x){row.classList.add('err');st.textContent='✕ '+x.message}}
+  uploading--;toast(files.length+' video selesai diproses');loadVideo();
+});
+window.addEventListener('beforeunload',e=>{if(uploading){e.preventDefault();e.returnValue=''}});
 
 /* ---- crew ---- */
 function renderCrew(){
@@ -660,7 +731,7 @@ $('#doimport').addEventListener('click',async e=>{if(!isAdmin(me()))return;
 /* ---- render & live sync ---- */
 function render(){
   if($('#app').hidden||!S.me)return;
-  if(view==='beranda')renderBeranda();else if(view==='checkin')renderCheckin();else if(view==='rundown')renderRundown();else renderCrew();
+  if(view==='beranda')renderBeranda();else if(view==='checkin')renderCheckin();else if(view==='rundown')renderRundown();else if(view==='video')renderVideo();else renderCrew();
 }
 let syncing=false;
 async function sync(){if(syncing||!token||$('#app').hidden||document.visibilityState!=='visible')return;syncing=true;

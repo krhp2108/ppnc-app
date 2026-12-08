@@ -306,6 +306,73 @@ const PPNC_ACTIONS = {
   }
 };
 
+
+/* ---------- video: Google Drive "PPNC Video/Mentah" (cuplikan) dan "PPNC Video/Hasil" (highlight) ---------- */
+const PPNC_VIDEO_ROOT = 'PPNC Video';
+const PPNC_ORIGINS = ['https://krhp2108.github.io', 'http://localhost:8787'];
+function ppncFolder_(name, parent) {
+  const it = parent ? parent.getFoldersByName(name) : DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : (parent ? parent.createFolder(name) : DriveApp.createFolder(name));
+}
+function ppncVideoFolders_() {
+  const p = PropertiesService.getScriptProperties(), ids = JSON.parse(p.getProperty('video_folders') || 'null');
+  if (ids) { try { return { root: DriveApp.getFolderById(ids.root), mentah: DriveApp.getFolderById(ids.mentah), hasil: DriveApp.getFolderById(ids.hasil) }; } catch (e) { /* dibuat ulang */ } }
+  const root = ppncFolder_(PPNC_VIDEO_ROOT), mentah = ppncFolder_('Mentah', root), hasil = ppncFolder_('Hasil', root);
+  p.setProperty('video_folders', JSON.stringify({ root: root.getId(), mentah: mentah.getId(), hasil: hasil.getId() }));
+  return { root: root, mentah: mentah, hasil: hasil };
+}
+const ppncCanUpload_ = me => me.admin || me.tim === 'Creative';
+function ppncFiles_(folder, max) {
+  const out = [], it = folder.getFiles();
+  while (it.hasNext() && out.length < 500) {
+    const f = it.next(), mt = f.getMimeType();
+    if (!/^video\//.test(mt)) continue;
+    out.push({ f: f, id: f.getId(), name: f.getName(), size: f.getSize(), t: f.getDateCreated().getTime(), by: String(f.getDescription() || '').replace(/^Diunggah oleh /, '') });
+  }
+  out.sort((a, b) => b.t - a.t);
+  return out.slice(0, max || 500);
+}
+PPNC_ACTIONS.videoList = function (b) {
+  const me = ppncAuth_(b.token), d = ppncVideoFolders_();
+  const hasil = ppncFiles_(d.hasil, 50).map(x => {
+    try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
+    return { id: x.id, name: x.name, size: x.size, t: x.t, url: 'https://drive.google.com/uc?export=download&id=' + x.id, view: 'https://drive.google.com/file/d/' + x.id + '/view' };
+  });
+  const out = { hasil: hasil, canUpload: ppncCanUpload_(me) };
+  if (out.canUpload) {
+    const m = ppncFiles_(d.mentah);
+    out.mentah = { n: m.length, bytes: m.reduce((a, x) => a + x.size, 0), latest: m.slice(0, 30).map(x => ({ name: x.name, size: x.size, t: x.t, by: x.by })) };
+  }
+  return out;
+};
+PPNC_ACTIONS.videoUploadUrl = function (b) {
+  const me = ppncAuth_(b.token);
+  if (!ppncCanUpload_(me)) throw new Error('Upload video hanya untuk tim Creative, Director atau Prodco.');
+  const size = Number(b.size), mime = String(b.mime || 'video/mp4'), origin = String(b.origin || '');
+  if (!(size > 0)) throw new Error('Ukuran file tidak valid.');
+  if (size > 5 * 1024 * 1024 * 1024) throw new Error('File terlalu besar (maks 5 GB).');
+  if (!/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
+  if (PPNC_ORIGINS.indexOf(origin) < 0) throw new Error('Asal aplikasi tidak dikenal.');
+  const d = ppncVideoFolders_();
+  const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
+  const clean = String(b.name || 'video.mp4').replace(/[^\w.\- ]+/g, '').slice(-80) || 'video.mp4';
+  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [d.mentah.getId()], description: 'Diunggah oleh ' + me.nama + ' (' + me.hid + ')' };
+  const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
+    method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }
+  });
+  const loc = r.getHeaders().Location || r.getHeaders().location;
+  if (r.getResponseCode() !== 200 || !loc) throw new Error('Google Drive menolak sesi upload (' + r.getResponseCode() + ').');
+  return { url: loc, name: meta.name };
+};
+
+/** Jalankan SEKALI dari editor setelah fitur video dipasang (pilih setupVideo > Run) untuk memberi izin Google Drive. */
+function setupVideo() {
+  const d = ppncVideoFolders_();
+  DriveApp.getRootFolder();
+  return 'OK: folder ' + d.root.getName() + ' (' + d.root.getUrl() + ') dengan subfolder Mentah dan Hasil.';
+}
+
 /* ---------- web app entry points ---------- */
 function ppncHandle_(body) {
   try {

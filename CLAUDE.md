@@ -1,0 +1,33 @@
+# PPNC Indonesia · catatan untuk Claude Code
+
+Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimpin Nutrition Club). Pemiliknya Kenny Robert (Director, ID Herbalife D2587237). Bahasa kerja: **Bahasa Indonesia**.
+
+## Isi repo
+
+- `web/` adalah aplikasi crew satu halaman (`index.html`), di-host di GitHub Pages: https://krhp2108.github.io/ppnc-app/. Tab-tabnya: Beranda, Check-in, Rundown, Video, Crew, dan Pengaturan (ikon ⚙️).
+- `apps-script/` adalah server Google Apps Script yang menempel di Google Sheet "PPNC Indonesia". Tab Sheet-nya Peserta, Crew, Rundown, Config. Urutan kolom dibaca berdasarkan posisi, jadi jangan ubah nama tab atau urutan kolom.
+- `dev/` berisi server lokal yang menjalankan `Code.js` dengan Sheet dan Drive tiruan (`npm run dev` → http://localhost:8787).
+- `docs/highlight-video.md` adalah panduan membuat video highlight dari cuplikan crew. **Baca dulu sebelum mengedit video.**
+
+## Deploy
+
+Push ke `main` = deploy otomatis lewat GitHub Actions:
+- perubahan di `web/` → GitHub Pages;
+- perubahan di `apps-script/` → `clasp push` + update deployment Web App (URL tetap sama).
+
+Secret `CLASPRC_JSON` ada di GitHub dan bukan urusan kita: jangan diminta, dibaca, atau ditulis di mana pun. Kalau deploy Apps Script gagal karena login, minta pemilik menjalankan `npx @google/clasp@2.4.2 login` lalu memperbarui secret itu sendiri.
+
+Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor Apps Script dan menjalankan satu fungsi (misalnya `setupVideo`) sekali supaya izinnya disetujui.
+
+## Hak akses di aplikasi
+
+- Prodco & Director: semua fitur (kelola crew, reset PIN, upload peserta, jam mulai, rundown, ekspor/reset).
+- Registration: check-in peserta.
+- Creative (+ Prodco/Director): upload cuplikan video.
+- Semua crew: melihat data dan mendownload video highlight.
+
+Pengecekan hak akses ada di server (`Code.js`), bukan hanya di tampilan.
+
+## Video highlight
+
+Cuplikan dari HP crew masuk ke Google Drive `PPNC Video/Mentah`. Hasil edit disimpan ke `PPNC Video/Hasil`, dan otomatis muncul di tab Video aplikasi untuk didownload semua crew. Detailnya di `docs/highlight-video.md`.

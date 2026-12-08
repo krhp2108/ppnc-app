@@ -27,6 +27,15 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PUT, POST', 'Access-Control-Allow-Headers': '*' }); res.end(); return; }
+  if (req.method === 'PUT' && req.url.startsWith('/fake-upload/')) {
+    const up = gas.pending[req.url.split('/').pop()];
+    if (!up) { res.writeHead(404); res.end(); return; }
+    const dest = path.join(up.dir, up.name), out = fs.createWriteStream(dest);
+    req.pipe(out);
+    out.on('finish', () => { fs.writeFileSync(dest + '.desc', up.desc); res.writeHead(200, { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'dev', name: up.name })); });
+    return;
+  }
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/config.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(`window.PPNC_API='http://localhost:${PORT}/api';`); return; }
   if (p.endsWith('/')) p += 'index.html';

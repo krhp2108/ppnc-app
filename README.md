@@ -27,6 +27,10 @@ Setiap push ke `main` otomatis:
 
 Setelah itu, setiap perubahan cukup di-push; tidak perlu tempel kode atau deploy manual.
 
+## Fitur video (sekali saja)
+
+Setelah fitur video pertama kali ter-deploy, buka editor Apps Script, pilih fungsi `setupVideo` → **Run** → izinkan akses Google Drive. Folder `PPNC Video/Mentah` dan `PPNC Video/Hasil` akan dibuat di Drive pemilik. Video di folder Hasil dibagikan sebagai "siapa saja yang punya link bisa melihat", supaya crew bisa mendownloadnya dari aplikasi.
+
 ## Mencoba di komputer
 
 ```
