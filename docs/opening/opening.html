@@ -288,15 +288,15 @@ const VOICES_ALL = [
 const DAY_SHOTS = {
   '1':['01','03','03b','03c','04','05','06','13','07','08','09','10','16','17','18','19','20','21a','21','22'],
   '2':['01','03','h2a','h2b','h2c','h2d','h2e','13','h2f','h2g','h2u','21a','h2w','22'],
-  '3':['01','h3o','h3a','h3b','h3c','h3d','h3l','21a','h3s','h3t','22']};
+  '3':['01','v3','h3o','h3a','h3b','h3c','h3d','h3l','21a','h3s','h3t','22']};
 let DAY,SHOTS,HOLD,START,DAYNAME,VIDEO_FILE,VIDKEY,VOICES;
 function applyDay(d){
   DAY = ['1','2','3'].includes(String(d)) ? String(d) : '1';
   SHOTS = DAY_SHOTS[DAY];
   HOLD = {'1':'21','2':'h2w','3':'h3t'}[DAY];
-  START = DAY==='3' ? 'h3o' : '03';
+  START = DAY==='3' ? 'v3' : '03';
   DAYNAME = {'1':'Opening hari 1','2':'Opening hari 2','3':'Penutup hari 3'}[DAY];
-  VIDEO_FILE = {'1':'ppnc-video.mp4','2':'ppnc-video-hari2.mp4','3':''}[DAY];
+  VIDEO_FILE = {'1':'ppnc-video.mp4','2':'ppnc-video-hari2.mp4','3':'ppnc-video-hari3.mp4'}[DAY];
   VIDKEY = DAY==='1' ? 'video' : 'video-'+DAY;
   VOICES = VOICES_ALL.filter(([id])=>SHOTS.includes(id) || (id==='09b'&&DAY==='1') || (id==='h2x'&&DAY==='2'));
 }
@@ -305,7 +305,7 @@ const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas
 const VTEXT = Object.fromEntries(VOICES_ALL);
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
-const BUILD = '20261209042816';
+const BUILD = '20261209044133';
 const INFO = {
  '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Lanjut video → mulai, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
@@ -340,6 +340,7 @@ const INFO = {
  'h2g':['Energi terverifikasi','Centang hijau + bunyi sukses, “Energi terverifikasi.”'],
  'h2u':['Unlocked','Loading biru “Membuka level berikutnya…”, lalu UNLOCKED, lingkaran pecah.'],
  'h2w':['WELCOME BACK, LEADERS!','“Welcome back, leaders!” (teks tetap tampil).'],
+ 'v3':['Video highlight','Layar gelap, video highlight diputar (Spasi = jeda). Selesai video → lingkaran putih standby sebentar, lalu otomatis lanjut.'],
  'h3o':['Lingkaran biru','Lingkaran putih berubah biru, lalu jalan otomatis.'],
  'h3a':['Tiga hari','“Tiga hari. Ratusan pemimpin, punya satu tujuan.”'],
  'h3b':['Sudah merekam','“Saya sudah merekam semuanya: suara anda, wajah anda, dan energi anda.”'],
@@ -847,6 +848,23 @@ async function runShot(id,t){
     hideLow(); S.burstAt=0; parts=[]; S.scale=.05; S.scaleT=1;
     await sleep(1800); return next(t);
   }
+  case 'v3': {
+    S.alphaT=0; $('#fade').classList.add('on');
+    await sleep(1200); if(!alive(t))return;
+    if(videoURL){
+      const v=$('#vid'); if(v.getAttribute('src')!==videoURL){ v.src=videoURL; }
+      v.currentTime=0; v.volume=1;
+      let ok=true; try{ await v.play(); }catch(e){ ok=false; toast('Video tidak bisa diputar: '+e.message); }
+      if(ok){ v.classList.add('on');
+        while(alive(t) && !v.ended) await sleep(200);
+        if(!alive(t))return;
+        v.classList.remove('on'); }
+    } else toast('Video highlight belum dipilih (panel P)');
+    await sleep(1200); if(!alive(t))return;
+    $('#fade').classList.remove('on'); S.alphaT=.8; S.scaleT=1;
+    await sleep(3000); if(!alive(t))return;
+    return next(t);
+  }
   case 'h3o': {
     S.alphaT=1; S.scaleT=1.12; sfxWhoosh();
     await sleep(1400); if(!alive(t))return; S.scaleT=1;
@@ -861,7 +879,8 @@ async function runShot(id,t){
     const g=musicBus.gain; g.cancelScheduledValues(ac.currentTime); g.setValueAtTime(g.value,ac.currentTime); g.linearRampToValueAtTime(0,ac.currentTime+2);
     await sleep(2300); if(!alive(t))return;
     stopMusic(); stopSfx();
-    if(!videoURL){ if(DAY!=='3') toast('Video belum dipilih (panel P)'); return; }
+    if(DAY==='3') return; // penutup: layar gelap
+    if(!videoURL){ toast('Video belum dipilih (panel P)'); return; }
     const v=$('#vid'); if(v.getAttribute('src')!==videoURL){ v.src=videoURL; }
     v.currentTime=0; v.volume=1;
     try{ await v.play(); }catch(e){ toast('Video tidak bisa diputar: '+e.message); return; }
@@ -895,7 +914,7 @@ document.addEventListener('keydown',e=>{
 });
 function handleKey(k){
   if(k==='restart'){ stopMusic(); go(idx(START)); opToast('Restart'); return; }
-  if(k==='video'){ const id=SHOTS[cur]; if(cur<=0) go(idx(START)); else if(id===HOLD) go(idx('22')); else if(id==='22'){ const v=$('#vid'); if(v.classList.contains('on')){ v.paused?v.play():v.pause(); } } else opToast('Lanjut hanya di standby dan di akhir'); return; }
+  if(k==='video'){ const id=SHOTS[cur]; if(cur<=0) go(idx(START)); else if(id===HOLD) go(idx('22')); else if(id==='22'||id==='v3'){ const v=$('#vid'); if(v.classList.contains('on')){ v.paused?v.play():v.pause(); } } else opToast('Lanjut hanya di standby dan di akhir'); return; }
   if(k===' '){ return handleKey('video'); }
   else if(k==='r'){ go(cur<0?0:cur); opToast('Ulang shot '+SHOTS[Math.max(cur,0)]); }
   else if(k==='arrowleft'||k==='backspace'){ go(Math.max(0,cur-1)); }
@@ -1011,7 +1030,6 @@ async function resolveVideo(){
   videoURL=null; const tok=++vidTok;
   try{ const b=await idb('readonly',st=>st.get(VIDKEY)); if(tok!==vidTok) return; if(b){ videoURL=URL.createObjectURL(b); vidStatus('<span class="okc">✓ '+(b.name||'video pilihan')+'</span> (tersimpan di Chrome laptop ini)'); return; } }catch(e){}
   const v=document.createElement('video'); v.preload='metadata'; v.muted=true;
-  if(!VIDEO_FILE){ vidStatus('Penutup tidak memakai video: setelah ucapan terakhir, <kbd>Lanjut</kbd> = layar memudar gelap.'); return; }
   v.onloadedmetadata=()=>{ if(videoURL||tok!==vidTok) return; videoURL=VIDEO_FILE; vidStatus('<span class="okc">✓ '+VIDEO_FILE+'</span> di folder yang sama ('+Math.round(v.duration)+' dtk)'); };
   v.onerror=()=>{ if(!videoURL&&tok===vidTok) vidStatus('<span class="bad">belum ada</span>: pilih video, atau taruh <code>'+VIDEO_FILE+'</code> di sebelah file ini'); };
   v.src=VIDEO_FILE;
@@ -1062,7 +1080,7 @@ window.addEventListener('message',e=>{
 });
 function shotCard(id, extra=''){
   if(!id) return '<div class="nt">—</div>';
-  const [nm,ln,nx]=INFO[id]||[id,''];
+  const [nm,ln,nx]=(id==='22'&&DAY==='3') ? ['Layar gelap','Layar memudar gelap. Penutup selesai.'] : INFO[id]||[id,''];
   return `<div><span class="sid">${id}</span><span class="nm">${nm}</span></div><div class="ln">${ln}</div>${extra}`;
 }
 function renderPresenter(){
@@ -1130,7 +1148,6 @@ function dayUI(){
   $('#dayname').textContent=DAYNAME+' · presenter view';
   document.querySelectorAll('.daypick button').forEach(b=>b.classList.toggle('on',b.dataset.day===DAY));
   document.querySelectorAll('.vidname').forEach(e=>e.textContent=VIDEO_FILE);
-  const c=$('#btnVid').closest('.card'); if(c) c.querySelectorAll('button,p').forEach(e=>e.style.display = DAY==='3' ? 'none' : '');
 }
 function switchDay(d){
   if(d===DAY) return;
