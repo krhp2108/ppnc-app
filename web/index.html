@@ -30,15 +30,16 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(800px 460px at 90% -8%,var(--c1),transparent 62%),radial-gradient(640px 420px at -12% 26%,var(--c2),transparent 58%),var(--bg);background-attachment:fixed;min-height:100vh;overflow-x:clip}
 h1,h2,h3,.num{font-family:Sora,system-ui,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-input,select{width:100%;margin-top:4px;padding:9px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font-size:16px;line-height:1.25;-webkit-appearance:none;appearance:none}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input:focus,select:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 22%,transparent)}
+input,select{width:100%;min-height:44px;margin-top:4px;padding:9px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font-size:16px;line-height:1.25;-webkit-appearance:none;appearance:none}
 select{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 input[type=file]{padding:0;border:0;background:none;-webkit-appearance:auto;appearance:auto}
 label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 .gl{background:var(--gl);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--gb);box-shadow:0 10px 30px var(--sh);border-radius:20px;padding:16px}
 .mu,small{color:var(--mu)}.sec{font:700 12px Sora,system-ui;letter-spacing:.1em;color:var(--mu);margin:10px 2px 0;text-transform:uppercase}
-.bt{width:100%;margin-top:16px;padding:15px;min-height:52px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:700 15px Sora,system-ui;box-shadow:0 10px 24px var(--sh)}
-.ib{border:1px solid var(--gb);background:var(--gl);border-radius:12px;padding:0 14px;min-height:44px;font:600 14px system-ui}
+.bt{width:100%;margin-top:16px;padding:10px 16px;min-height:46px;border:0;border-radius:14px;background:var(--grad);color:#fff;font:700 15px Sora,system-ui;box-shadow:0 10px 24px var(--sh)}
+.ib{border:1px solid var(--gb);background:var(--gl);border-radius:14px;padding:0 16px;min-height:46px;font:600 14px system-ui}
 .ib.r{color:var(--b)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -171,6 +172,8 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .seg button[aria-pressed=true]{background:var(--gl);color:var(--b);box-shadow:0 2px 8px var(--sh)}
 #q{padding:11px 12px;font:700 19px Sora,system-ui;border:2px solid color-mix(in srgb,var(--b) 45%,transparent);margin:0}
 #q::placeholder{font:500 16px system-ui;color:var(--mu)}
+input[type=time]{display:block;text-align:left}
+input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
 .label{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 16px 14px 24px;margin:0}
 .label::before{content:"";position:absolute;left:10px;top:14px;bottom:14px;border-left:2px dashed var(--ln)}
 .label.in{background:linear-gradient(140deg,color-mix(in srgb,var(--g) 14%,transparent),var(--gl))}
@@ -252,7 +255,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 table{border-collapse:collapse;width:100%;font-size:13px}
 td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx);margin-top:12px}
-.chk input{flex:none;width:22px;height:22px;padding:0;margin:0;border-radius:7px;border:1.5px solid color-mix(in srgb,var(--b) 50%,transparent);background:var(--gl);display:grid;place-items:center}
+.chk input{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0;border-radius:7px;border:1.5px solid color-mix(in srgb,var(--b) 50%,transparent);background:var(--gl);display:grid;place-items:center}
 .chk input:checked{background:var(--grad);border-color:transparent}
 .chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 </style>
@@ -294,7 +297,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .dl svg{width:16px;height:16px}
 .upbox{display:grid;gap:10px}
 .pick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:2px dashed color-mix(in srgb,var(--b) 45%,transparent);border-radius:16px;color:var(--b);font:700 15px Sora,system-ui;cursor:pointer;text-align:center;padding:10px}
-.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 .pick:focus-within{outline:3px solid var(--b);outline-offset:2px}
 .up{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--ln)}
 .up:first-child{border-top:0}
@@ -420,7 +423,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.08-5</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.09-1</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
