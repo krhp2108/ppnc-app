@@ -87,4 +87,5 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Lingkaran hijau (03c, 15, 18) ikut bergelombang mengikuti suara.
 - Tombol sentuh untuk HP di mode satu layar.
 - Facial verification (17): mulai 70% garis pindai, grid, dan teks berubah hijau + ding.
-- Mulai shot 18 sampai akhir: lingkaran, cincin loading, partikel, dan teks bawah beraksen biru.
+- Mulai shot 19 sampai akhir (18 tetap hijau): lingkaran, cincin loading, partikel, dan teks bawah beraksen biru.
+- Centang hijau + bunyi sukses di 10 VERIFIED, 15 Suara terkonfirmasi, 18 Wajah terverifikasi (sama seperti 03c).

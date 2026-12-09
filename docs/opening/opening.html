@@ -291,15 +291,15 @@ const INFO = {
  '07':['Teriakan 1','“Teriakkan: PPNC!” → peserta teriak. G = GAGAL, L = langsung VERIFIED.','L → 10 VERIFIED · G/Spasi → 08 GAGAL'],
  '08':['GAGAL','Pelat merah GAGAL + tet-tot.'],
  '09':['Teriakan 2','“Teriakkan lagi: PPNC!” G = “Lebih keras!” (bisa diulang), L = lolos.','L/Spasi → 10 VERIFIED · G → “Lebih keras!”'],
- '10':['VERIFIED','Tulisan VERIFIED hijau + ding.'],
+ '10':['VERIFIED','Tulisan VERIFIED hijau + centang + bunyi sukses.'],
  '11':['Babak 3','“Selanjutnya, dengan lebih keras lagi.”'],
  '12':['Aturan panggil-jawab','“Selanjutnya, jawab UNSTOPPABLE saat saya berkata PPNC.”'],
  '13':['Anda siap?','“Anda siap?” (beri jeda peserta menjawab).'],
  '14':['PPNC! → UNSTOPPABLE!','AI: “PPNC!”, peserta: “UNSTOPPABLE!” G = ulang lebih keras, L = lolos.','L/Spasi → 15 · G → “Lebih keras!” + “PPNC!”'],
- '15':['Suara terkonfirmasi','Hijau + ding, “Suara terkonfirmasi.”'],
+ '15':['Suara terkonfirmasi','Hijau + centang + bunyi sukses, “Suara terkonfirmasi.”'],
  '16':['Pindai wajah','“Sekarang saya akan melakukan pemindaian wajah.”'],
  '17':['Memindai','Garis pemindai 12 detik, tanpa lingkaran.'],
- '18':['Wajah terverifikasi','Hijau + ding, “Wajah pemimpin NC terverifikasi.”'],
+ '18':['Wajah terverifikasi','Hijau + centang + bunyi sukses, “Wajah pemimpin NC terverifikasi.”'],
  '19':['Unlocked','“Membuka seluruh sistem.” + loading 0–100%, lalu klik gembok, UNLOCKED, lingkaran pecah.'],
  '20':['Sistem dibuka','“Selamat, sistem PPNC Unstoppable Indonesia berhasil dibuka.”'],
  '21a':['Pekikan elang','Suara elang, lingkaran berdenyut. Tanpa teks.'],
@@ -599,7 +599,7 @@ function clearStage(){
 /* ========= show flow ========= */
 let runId=0, cur=-1, force=null, listening=null, shout1=NaN, shout2=NaN, lastPeak=NaN, scanStop=true;
 const alive = t => t===runId;
-function go(i){ if(i<0||i>=SHOTS.length) return; cur=i; blue = i>=idx('18'); $('#stage').classList.toggle('blue',blue); $('#stage').classList.remove('scanok'); $('#grid').classList.remove('green'); $('#scan').classList.remove('green'); waiting=false; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
+function go(i){ if(i<0||i>=SHOTS.length) return; cur=i; blue = i>=idx('19'); $('#stage').classList.toggle('blue',blue); $('#stage').classList.remove('scanok'); $('#grid').classList.remove('green'); $('#scan').classList.remove('green'); waiting=false; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
 let waiting=false;
 function next(t){ if(!alive(t))return; if(set.auto) go(cur+1); else waiting=true; }
 
@@ -688,8 +688,8 @@ async function runShot(id,t){
     return go(idx('10'));
   }
   case '10': {
-    S.mode='ok'; setText('Verified','lg ok'); sfxDing();
-    await sleep(1700); if(!alive(t))return; setText('');
+    S.mode='ok'; setText('Verified','lg ok'); sfxSuccess(); $('#check').classList.add('on');
+    await sleep(1900); if(!alive(t))return; setText(''); $('#check').classList.remove('on');
     await sleep(600); if(!alive(t))return; return next(t);
   }
   case '13': {
@@ -711,9 +711,11 @@ async function runShot(id,t){
     await sleep(500); return next(t);
   }
   case '15': case '18': {
-    sfxDing();
-    await voiceShot(id,t,{mode:'ok',after:'ok'}); if(!alive(t))return;
-    await sleep(900); if(!alive(t))return; S.mode='idle'; return next(t);
+    S.mode='ok'; sfxSuccess(); $('#check').classList.add('on');
+    await sleep(700); if(!alive(t))return;
+    await voiceShot(id,t,{mode:'ok',after:'ok',delay:150}); if(!alive(t))return;
+    await sleep(900); if(!alive(t))return; $('#check').classList.remove('on');
+    await sleep(400); if(!alive(t))return; return next(t);
   }
   case '17': {
     S.alphaRate=.25; S.alphaT=0; $('#grid').classList.add('on'); setText('Facial verification');
