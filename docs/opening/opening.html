@@ -266,11 +266,11 @@ const VOICES = [
 ];
 const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas anda semua.','07':'Teriakkan: P P N C!','09':'Teriakkan lagi: P P N C!','12':'Jawab unstoppable saat saya berkata P P N C.','14':'P P N C!','18':'Wajah pemimpin N C terverifikasi.','20':'Selamat, sistem P P N C Unstoppable Indonesia berhasil dibuka.'};
 const VTEXT = Object.fromEntries(VOICES);
-const SHOTS = ['01','02','03','03b','03c','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21a','21','22'];
+const SHOTS = ['01','03','03b','03c','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21a','21','22'];
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
 const INFO = {
- '01':['Standby','Lingkaran bernapas pelan. Tekan Spasi untuk mulai.'],
+ '01':['Standby','Lingkaran putih bernapas pelan. Tekan Spasi → “Sistem diaktifkan.”'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
  '03':['Sistem diaktifkan','“Sistem diaktifkan.”'],
  '03b':['Checking peserta','“Checking peserta.” + animasi loading 0–100%.'],
@@ -482,10 +482,10 @@ const cv=$('#ring'), cx2=cv.getContext('2d',{alpha:false}), gv=document.createEl
 let fps=60, lastF=0;
 let parts=[];
 function draw(now){
-  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(1,devicePixelRatio||1,1280/Math.max(1,r.width));
+  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(2,Math.max(1,devicePixelRatio||1),2560/Math.max(1,r.width));
   if(lastF){ fps=fps*.95+(1000/Math.max(1,now-lastF))*.05; } lastF=now;
   const W=Math.round(r.width*dpr), H=Math.round(r.height*dpr);
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gv.width=Math.round(W/6);gv.height=Math.round(H/6);gv2.width=Math.round(W/16);gv2.height=Math.round(H/16)}
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gv.width=Math.round(W/4);gv.height=Math.round(H/4);gv2.width=Math.round(W/12);gv2.height=Math.round(H/12)}
   readMic();
   // level
   let target=0;
@@ -506,20 +506,31 @@ function draw(now){
   const breathe = 1 - S.mix*(.4-.25*Math.sin(t*1.1));
   const grow = 1 + S.level*(.08+.27*S.lmix);
   if(A>.01 && R>1){
-    x.globalCompositeOperation='lighter';
+    // build ribbon paths once
+    const paths=[], cols=[];
     for(let k=0;k<7;k++){
-      const col=S.col[k].map(Math.round).join(','), f1=2+k%3, f2=3+(k*2)%5, ph=k*1.7, sp=(.6+k*.13)*(1+S.level*1.5);
-      x.beginPath();
-      for(let i=0;i<=110;i++){
-        const a=i/110*Math.PI*2;
+      const f1=2+k%3, f2=3+(k*2)%5, ph=k*1.7, sp=(.6+k*.13)*(1+S.level*1.5), P=new Path2D();
+      for(let i=0;i<=180;i++){
+        const a=i/180*Math.PI*2;
         const rr=R*grow*(1+amp*(Math.sin(a*f1+t*sp+ph)*.6+Math.sin(a*f2-t*sp*1.3+ph)*.4));
         const px=cx+Math.cos(a)*rr, py=cy+Math.sin(a)*rr;
-        i?x.lineTo(px,py):x.moveTo(px,py);
+        i?P.lineTo(px,py):P.moveTo(px,py);
       }
-      x.closePath();
-      x.lineWidth=Math.max(1,R*(k%2?.028:.1));
-      x.strokeStyle=`rgba(${col},${(k%2?.85:.32)*breathe*A})`;
-      x.stroke();
+      P.closePath(); paths.push(P); cols.push(S.col[k].map(Math.round).join(','));
+    }
+    // soft glow: thick strokes on a 1/4-size canvas, blurred further by a 1/12 copy, added back
+    gx.setTransform(1,0,0,1,0,0); gx.globalCompositeOperation='source-over'; gx.clearRect(0,0,gv.width,gv.height);
+    gx.setTransform(gv.width/W,0,0,gv.height/H,0,0); gx.globalCompositeOperation='lighter'; gx.lineJoin='round';
+    for(let k=0;k<7;k++){ gx.lineWidth=R*.09; gx.strokeStyle=`rgba(${cols[k]},${(k%2?.16:.1)*breathe*A})`; gx.stroke(paths[k]); }
+    gx2.globalCompositeOperation='copy'; gx2.drawImage(gv,0,0,gv2.width,gv2.height);
+    x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+    x.globalAlpha=.6; x.drawImage(gv,0,0,W,H); x.globalAlpha=1; x.drawImage(gv2,0,0,W,H); x.globalAlpha=1;
+    // crisp ribbons on top (full resolution)
+    x.lineJoin='round';
+    for(let k=0;k<7;k++){
+      x.lineWidth=k%2 ? Math.max(1.2*dpr,R*.012) : Math.max(2*dpr,R*.035);
+      x.strokeStyle=`rgba(${cols[k]},${(k%2?.9:.28)*breathe*A})`;
+      x.stroke(paths[k]);
     }
   }
   S.progA += (S.progAT-S.progA)*(S.progAT<S.progA?.22:.08);
@@ -544,11 +555,6 @@ function draw(now){
     for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vx*=.985; p.vy*=.985;
       x.fillStyle=`rgba(${p.c},${p.l})`; x.beginPath(); x.arc(p.x,p.y,p.s*dpr,0,7); x.fill(); }
   }
-  // cheap bloom: downscale twice, add back upscaled (no shadowBlur / CSS filter)
-  gx.globalCompositeOperation='copy'; gx.drawImage(cv,0,0,gv.width,gv.height);
-  gx2.globalCompositeOperation='copy'; gx2.drawImage(gv,0,0,gv2.width,gv2.height);
-  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='low';
-  x.globalAlpha=.35; x.drawImage(gv,0,0,W,H); x.globalAlpha=.75; x.drawImage(gv2,0,0,W,H); x.globalAlpha=1;
   hudTick();
   requestAnimationFrame(draw);
 }
@@ -928,7 +934,7 @@ window.addEventListener('message',e=>{
     else if(m.cmd==='reload'){ for(const k in buffers)delete buffers[k]; loadStored(); resolveVideo(); }
   } else if(m.type==='ppnc-state' && stageWin && e.source===stageWin){
     stageSeen=performance.now();
-    if(stageState && stageState.id==='01' && m.id==='02') showT0=Date.now();
+    if(stageState && stageState.id==='01' && m.id!=='01' && !showT0) showT0=Date.now();
     stageState=m; renderPresenter();
   }
 });

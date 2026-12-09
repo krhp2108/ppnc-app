@@ -56,7 +56,8 @@ Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah ja
 ## Keputusan uji coba (8 Des)
 
 - **Presenter view:** `opening.html` dibuka di laptop = layar operator (sekarang/berikutnya, tombol Lanjut/Lolos/Gagal/Ulang/Mundur/Standby, daftar shot bisa diklik, durasi). Tombol "Buka layar proyektor" membuka jendela kedua (`opening.html#stage`) yang digeser ke proyektor; klik dua kali di sana = layar penuh + suara aktif. Komunikasi lewat `postMessage`, jalan offline dari file://. "Mode satu layar" tetap ada.
-- **Pembuka baru setelah PPNC INDONESIA:** 03 "Sistem diaktifkan." → 03b "Checking peserta." + loading 0–100% (5 dtk) → 03c centang hijau + bunyi sukses, "Seluruh peserta sudah masuk di dalam ruangan." → 04 Halo… Take: 03 `H0UplvVfMUSgU1riPD92` (take 1 membaca tag), 03b `CB4MVqlU7eiwAZnclCoX` (tanpa tag), 03c `AqWSn0m8VezVEi9yZt2L`.
+- **Scene 02 PPNC INDONESIA dihapus (9 Des):** opening mulai dari lingkaran putih (01), Spasi → 03 "Sistem diaktifkan.". Lingkaran digambar tajam resolusi penuh (sampai 2× untuk layar HD) + glow ringan, 60 fps.
+- **Pembuka baru:** 03 "Sistem diaktifkan." → 03b "Checking peserta." + loading 0–100% (5 dtk) → 03c centang hijau + bunyi sukses, "Seluruh peserta sudah masuk di dalam ruangan." → 04 Halo… Take: 03 `H0UplvVfMUSgU1riPD92` (take 1 membaca tag), 03b `CB4MVqlU7eiwAZnclCoX` (tanpa tag), 03c `AqWSn0m8VezVEi9yZt2L`.
 - **Penutup dipisah:** 20 → Spasi → 21a pekikan elang (tanpa teks) → Spasi → 21 WELCOME LEADERS! → Spasi → 22 video.
 - **Teks memudar** ±0,65 dtk setelah suara selesai (kecuali WELCOME LEADERS!).
 - Video: satu folder berisi `opening.html` + `ppnc-video.mp4`.
