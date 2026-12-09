@@ -36,8 +36,9 @@ const letters = new THREE.Group();
   letters.userData.w = x - sp;
 }
 const box = new THREE.Box3().setFromObject(letters);
-const tw = box.max.x - box.min.x, th = box.max.y - box.min.y;
-letters.position.set(-box.min.x - tw / 2, -box.min.y - th / 2, -DEPTH / 2);
+const tw = letters.userData.w, capMid = (box.max.y + box.min.y) / 2;
+// asal = kiri-garis dasar, muka depan di z=0: persis menimpa teks 2D lama
+letters.position.set(0, 0, -(DEPTH + 0.035));
 const textG = new THREE.Group(); textG.add(letters); scene.add(textG);
 
 /* ---------- cahaya ---------- */
@@ -57,12 +58,13 @@ function mkComet(hex, rgb, dir, rk, ph) {
   const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(rgb), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   const light = new THREE.PointLight(hex, 0, 4, 1.2);
   const lg = new LineGeometry(); lg.setPositions(new Float32Array(N * 3)); lg.setColors(new Float32Array(N * 3));
-  const mk = (w, o) => new Line2(lg, new LineMaterial({ linewidth: w, vertexColors: true, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, worldUnits: false }));
+  const mk = (w, o) => { const m = new LineMaterial({ linewidth: w, vertexColors: true, transparent: true, opacity: o, depthWrite: false, worldUnits: false }); m.blending = THREE.AdditiveBlending; m.toneMapped = false; return new Line2(lg, m); };
   const core = mk(2.2, 1), halo = mk(9, .22);
   scene.add(head, light, core, halo);
-  return { head, light, core, halo, lg, col: new THREE.Color(hex), dir, rk, ph, pos: new Float32Array(N * 3), cols: new Float32Array(N * 3) };
+  return { head, light, core, halo, lg, col: new THREE.Color(hex), dir, rk, w: ph, pos: new Float32Array(N * 3), cols: new Float32Array(N * 3) };
 }
-const comets = [mkComet(0xff3d5a, '255,61,90', 1, 1, 0), mkComet(0x2ee07a, '46,224,122', -1, .88, Math.PI)];
+// arah & kecepatan sama dengan cincin CSS lama: merah searah jarum jam 7,5 dtk, hijau berlawanan 10 dtk, mulai di atas
+const comets = [mkComet(0xff3d5a, '255,61,90', -1, 1, 2 * Math.PI / 7.5), mkComet(0x2ee07a, '46,224,122', 1, .876, 2 * Math.PI / 10)];
 
 /* ---------- tata letak: ikut elemen HTML (spacer & crest) ---------- */
 let L = { tc: new THREE.Vector3(), scale: 1, rc: new THREE.Vector3(), R: 1, D: 10 };
@@ -78,11 +80,13 @@ function layout() {
   const se = document.querySelector('.spacer'), s0 = se.getBoundingClientRect(), fs = parseFloat(getComputedStyle(se).fontSize);
   const s = { left: s0.left, top: s0.top, width: s0.width - 0.12 * fs, height: s0.height };
   const cr = document.querySelector('.crest').getBoundingClientRect();
-  L.D = D; L.scale = (s.width * wpp) / tw;
-  L.tc = toW(s.left + s.width / 2, s.top + s.height * .5); // tengah huruf kapital
-  L.rc = toW(cr.left + cr.width / 2, cr.top + cr.height / 2); L.rc.z = -0.6;
+  L.D = D; L.scale = fs * wpp; // 1 unit = 1 em
+  const A = fontJson.ascender / 1000, Dd = fontJson.descender / 1000; // garis dasar seperti di browser
+  const base = toW(s.left, s.top + fs * (1 - (A - Dd)) / 2 + fs * A);
+  textG.scale.setScalar(L.scale); textG.position.copy(base);
+  L.tc = new THREE.Vector3(base.x + tw * L.scale / 2, base.y + capMid * L.scale, 0);
+  L.rc = toW(cr.left + cr.width / 2, cr.top + cr.height / 2); L.rc.z = 0;
   L.R = cr.width / 2 * wpp;
-  textG.scale.setScalar(L.scale); textG.position.copy(L.tc);
 }
 addEventListener('resize', layout);
 document.fonts.ready.then(layout); layout();
@@ -110,7 +114,7 @@ function camAt(t) {
 function ringPt(c, ang, out) { const R = L.R * c.rk; return out.set(L.rc.x + Math.cos(ang) * R, L.rc.y + Math.sin(ang) * R, L.rc.z); }
 function cometPt(c, t, out) {
   // sudut pada cincin (searah / berlawanan), makin pelan setelah mendarat
-  const ang = c.ph + c.dir * (t < SETTLE ? (t - SETTLE) * 2.4 : (t - SETTLE) * (c.rk === 1 ? .9 : .63));
+  const ang = Math.PI / 2 + c.dir * c.w * t + (t < SETTLE ? c.dir * 1.6 * (t - SETTLE) : 0);
   if (t >= SETTLE) return ringPt(c, ang, out);
   // sebelum mendarat: orbit 3D miring mengelilingi teks, lalu rata ke bidang cincin
   const f = ease((t - 4) / (SETTLE - 4));
@@ -133,24 +137,24 @@ function render() {
   sweep.position.set(L.tc.x + lerp(-.7, .7, Math.min(ph / .25, 1)) * tw * L.scale, L.tc.y + .3, 1.2);
   for (const c of comets) {
     const head = cometPt(c, t, tmp); c.head.position.copy(head); c.light.position.copy(head);
-    const s = L.R * .32 * (t < SETTLE ? 1.1 : .8); c.head.scale.set(s, s, 1);
-    c.light.intensity = t < .3 ? 0 : 9;
-    // ekor: panjang ekor tumbuh sampai jadi satu lingkaran penuh saat mendarat
-    const grow = t < SETTLE ? lerp(.9, 2.0, ease((t - 4.5) / (SETTLE - 4.5))) : 2 * Math.PI;
-    const span = t < SETTLE ? grow : 2 * Math.PI - .02;
+    const s = L.R * .32; c.head.scale.set(s, s, 1);
+    c.light.intensity = t < .3 ? 0 : t < SETTLE ? 9 : 5;
+    // setelah mendarat, cincin CSS lama mengambil alih: komet 3D memudar dalam .5 dtk
+    const fadeOut = 1 - ease((t - SETTLE) / .5);
+    for (const m of [c.head.material, c.core.material, c.halo.material]) m.opacity = fadeOut * (m === c.halo.material ? .22 : 1);
+    const span = lerp(.9, 1.6, ease((t - 4.5) / (SETTLE - 4.5)));
     const p = new THREE.Vector3();
     for (let i = 0; i < N; i++) {
       const u = i / (N - 1); // 0 kepala → 1 ujung ekor
       const dt = u * span / 2.4; // ekor = posisi beberapa saat lalu
-      if (t >= SETTLE) { const ang = c.ph + c.dir * ((t - SETTLE) * (c.rk === 1 ? .9 : .63)) - c.dir * u * span; ringPt(c, ang, p); }
-      else cometPt(c, t - dt, p);
+      cometPt(c, t - dt, p);
       c.pos[i * 3] = p.x; c.pos[i * 3 + 1] = p.y; c.pos[i * 3 + 2] = p.z;
-      const k = t >= SETTLE ? lerp(1, .28, Math.pow(u, .6)) : Math.pow(1 - u, 1.6);
+      const k = .1 + .9 * Math.pow(1 - u, 1.6);
       c.cols[i * 3] = c.col.r * k; c.cols[i * 3 + 1] = c.col.g * k; c.cols[i * 3 + 2] = c.col.b * k;
     }
     c.lg.setPositions(c.pos); c.lg.setColors(c.cols);
     c.core.computeLineDistances(); c.halo.computeLineDistances();
-    c.head.visible = c.core.visible = c.halo.visible = t > .3;
+    c.head.visible = c.core.visible = c.halo.visible = t > .3 && fadeOut > 0;
   }
   ren.render(scene, cam);
 }
