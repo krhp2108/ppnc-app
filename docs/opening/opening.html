@@ -501,7 +501,7 @@ const cv=$('#ring'), cx2=cv.getContext('2d',{alpha:false}), gv=document.createEl
 let fps=60, lastF=0;
 let parts=[];
 function draw(now){
-  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(2,Math.max(1,devicePixelRatio||1),2560/Math.max(1,r.width));
+  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(3,Math.max(1,devicePixelRatio||1),2560/Math.max(1,r.width));
   if(lastF){ fps=fps*.95+(1000/Math.max(1,now-lastF))*.05; } lastF=now;
   const W=Math.round(r.width*dpr), H=Math.round(r.height*dpr);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gv.width=Math.round(W/4);gv.height=Math.round(H/4);gv2.width=Math.round(W/12);gv2.height=Math.round(H/12)}
