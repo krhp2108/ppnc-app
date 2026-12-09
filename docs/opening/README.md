@@ -117,5 +117,5 @@ Desainnya ada di `loop-mockup.html` (sumber adegan 3D: `loop-src/scene.js`, dibu
 
 - Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
 - Hari 3: tidak muncul otomatis.
-- Suara: desiran saat kamera mulai bergerak, drone hangat, hentakan bass saat teks mendarat (7,5 dtk), dan kilau halus di detik 13 dan 23. Satu file 30 detik (`audio/ppnc-loop.ogg`, ElevenLabs Sound Effects) yang pas dengan animasi dan berulang tanpa jeda. Volumenya diatur di panel P: **Volume suara layar loop PPNC**. Suara memudar saat layar loop ditutup.
+- Suara: hanya di intro, sekali saja setiap layar loop dibuka: desiran saat kamera mulai bergerak, drone hangat, hentakan bass saat logo terpasang (7,5 dtk), lalu memudar habis di 13,5 dtk. Putaran berikutnya hening. File: `audio/ppnc-loop.ogg` (ElevenLabs Sound Effects). Volumenya diatur di panel P: **Volume suara layar loop PPNC**.
 - Tombol **Loop PPNC** (atau tombol **O**) membuka dan menutup layar loop kapan saja, di semua hari. Selama layar loop tampil, Spasi tidak memutar ulang video. Pindah shot (Restart, Mundur, klik daftar shot) juga menutupnya.
