@@ -106,9 +106,16 @@ Semua hari ada di satu file `Rajawali AI.html`. Pilih harinya dengan tombol **Ha
 
 ## Layar loop PPNC
 
-Layar tunggu PPNC Unstoppable: judul PPNC perak, UNSTOPPABLE, INDONESIA, siluet Surabaya (dari desain mentah `referensi/`), gunung wireframe merah ke hijau yang terus bergerak. Satu putaran animasinya 30 detik dan berulang tanpa henti. Desainnya ada di `loop-mockup.html`, dan sudah tertanam di `Rajawali AI.html`.
+Layar tunggu PPNC Unstoppable, satu putaran 30 detik yang berulang tanpa henti:
+
+1. **0–7,5 dtk:** kamera mulai sangat dekat dan miring di atas huruf PPNC 3D (perak/chrome, WebGL), lalu mundur pelan. Dua komet (merah dan hijau) mengitari huruf dan memantulkan cahayanya di permukaan logam.
+2. **7,5 dtk:** teks mendarat di posisi akhir dan ekor komet menutup jadi dua lingkaran (merah dan hijau). Hentakan bass terdengar di sini.
+3. **8–11 dtk:** muncul UNSTOPPABLE, INDONESIA, gunung wireframe, dan siluet Surabaya (dari desain mentah `referensi/`).
+4. **Sampai 29 dtk:** semuanya tampil; komet terus berputar di lingkaran dan kilau cahaya lewat di detik 13 dan 23. Lalu layar memudar ke hitam dan putaran diulang.
+
+Desainnya ada di `loop-mockup.html` (sumber adegan 3D: `loop-src/scene.js`, dibundel dengan Three.js supaya jalan offline), dan sudah tertanam di `Rajawali AI.html`.
 
 - Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
 - Hari 3: tidak muncul otomatis.
-- Suara: drone hangat yang berulang, hentakan bass saat PPNC muncul, dan kilau halus tiap sapuan cahaya (detik 3, 13, 23). Satu file 30 detik (`audio/ppnc-loop.ogg`, ElevenLabs Sound Effects) yang pas dengan animasi dan berulang tanpa jeda. Volumenya diatur di panel P: **Volume suara layar loop PPNC**. Suara memudar saat layar loop ditutup.
+- Suara: desiran saat kamera mulai bergerak, drone hangat, hentakan bass saat teks mendarat (7,5 dtk), dan kilau halus di detik 13 dan 23. Satu file 30 detik (`audio/ppnc-loop.ogg`, ElevenLabs Sound Effects) yang pas dengan animasi dan berulang tanpa jeda. Volumenya diatur di panel P: **Volume suara layar loop PPNC**. Suara memudar saat layar loop ditutup.
 - Tombol **Loop PPNC** (atau tombol **O**) membuka dan menutup layar loop kapan saja, di semua hari. Selama layar loop tampil, Spasi tidak memutar ulang video. Pindah shot (Restart, Mundur, klik daftar shot) juga menutupnya.
