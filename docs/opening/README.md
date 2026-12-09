@@ -106,16 +106,16 @@ Semua hari ada di satu file `Rajawali AI.html`. Pilih harinya dengan tombol **Ha
 
 ## Layar loop PPNC
 
-Layar tunggu PPNC Unstoppable, satu putaran 30 detik yang berulang tanpa henti:
+Layar tunggu PPNC Unstoppable. Hanya huruf PPNC yang 3D; cincin, komet, sorot cahaya, gunung wireframe, dan siluet Surabaya tetap 2D seperti desain yang disetujui.
 
-1. **0–7,5 dtk:** kamera mulai sangat dekat dan miring di atas huruf PPNC 3D (perak/chrome, WebGL), lalu mundur pelan. Dua komet (merah dan hijau) mengitari huruf dan memantulkan cahayanya di permukaan logam.
-2. **7,5 dtk:** teks mendarat di posisi akhir dan ekor komet menutup jadi dua lingkaran (merah dan hijau). Hentakan bass terdengar di sini.
-3. **8–11 dtk:** muncul UNSTOPPABLE, INDONESIA, gunung wireframe, dan siluet Surabaya (dari desain mentah `referensi/`).
-4. **Sampai 29 dtk:** semuanya tampil; komet terus berputar di lingkaran dan kilau cahaya lewat di detik 13 dan 23. Lalu layar memudar ke hitam dan putaran diulang.
+1. **Intro, sekali saja (0–11 dtk):** layar terbuka dari hitam, kamera mulai sangat dekat dan miring di atas huruf PPNC 3D (perak/chrome, WebGL), lalu mundur dalam satu gerakan mulus dan melambat sampai diam di posisi akhir (8 dtk). Cincin merah-hijau mengecil dan menyatu di tempatnya. Setelah teks terpasang, UNSTOPPABLE, INDONESIA, gunung wireframe, dan siluet Surabaya muncul.
+2. **Setelah intro:** layar sama persis dengan adegan awal video `PPNC Loop UHD.mp4`. Yang bergerak terus hanya sorot cahaya, cincin dan komet yang berputar, kilau, gelombang, dan partikel. Intro tidak diulang.
 
 Desainnya ada di `loop-mockup.html` (sumber adegan 3D: `loop-src/scene.js`, dibundel dengan Three.js supaya jalan offline), dan sudah tertanam di `Rajawali AI.html`.
 
+Video terpisah (tidak masuk git karena ukurannya; dikirim lewat chat): `PPNC Intro 3D UHD.mp4` (11 dtk, dengan suara) lalu `PPNC Loop UHD.mp4` (30 dtk, tanpa suara, diputar berulang). Frame terakhir intro sama dengan frame pertama loop.
+
 - Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
 - Hari 3: tidak muncul otomatis.
-- Suara: hanya di intro, sekali saja setiap layar loop dibuka: desiran saat kamera mulai bergerak, drone hangat, hentakan bass saat logo terpasang (7,5 dtk), lalu memudar habis di 13,5 dtk. Putaran berikutnya hening. File: `audio/ppnc-loop.ogg` (ElevenLabs Sound Effects). Volumenya diatur di panel P: **Volume suara layar loop PPNC**.
+- Suara: hanya di intro, sekali saja setiap layar loop dibuka: desiran saat kamera mulai bergerak, drone hangat, hentakan bass saat logo terpasang (8 dtk), lalu memudar habis di 13,5 dtk. Setelah itu hening. File: `audio/ppnc-loop.ogg` (ElevenLabs Sound Effects). Volumenya diatur di panel P: **Volume suara layar loop PPNC**.
 - Tombol **Loop PPNC** (atau tombol **O**) membuka dan menutup layar loop kapan saja, di semua hari. Selama layar loop tampil, Spasi tidak memutar ulang video. Pindah shot (Restart, Mundur, klik daftar shot) juga menutupnya.
