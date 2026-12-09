@@ -63,6 +63,8 @@ function layout() {
   L.tc = new THREE.Vector3(base.x + tw * L.scale / 2, base.y + capMid * L.scale, 0);
   const ce = document.querySelector('.crest').getBoundingClientRect();
   L.cc = toW(ce.left + ce.width / 2, ce.top + ce.height / 2); L.R = ce.width / 2 * wpp; L.wpp = wpp; L.cr = r;
+  { const cr0 = document.querySelector('.crest'), sp = se.getBoundingClientRect(), cb = cr0.getBoundingClientRect();
+    L.cq = cr0.offsetWidth / 34; L.tcl = [sp.left + sp.width / 2 - (cb.left + cb.width / 2), sp.top + sp.height * .52 - (cb.top + cb.height / 2)]; }
   const W = tw * L.scale;
   red.position.set(L.tc.x - W * .9, L.tc.y + W * .1, W * .5);
   green.position.set(L.tc.x + W * .9, L.tc.y + W * .1, W * .5);
@@ -100,7 +102,39 @@ function render() {
   sweep.intensity = ph < .3 ? Math.sin(a * Math.PI) * 6 : 0;
   sweep.position.set(L.tc.x + lerp(-.75, .75, a) * tw * L.scale, L.tc.y + .3, 1.2);
   ren.render(scene, cam);
-  ringFollow(t);
+  ringFollow(t); cometsFollow(t);
+}
+/* komet 2D: awalnya terbang bebas mengitari teks PPNC, menjelang huruf mendarat masuk ke lintasan cincin di belakangnya */
+let OFFT = 0; // selisih jam animasi putar CSS terhadap jam intro (dibaca langsung dari animasinya)
+const cws = [...document.querySelectorAll('.cw')], trl = document.querySelector('.trl');
+const CM = [
+  { col: '#ff3d5a', R: 17, per: 7.5, dir: 1, f: t => [24 * Math.sin(1.25 * t + .4) + 5 * Math.sin(2.9 * t), 7.5 * Math.sin(2.05 * t + 1) - 3 * Math.cos(1.7 * t)] },
+  { col: '#2ee07a', R: 15.5, per: 10, dir: -1, f: t => [-24 * Math.sin(1.1 * t + 2.2) + 5 * Math.sin(3.3 * t + 1), 8 * Math.cos(1.85 * t + .3) + 3 * Math.sin(2.6 * t)] }];
+const TN = 26, dots = CM.map(c => Array.from({ length: TN }, (_, i) => { const d = document.createElement('i'), s = (1.1 - i * .036);
+  d.style.cssText = `width:${s}cqw;height:${s}cqw;margin:${-s / 2}cqw 0 0 ${-s / 2}cqw;background:${i < 2 ? '#fff' : c.col};box-shadow:0 0 ${1.6 - i * .045}cqw ${c.col}`; trl && trl.appendChild(d); return d; }));
+const sm = x => { x = Math.min(Math.max(x, 0), 1); return x * x * x * (x * (x * 6 - 15) + 10); };
+const MJ0 = 4.6; // mulai bergabung ke cincin
+function cmPos(c, t) {
+  const a = c.dir * 2 * Math.PI * (((t + OFFT) % c.per) / c.per), q = L.cq;
+  const ring = [c.R * q * Math.sin(a), -c.R * q * Math.cos(a)], fr = c.f(t), w = sm((t - MJ0) / (SETTLE - MJ0));
+  const free = [L.tcl[0] + fr[0] * q, L.tcl[1] + fr[1] * q];
+  return { ring, p: [free[0] + (ring[0] - free[0]) * w, free[1] + (ring[1] - free[1]) * w] };
+}
+function cometsFollow(t) {
+  if (!L.cq || !cws.length) return;
+  const an = cws[0].firstElementChild.getAnimations()[0];
+  if (an && an.currentTime != null) OFFT = an.currentTime / 1000 - t;
+  const done = t >= SETTLE + 1.2;
+  CM.forEach((c, k) => {
+    if (t >= SETTLE) cws[k].style.transform = '';
+    else { const m = cmPos(c, t); cws[k].style.transform = `translate(${m.p[0] - m.ring[0]}px,${m.p[1] - m.ring[1]}px)`; }
+    const fade = 1 - sm((t - (SETTLE - 1.8)) / 3);
+    dots[k].forEach((d, i) => {
+      if (done) { d.style.opacity = 0; return; }
+      const ti = t - (i + 1) * .022, m = cmPos(c, Math.max(ti, 0));
+      d.style.transform = `translate(${m.p[0]}px,${m.p[1]}px)`; d.style.opacity = (Math.pow(1 - i / TN, 1.5) * .85 * fade).toFixed(3);
+    });
+  });
 }
 /* cincin + komet 2D ikut kamera: berpusat & berskala seperti tempatnya di dunia 3D, mendarat persis di posisi akhir */
 const ringEl = document.querySelector('.ring');
