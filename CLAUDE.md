@@ -25,6 +25,7 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 
 - Prodco & Director: semua fitur (kelola crew, reset PIN, upload peserta, jam mulai, rundown, ekspor/reset).
 - Registration: check-in peserta.
+- Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.
 - Semua crew: melihat data dan mendownload video highlight.
 

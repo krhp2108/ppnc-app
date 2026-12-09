@@ -211,7 +211,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 </style>
 <section id="v-checkin" style="display:grid;gap:12px" hidden>
   <div class="gl ci">
-    <span class="hl">Check-in peserta</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl">Check-in peserta</span><button class="cap" id="addPes" hidden>+ Tambah peserta</button></div>
     <label for="q">ID Peserta</label>
     <input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik ID Herbalife">
     <div id="sugg"></div>
@@ -359,6 +359,18 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <div class="shb"><button type="button" class="ib" id="rCancel">Batal</button><button type="button" class="ib r" id="rDel" hidden>Hapus</button><button type="submit" class="bt">Simpan</button></div>
   </form>
 </div>
+<div id="pSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pT" style="position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto">
+  <form class="sh" id="fpes">
+    <h3 id="pT">Tambah peserta</h3>
+    <label for="pHid">ID Herbalife</label><input id="pHid" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="mis. D2587237" required>
+    <label for="pNama">Nama</label><input id="pNama" required>
+    <label for="pLv">Level</label><select id="pLv"><option value="">— pilih level —</option><option value="PT">Presidents Team</option><option value="MT">Millionaire Team</option><option value="GET">Get Team</option><option value="WT">World Team</option><option value="SPV">Supervisor</option></select>
+    <label for="pPt">President Team</label><input id="pPt" placeholder="opsional">
+    <label for="pKota">Kota</label><input id="pKota" placeholder="opsional">
+    <div class="err" id="pErr"></div>
+    <div class="shb"><button type="button" class="ib" id="pCancel">Batal</button><button type="submit" class="bt">Simpan</button></div>
+  </form>
+</div>
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <form class="sh" id="fcrew">
     <h3 id="shT">Tambah crew</h3>
@@ -419,7 +431,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.09-3</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.09-4</p>
    </div>
    <div id="stUp" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -476,7 +488,7 @@ const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l
 /* ---- state & server ---- */
 const S={pes:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
 let token=ls.get('ppnc-token','');
-const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check);
+const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta);
 const me=()=>S.me?{...S.me,nama:(S.pes.get(S.me.hid)||{}).nama||S.me.nama}:null;
 function applyData(d){if(!d)return;S.rev=d.rev;
   S.pes=new Map((d.peserta||[]).map(p=>[key(p.hid),p]));S.crew=new Map((d.crew||[]).map(c=>[key(c.hid),c]));
@@ -552,7 +564,7 @@ function lateMin(t){const m=/^(\d{1,2}):(\d{2})/.exec(S.cfg.mulai||'');if(!t||!m
 function lateTag(t){const m=lateMin(t);if(m===null)return'';return m>0?`<span class="late">Telat ${m>=60?Math.floor(m/60)+' j '+(m%60)+' m':m+' menit'}</span>`:'<span class="late on">Tepat waktu</span>'}
 const pending=new Set();let sureUndo='';
 function renderCheckin(){
-  const u=me(),can=canCheck(u);$('#lockNote').hidden=can;
+  const u=me(),can=canCheck(u),cp=canPes(u);$('#lockNote').hidden=can;$('#addPes').hidden=!cp;
   const raw=$('#q').value.trim(),q=norm(raw),k=key(raw),p=raw?S.pes.get(k):null;
   $('#startInfo').textContent=S.cfg.mulai?`Acara mulai pukul ${S.cfg.mulai}. Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Atur jam mulai acara di Pengaturan supaya keterlambatan terhitung.':'');
   let sg='',det='';
@@ -562,14 +574,14 @@ function renderCheckin(){
     det=`<div class="det">
       <div><span class="k">Nama</span><div class="nmv">${esc(p.nama)}</div>${cr?`<span class="crewtag" style="--tc:${team(cr.tim).c==='#ffffff'?'#555':team(cr.tim).c};margin-top:6px">Crew · ${esc(roleTxt(cr))}</span>`:''}</div>
       <div class="two"><div><span class="k">Level</span><b>${esc(lvName(p.level))}</b></div><div><span class="k">President Team</span><b>${esc(p.pt||'—')}</b></div></div>
-      <div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(k)}">Edit data</button>`:''}</div>
       ${p.hadir?`<div class="stamp"><span class="k">Sudah hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(p.oleh):''}</small></span>${can?`<button class="undo${sureUndo===k?' sure':''}" data-undo="${esc(k)}">${sureUndo===k?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
         :can?`<button class="go" data-in="${esc(k)}" ${pending.has(k)?'disabled':''}>${pending.has(k)?'Menyimpan…':'✓ Sudah hadir'}</button>`:'<div class="empty" style="padding:6px">Belum hadir</div>'}
     </div>`;
   }else if(q.length>=2){
     const hits=[];for(const x of S.pes.values()){const id=norm(x.hid),n=norm(x.nama);const sc=id.startsWith(q)?1:id.includes(q)?2:n.startsWith(q)?3:n.includes(q)?4:-1;if(sc>=0)hits.push([sc,x])}
     hits.sort((a,b)=>a[0]-b[0]||String(a[1].nama).localeCompare(b[1].nama));
-    sg=hits.length?hits.slice(0,6).map(([,x])=>`<button class="sg" data-pick="${esc(x.hid)}"><span><b>${hl(x.nama,q)}</b><br><small>${hl(x.hid,q)} · ${esc(lvOf(x.level)||x.level||'')}</small></span><small>${x.hadir?'✓ '+esc(fmtT(x.waktu)):''}</small></button>`).join(''):`<div class="nf" role="alert"><b>${esc(/[0-9]/.test(raw)?'ID '+raw.toUpperCase():'“'+raw+'”')} belum terdaftar di PPNC</b><small>Cek lagi penulisan ID-nya. Kalau sudah benar, arahkan peserta ke panitia <b>Help Desk</b>.</small></div>`;
+    sg=hits.length?hits.slice(0,6).map(([,x])=>`<button class="sg" data-pick="${esc(x.hid)}"><span><b>${hl(x.nama,q)}</b><br><small>${hl(x.hid,q)} · ${esc(lvOf(x.level)||x.level||'')}</small></span><small>${x.hadir?'✓ '+esc(fmtT(x.waktu)):''}</small></button>`).join(''):`<div class="nf" role="alert"><b>${esc(/[0-9]/.test(raw)?'ID '+raw.toUpperCase():'“'+raw+'”')} belum terdaftar di PPNC</b><small>${cp?'Cek lagi penulisan ID-nya. Kalau sudah benar, daftarkan pesertanya di sini.':'Cek lagi penulisan ID-nya. Kalau sudah benar, arahkan peserta ke panitia <b>Help Desk</b>.'}</small>${cp?`<button class="bt" style="margin-top:10px" data-padd="${esc(raw)}">+ Daftarkan peserta</button>`:''}</div>`;
   }
   $('#sugg').innerHTML=sg;$('#detail').innerHTML=det;
   const rec=[...S.pes.values()].filter(x=>x.hadir).sort((a,b)=>b.waktu-a.waktu);
@@ -677,6 +689,24 @@ $('#fcrew').addEventListener('submit',async e=>{e.preventDefault();
   if(!crew.nama){$('#cErr').textContent='Isi nama.';return}if(!crew.level){$('#cErr').textContent='Pilih level.';return}
   try{await act(e.submitter,()=>call('crewSave',{crew,oldHid:editKey}),'Crew disimpan');closeSheet()}catch(x){$('#cErr').textContent=x.message}});
 
+/* ---- tambah & edit peserta (Help Desk, Director, Prodco) ---- */
+let pesKey='';
+function openPes(k,seed){if(!canPes(me()))return;pesKey=k||'';const p=k?S.pes.get(k)||{}:{};
+  seed=String(seed||'').trim();const isId=/[0-9]/.test(seed);
+  $('#pT').textContent=k?'Edit peserta':'Tambah peserta';$('#pHid').value=k?p.hid:(isId?seed.toUpperCase():'');$('#pNama').value=k?p.nama||'':(isId?'':seed);
+  $('#pLv').value=lvOf(p.level);$('#pPt').value=p.pt||'';$('#pKota').value=p.kota||'';$('#pErr').textContent='';$('#pSheet').hidden=false;
+  setTimeout(()=>($('#pHid').value?$('#pNama'):$('#pHid')).focus(),50)}
+const closePes=()=>{$('#pSheet').hidden=true};
+$('#addPes').addEventListener('click',()=>openPes('',''));
+$('#pCancel').addEventListener('click',closePes);
+$('#pSheet').addEventListener('click',e=>{if(e.target.id==='pSheet')closePes()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pSheet').hidden)closePes()});
+$('#fpes').addEventListener('submit',async e=>{e.preventDefault();
+  const x={hid:key($('#pHid').value),nama:$('#pNama').value.trim(),level:$('#pLv').value,pt:$('#pPt').value.trim(),kota:$('#pKota').value.trim()};
+  if(!/^[A-Z0-9]{3,20}$/.test(x.hid)){$('#pErr').textContent='ID Herbalife tidak valid.';return}
+  if(!x.nama){$('#pErr').textContent='Isi nama.';return}if(!x.level){$('#pErr').textContent='Pilih level.';return}
+  try{await act(e.submitter,()=>call('pesertaSave',{peserta:x,oldHid:pesKey}),pesKey?'Data peserta disimpan':'Peserta ditambahkan');closePes();$('#q').value=x.hid;sureUndo='';renderCheckin()}catch(err){$('#pErr').textContent=err.message}});
+
 /* ---- clicks in lists ---- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const u=me();
@@ -687,6 +717,8 @@ document.addEventListener('click',async e=>{
     try{await act(t,()=>call('undo',{hid:k}),'Check-in dibatalkan')}catch(x){}}
   else if(t.dataset.pick){$('#q').value=t.dataset.pick;sureUndo='';renderCheckin()}
   else if(t.dataset.edit)openSheet(t.dataset.edit);
+  else if(t.dataset.pedit!==undefined)openPes(t.dataset.pedit,'');
+  else if(t.dataset.padd!==undefined)openPes('',t.dataset.padd);
   else if(t.dataset.rd)openRd(t.dataset.rd);
 });
 

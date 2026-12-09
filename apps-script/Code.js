@@ -91,6 +91,7 @@ function ppncAuth_(token) {
   if (s.e - Date.now() < (PPNC_SESSION_DAYS - 1) * 864e5) { s.e = Date.now() + PPNC_SESSION_DAYS * 864e5; p.setProperty('t_' + token, JSON.stringify(s)); }
   me.admin = PPNC_ADMIN_TEAMS.indexOf(me.tim) >= 0;
   me.check = me.admin || me.tim === 'Registration';
+  me.peserta = me.admin || me.tim === 'Help Desk';
   return me;
 }
 function ppncNewSession_(hid) {
@@ -105,6 +106,7 @@ function ppncLimit_(hid) {
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
 const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Director atau Prodco'); };
+const ppncNeedPeserta_ = me => { if (!me.peserta) throw new Error('Hanya tim Help Desk, Director atau Prodco'); };
 function ppncLock_(fn) {
   const l = LockService.getScriptLock(); l.waitLock(20000);
   try { return fn(); } finally { l.releaseLock(); }
@@ -198,6 +200,25 @@ const PPNC_ACTIONS = {
       if (!p) throw new Error('ID tidak ditemukan.');
       p.hadir = false; p.waktu = ''; p.jam = ''; p.oleh = '';
       ppncWriteRow_('peserta', t.sh, p._row, p); ppncBump_();
+      return { data: ppncData_() };
+    });
+  },
+
+  pesertaSave(b) {
+    const me = ppncAuth_(b.token); ppncNeedPeserta_(me);
+    const x = b.peserta || {}, hid = ppncKey_(x.hid), old = ppncKey_(b.oldHid || ''), nama = String(x.nama || '').trim(), level = String(x.level || '').toUpperCase();
+    if (!/^[A-Z0-9]{3,20}$/.test(hid)) throw new Error('ID Herbalife tidak valid.');
+    if (!nama) throw new Error('Isi nama.');
+    if (PPNC_LEVELS.indexOf(level) < 0) throw new Error('Pilih level.');
+    return ppncLock_(() => {
+      const t = ppncRead_('peserta'), prev = old ? t.rows.find(r => ppncKey_(r.hid) === old) : null;
+      if (old && !prev) throw new Error('Peserta tidak ditemukan, muat ulang aplikasi.');
+      if (hid !== old && t.rows.some(r => ppncKey_(r.hid) === hid)) throw new Error('ID ' + hid + ' sudah terdaftar di PPNC.');
+      if (prev && hid !== old && ppncRead_('crew').rows.some(c => ppncKey_(c.hid) === old)) throw new Error('Peserta ini crew: ubah ID-nya lewat menu Crew.');
+      const o = { hid: hid, nama: nama, level: level, pt: String(x.pt || '').trim(), kota: String(x.kota || '').trim() };
+      if (prev) ppncWriteRow_('peserta', t.sh, prev._row, Object.assign(prev, o));
+      else ppncAppend_('peserta', t.sh, Object.assign(o, { hadir: false, waktu: '', jam: '', oleh: '' }));
+      ppncBump_();
       return { data: ppncData_() };
     });
   },
