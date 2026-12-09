@@ -78,3 +78,11 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - **Harus bisa offline:** semua aset (suara, musik, efek, font) disimpan lokal di satu folder; jangan memuat apa pun dari CDN. Web Speech API butuh internet, jadi kalau offline bonus "unstoppable" otomatis dimatikan tanpa error.
 - Efek suara pendek (tet-tot gagal, ding lolos, bunyi pindai) dibuat langsung dengan Web Audio (oscillator), tanpa file dan tanpa kredit ElevenLabs. Tet-tot: dua nada square/sawtooth turun, misalnya sekitar 330 Hz lalu 220 Hz, masing-masing ±0,35 detik.
 - Kontrol operator: Spasi = lanjut, L = paksa lolos, G = paksa gagal, R = ulang shot, M = matikan mic (opening berjalan otomatis seperti video).
+
+## Revisi uji coba HP (9 Des)
+
+- Shot 11 ("Selanjutnya, dengan lebih keras lagi") dihapus dari urutan. Shot 12 sekarang: "Selanjutnya, jawab UNSTOPPABLE saat saya berkata PPNC." (take YCBUUvVBXmMqFvL7W1Xv).
+- Shot 16 sekarang: "Sekarang saya akan melakukan pemindaian wajah." (take bwUxCvsbSTFx9ZPWbblh).
+- Shot 19: loading 0–100% "Membuka sistem…" sambil suara, lalu klik gembok + UNLOCKED + lingkaran pecah.
+- Lingkaran hijau (03c, 15, 18) ikut bergelombang mengikuti suara.
+- Tombol sentuh untuk HP di mode satu layar.
