@@ -61,6 +61,8 @@ function layout() {
   const base = toW(s0.left, s0.top + fs * (1 - (A - Dd)) / 2 + fs * A);
   textG.scale.setScalar(L.scale); textG.position.copy(base);
   L.tc = new THREE.Vector3(base.x + tw * L.scale / 2, base.y + capMid * L.scale, 0);
+  const ce = document.querySelector('.crest').getBoundingClientRect();
+  L.cc = toW(ce.left + ce.width / 2, ce.top + ce.height / 2); L.R = ce.width / 2 * wpp; L.wpp = wpp; L.cr = r;
   const W = tw * L.scale;
   red.position.set(L.tc.x - W * .9, L.tc.y + W * .1, W * .5);
   green.position.set(L.tc.x + W * .9, L.tc.y + W * .1, W * .5);
@@ -98,6 +100,24 @@ function render() {
   sweep.intensity = ph < .3 ? Math.sin(a * Math.PI) * 6 : 0;
   sweep.position.set(L.tc.x + lerp(-.75, .75, a) * tw * L.scale, L.tc.y + .3, 1.2);
   ren.render(scene, cam);
+  ringFollow(t);
+}
+/* cincin + komet 2D ikut kamera: berpusat & berskala seperti tempatnya di dunia 3D, mendarat persis di posisi akhir */
+const ringEl = document.querySelector('.ring');
+const _v = new THREE.Vector3(), _r = new THREE.Vector3();
+function ringFollow(t) {
+  if (!ringEl || !L.cr) return;
+  if (t >= SETTLE) { ringEl.style.transform = ''; return; }
+  cam.updateMatrixWorld();
+  const toPx = v => { v.project(cam); return [v.x * L.cr.width / 2, -v.y * L.cr.height / 2]; };
+  const c = toPx(_v.copy(L.cc));
+  _r.setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(L.R).add(L.cc);
+  const e = toPx(_r), c0 = [L.cc.x / L.wpp, -L.cc.y / L.wpp];
+  const k = Math.min(Math.hypot(e[0] - c[0], e[1] - c[1]) / (L.R / L.wpp), 1.6);
+  // awal close-up: komet mengitari tengah layar (tempat huruf disorot), lalu pelan-pelan menempel ke posisi aslinya
+  const u = Math.min(Math.max((t - .6) / 3.2, 0), 1), w = u * u * (3 - 2 * u);
+  const x = lerp(-c0[0], c[0] - c0[0], w), y = lerp(-c0[1], c[1] - c0[1], w);
+  ringEl.style.transform = `translate(${x}px,${y}px) scale(${k})`;
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 window.P3.render = render;
