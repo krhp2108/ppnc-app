@@ -86,7 +86,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes i_fo{0%,74%{opacity:0}92%,100%{opacity:1}}
 .flare{animation:i_flare 11s ease-in-out 1 both!important}
 @keyframes i_flare{0%,72%{opacity:0;left:-60%}75%{opacity:.9}86%,100%{opacity:0;left:100%}}
-.ppnc.spacer{color:transparent!important;filter:none!important;text-shadow:-1cqw 0 2.4cqw #ff3d5a66,1cqw 0 2.4cqw #2ee07a55,0 0 2.5cqw #ff3d5a44;animation:i_fo 11s ease-out 1 both!important}
+.ppnc span{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+/* 3D PPNC melebur ke huruf chrome 2D setelah kamera berhenti, jadi akhir intro = frame awal loop */
+.p3d{animation:i_p2d 11s ease-in-out 1 both!important}
+@keyframes i_p2d{0%,70%{opacity:0}88%,100%{opacity:1}}
+#p3{animation:i_p3 11s ease-in-out 1 both!important}
+@keyframes i_p3{0%,70%{opacity:1}88%,100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -100,7 +105,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
     <div class="crest">
       <div class="ring"><div class="orb"></div><div class="orb o2"></div><div class="arc"></div><div class="arc g"></div><div class="comet"></div><div class="comet g"></div></div>
       <div class="words">
-        <div class="ppnc spacer">PPNC</div>
+        <div class="p3d"><div class="ppnc back spacer"><span>P</span><span>P</span><span>N</span><span>C</span></div><div class="ppnc front"><span>P</span><span>P</span><span>N</span><span>C</span></div><div class="shine">PPNC</div></div>
         <div class="rule"><i></i><span class="dia"></span><span class="unst">UNSTOPPABLE</span><span class="dia"></span><i></i></div>
         <div class="indo">INDONESIA</div>
       </div>
