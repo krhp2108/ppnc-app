@@ -33,4 +33,20 @@ Jika Drive for Desktop disetel *streaming*, salin dulu cuplikan yang dipakai ke 
 
 ## Referensi gaya
 
-_Akan dilengkapi dari video referensi highlight PPNC sebelumnya: tempo potongan, jenis transisi, gaya teks, dan cara memakai musik._
+Gaya yang dipilih pemilik (9 Des 2026) adalah **gabungan dua referensi**. Analisa lengkapnya ada di laptop edit: `D:\ppnc-edit\referensi\analisa\ANALISA.md` (PPNC X) dan `D:\ppnc-edit\referensi\analisa_wa\ANALISA.md` (recap NCU Herbalife).
+
+- **Dari NCU:**
+  - Alur cerita dibangun dari **suara orang**: testimoni peserta di pembuka, kutipan pembicara di tengah, cerita haru saat penghargaan, dan harapan di penutup.
+  - Pakai 4–8 potongan suara. Musik diturunkan (ducking) saat ada yang bicara, lalu naik lagi.
+  - Cari kalimatnya dengan mentranskrip semua cuplikan Mentah memakai Whisper.
+  - Warna sinematik hangat, sesekali klip hitam-putih, dan teks sangat sedikit.
+- **Dari PPNC X:**
+  - Rasio **4:3**.
+  - Energi tinggi: potongan cepat di ketukan, sekitar 1,5 detik per klip, lebih cepat di pembuka.
+  - Flash atau light leak hanya di transisi besar dan puncak acara.
+  - Aksen merah PPNC.
+- **Pembuka:** 3–5 testimoni cepat, lalu judul **PPNC UNSTOPPABLE** dengan flash.
+- **Tengah:** alur emosi (datang, sesi, interaksi, penghargaan, puncak). Label hari tidak wajib.
+- **Penutup:** foto massal melambai, lalu kartu **PPNC INDONESIA · UNSTOPPABLE INDONESIA**.
+- **Klip dengan suara:** boleh 3–6 detik. Klip lain 0,7–2 detik.
+- **Grafis merek pihak lain:** jangan meniru grafis merek dari referensi (misalnya motion graphic NCU atau logo Herbalife). Buat grafis PPNC sendiri.
