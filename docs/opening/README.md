@@ -94,3 +94,4 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Jeda lebih panjang: 20 → elang 1,5 dtk, elang → WELCOME LEADERS! 1,6 dtk. Glow lingkaran ditipiskan supaya tidak terlihat blur.
 - Babak UNSTOPPABLE dihapus (12 aturan panggil-jawab, 13 Anda siap?, 14 PPNC!/UNSTOPPABLE, 15 Suara terkonfirmasi). Setelah 09 → 10 VERIFIED langsung ke 16 pemindaian wajah. Validasi suara tinggal 07 dan 09.
 - "Anda siap?" (13) dipakai lagi, dipindah sebelum 07 "Teriakkan: PPNC!".
+- Layar proyektor selalu memuat versi terbaru: jendela dibuka dengan ?v=<build>, dan kalau jendela lama masih terbuka dengan versi lain, presenter menyuruhnya memuat ulang.

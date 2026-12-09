@@ -273,6 +273,7 @@ const VTEXT = Object.fromEntries(VOICES);
 const SHOTS = ['01','03','03b','03c','04','05','06','13','07','08','09','10','16','17','18','19','20','21a','21','22'];
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
+const BUILD = '20261209034918';
 const INFO = {
  '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Restart / Lanjut video → “Sistem diaktifkan.”, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
@@ -933,13 +934,13 @@ $('#btnVidTest').onclick=async()=>{
 };
 
 /* ========= presenter <-> stage ========= */
-let stageWin=null, stageState=null, stageSeen=0, showT0=0;
+let stageReloadSent=false, stageWin=null, stageState=null, stageSeen=0, showT0=0;
 function stageOn(){ return !!(stageWin && !stageWin.closed && performance.now()-stageSeen<2500); }
 function sendStage(m){ if(stageWin && !stageWin.closed) stageWin.postMessage(m,'*'); }
 function postState(){
   if(!window.opener || window.opener.closed) return;
   const v=$('#vid');
-  window.opener.postMessage({type:'ppnc-state', cur, id:SHOTS[cur], waiting, listening:!!listening, audio:ac.state, fs:!!document.fullscreenElement, fps:Math.round(fps),
+  window.opener.postMessage({type:'ppnc-state', build:BUILD, cur, id:SHOTS[cur], waiting, listening:!!listening, audio:ac.state, fs:!!document.fullscreenElement, fps:Math.round(fps),
     vid:{on:v.classList.contains('on'), paused:v.paused, t:v.currentTime||0, d:v.duration||0}},'*');
 }
 window.addEventListener('message',e=>{
@@ -949,9 +950,11 @@ window.addEventListener('message',e=>{
     if(m.cmd==='key') handleKey(m.k);
     else if(m.cmd==='go') go(m.i);
     else if(m.cmd==='set'){ set={...set,...m.set}; applySet(); }
+    else if(m.cmd==='hardreload'){ location.reload(); }
     else if(m.cmd==='reload'){ for(const k in buffers)delete buffers[k]; loadStored(); resolveVideo(); }
   } else if(m.type==='ppnc-state' && stageWin && e.source===stageWin){
     stageSeen=performance.now();
+    if(m.build!==BUILD){ if(!stageReloadSent){ stageReloadSent=true; sendStage({cmd:'hardreload'}); toast('Layar proyektor masih versi lama: memuat ulang…'); } return; }
     if(stageState && stageState.id==='01' && m.id!=='01' && !showT0) showT0=Date.now();
     stageState=m; renderPresenter();
   }
@@ -994,7 +997,8 @@ function buildShotList(i){
 }
 async function openStage(){
   if(stageWin && !stageWin.closed){ stageWin.focus(); return; }
-  stageWin=window.open(location.href.split('#')[0]+'#stage','ppnc-proyektor','popup,width=1024,height=768');
+  stageReloadSent=false;
+  stageWin=window.open(location.href.split('#')[0].split('?')[0]+'?v='+BUILD+'#stage','ppnc-proyektor','popup,width=1024,height=768');
   if(!stageWin){ toast('Popup diblokir Chrome: izinkan popup untuk file ini'); return; }
   try{ if('getScreenDetails' in window){ const sd=await window.getScreenDetails(); const ext=sd.screens.find(x=>x!==sd.currentScreen);
       if(ext){ stageWin.moveTo(ext.availLeft,ext.availTop); stageWin.resizeTo(ext.availWidth,ext.availHeight); } } }catch(e){}
