@@ -110,4 +110,5 @@ Layar tunggu PPNC Unstoppable: judul PPNC perak, UNSTOPPABLE, INDONESIA, siluet 
 
 - Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
 - Hari 3: tidak muncul otomatis.
+- Suara: drone hangat yang berulang, hentakan bass saat PPNC muncul, dan kilau halus tiap sapuan cahaya (detik 3, 13, 23). Satu file 30 detik (`audio/ppnc-loop.ogg`, ElevenLabs Sound Effects) yang pas dengan animasi dan berulang tanpa jeda. Volumenya diatur di panel P: **Volume suara layar loop PPNC**. Suara memudar saat layar loop ditutup.
 - Tombol **Loop PPNC** (atau tombol **O**) membuka dan menutup layar loop kapan saja, di semua hari. Selama layar loop tampil, Spasi tidak memutar ulang video. Pindah shot (Restart, Mundur, klik daftar shot) juga menutupnya.
