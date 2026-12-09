@@ -95,3 +95,11 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Babak UNSTOPPABLE dihapus (12 aturan panggil-jawab, 13 Anda siap?, 14 PPNC!/UNSTOPPABLE, 15 Suara terkonfirmasi). Setelah 09 → 10 VERIFIED langsung ke 16 pemindaian wajah. Validasi suara tinggal 07 dan 09.
 - "Anda siap?" (13) dipakai lagi, dipindah sebelum 07 "Teriakkan: PPNC!".
 - Layar proyektor selalu memuat versi terbaru: jendela dibuka dengan ?v=<build>, dan kalau jendela lama masih terbuka dengan versi lain, presenter menyuruhnya memuat ulang.
+
+## Hari 2 dan hari 3
+
+Satu template, tiga file (beda isi urutan, suara, dan video):
+
+- `opening.html`: opening hari 1 (tidak berubah).
+- `opening-hari2.html`: opening hari 2. Standby → Spasi → Sistem diaktifkan → loading “Memuat data hari pertama” → centang “Data lengkap. Seluruh pemimpin kembali hadir.” → Selamat pagi, leaders → Hari ini kita naik ke level berikutnya → Sebelum memulai acara, saya harus validasi energi anda → Anda siap? → “MC, bantu saya untuk menyuarakan yel-yel PPNC” lalu layar mendengarkan (MC ambil alih). Gagal = “Energi tidak maksimal. Coba lagi.” lalu mendengarkan lagi; Lolos = centang “Energi terverifikasi.” → loading biru → UNLOCKED → pekikan elang → WELCOME BACK, LEADERS! → Lanjut = video. Videonya `ppnc-video-hari2.mp4` di folder yang sama (atau pilih di panel P).
+- `penutup-hari3.html`: penutup, diputar setelah video highlight. Standby lingkaran putih → Lanjut (sekali saja) → lingkaran jadi biru dan jalan otomatis: Tiga hari… → Saya sudah merekam semuanya… → Tapi pemimpin sejati tidak berhenti di sini → Di PPNC selanjutnya, giliran anda yang naik ke panggung rekognisi → loading “Mengunci sistem…”, lingkaran kembali merah, LOCKED → pekikan elang → Sistem dikunci → Terima kasih, leaders. Sampai jumpa di puncak, President’s Team (teks tetap tampil). Lanjut = layar memudar gelap.
