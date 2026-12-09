@@ -530,15 +530,15 @@ function draw(now){
     // soft glow: thick strokes on a 1/4-size canvas, blurred further by a 1/12 copy, added back
     gx.setTransform(1,0,0,1,0,0); gx.globalCompositeOperation='source-over'; gx.clearRect(0,0,gv.width,gv.height);
     gx.setTransform(gv.width/W,0,0,gv.height/H,0,0); gx.globalCompositeOperation='lighter'; gx.lineJoin='round';
-    for(let k=0;k<7;k++){ gx.lineWidth=R*.09; gx.strokeStyle=`rgba(${cols[k]},${(k%2?.16:.1)*breathe*A})`; gx.stroke(paths[k]); }
+    for(let k=0;k<7;k++){ gx.lineWidth=R*.055; gx.strokeStyle=`rgba(${cols[k]},${(k%2?.11:.07)*breathe*A})`; gx.stroke(paths[k]); }
     gx2.globalCompositeOperation='copy'; gx2.drawImage(gv,0,0,gv2.width,gv2.height);
     x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
-    x.globalAlpha=.6; x.drawImage(gv,0,0,W,H); x.globalAlpha=1; x.drawImage(gv2,0,0,W,H); x.globalAlpha=1;
+    x.globalAlpha=.45; x.drawImage(gv,0,0,W,H); x.globalAlpha=.55; x.drawImage(gv2,0,0,W,H); x.globalAlpha=1;
     // crisp ribbons on top (full resolution)
     x.lineJoin='round';
     for(let k=0;k<7;k++){
-      x.lineWidth=k%2 ? Math.max(1.2*dpr,R*.012) : Math.max(2*dpr,R*.035);
-      x.strokeStyle=`rgba(${cols[k]},${(k%2?.9:.28)*breathe*A})`;
+      x.lineWidth=k%2 ? Math.max(1.2*dpr,R*.012) : Math.max(1.6*dpr,R*.024);
+      x.strokeStyle=`rgba(${cols[k]},${(k%2?.92:.24)*breathe*A})`;
       x.stroke(paths[k]);
     }
   }
@@ -747,13 +747,13 @@ async function runShot(id,t){
   case '20': {
     S.burstAt=0; S.scale=.05; S.scaleT=1;
     await voiceShot(id,t); if(!alive(t))return;
-    await sleep(500); return next(t);
+    await sleep(1500); return next(t);
   }
   case '21a': {
     playElang(); S.mode='speak'; fakeSpeak=true; S.scaleT=1.18;
     await sleep(buffers.elang ? Math.round(buffers.elang.duration*1000)+150 : 1200); if(!alive(t))return;
     fakeSpeak=false; S.mode='idle'; S.scaleT=1;
-    await sleep(600); return next(t);
+    await sleep(1600); return next(t);
   }
   case '21': {
     await voiceShot(id,t,{text:'Welcome leaders!',cls:'xl',keep:true}); if(!alive(t))return;

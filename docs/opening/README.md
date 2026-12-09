@@ -91,3 +91,4 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Centang hijau + bunyi sukses di 10 VERIFIED, 15 Suara terkonfirmasi, 18 Wajah terverifikasi (sama seperti 03c).
 - Alur otomatis: setiap scene lanjut sendiri setelah teks memudar. Berhenti hanya di validasi suara (07, 09, 14, tunggu L/G) dan di WELCOME LEADERS! (tunggu Lanjut video).
 - Tombol operator (presenter view & HP): Restart, Gagal, Lolos, Lanjut video. Spasi = mulai / ke video / jeda video. Opsi "Lanjut otomatis" di panel dihapus.
+- Jeda lebih panjang: 20 → elang 1,5 dtk, elang → WELCOME LEADERS! 1,6 dtk. Glow lingkaran ditipiskan supaya tidak terlihat blur.
