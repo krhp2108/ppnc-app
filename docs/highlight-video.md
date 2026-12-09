@@ -46,7 +46,7 @@ Gaya yang dipilih pemilik (9 Des 2026) adalah **gabungan dua referensi**. Analis
   - Flash atau light leak hanya di transisi besar dan puncak acara.
   - Aksen merah PPNC.
 - **Pembuka:** 3–5 testimoni cepat, lalu judul **PPNC UNSTOPPABLE** dengan flash.
-- **Tengah:** alur emosi (datang, sesi, interaksi, penghargaan, puncak). Label hari tidak wajib.
+- **Tengah:** alur emosi (datang, sesi, interaksi, penghargaan, puncak). **Tanpa label hari** (tidak ada teks DAY 1/2/3).
 - **Penutup:** foto massal melambai, lalu kartu **PPNC INDONESIA · UNSTOPPABLE INDONESIA**.
 - **Klip dengan suara:** boleh 3–6 detik. Klip lain 0,7–2 detik.
 - **Grafis merek pihak lain:** jangan meniru grafis merek dari referensi (misalnya motion graphic NCU atau logo Herbalife). Buat grafis PPNC sendiri.
