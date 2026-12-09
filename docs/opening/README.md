@@ -117,5 +117,5 @@ Video terpisah (tidak masuk git karena ukurannya; dikirim lewat chat): `PPNC Int
 
 - Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
 - Hari 3: tidak muncul otomatis.
-- Suara: hanya di intro, sekali saja setiap layar loop dibuka: desiran saat kamera mulai bergerak, drone hangat, hentakan bass saat logo terpasang (8 dtk), lalu memudar habis di 13,5 dtk. Setelah itu hening. File: `audio/ppnc-loop.ogg` (ElevenLabs Sound Effects). Volumenya diatur di panel P: **Volume suara layar loop PPNC**.
+- Suara: hanya di intro, sekali saja setiap layar loop dibuka: braam sinematik "jeng" saat close-up muncul, riser dan taiko yang naik, lalu braam besar "JENG" saat logo terpasang (8 dtk), lalu memudar habis di 13,5 dtk. Setelah itu hening. File: `audio/ppnc-loop.ogg` (ElevenLabs Sound Effects). Volumenya diatur di panel P: **Volume suara layar loop PPNC**.
 - Tombol **Loop PPNC** (atau tombol **O**) membuka dan menutup layar loop kapan saja, di semua hari. Selama layar loop tampil, Spasi tidak memutar ulang video. Pindah shot (Restart, Mundur, klik daftar shot) juga menutupnya.
