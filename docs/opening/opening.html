@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Opening PPNC · RAJAWALI AI</title>
+<meta name="claude:search" content="Opening interaktif bergaya AI untuk acara: lingkaran pita bercahaya di layar hitam, suara robot, dan teks yang muncul per adegan. Operator menekan Lanjut, Lolos atau Gagal untuk menjalankan tiap adegan, seperti slide presentasi yang hidup. Ada presenter view untuk laptop dan proyektor, serta tombol sentuh untuk HP.">
 <style>
 :root{color-scheme:dark;--red:#e0263f;--red2:#ff5a6e;--ok:#2fd38a;--ink:#f3eef2;--mute:#a69aa6;--line:#2c2230;--panel:#120e15}
 *{box-sizing:border-box}
@@ -117,6 +118,15 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid #4a3a4a;border-bottom-
 select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323d;border-radius:8px;padding:7px}
 #micbar{flex:1;min-width:160px;height:10px;background:#2a1f2c;border-radius:5px;overflow:hidden;position:relative}
 #micbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2fd38a,#ffd23f,#e0263f);width:0}
+#tbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;padding:8px max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 40%);gap:6px;flex-wrap:wrap;justify-content:center;cursor:auto}
+body.solo.touch #tbar{display:flex}
+#tbar button{flex:1 1 0;min-width:0;padding:0 4px;white-space:nowrap;min-height:52px;border-radius:12px;border:1px solid #ffffff2e;background:#1b1520e6;color:#f3eef2;font:600 15px system-ui,sans-serif;touch-action:manipulation}
+#tbar .gear{flex:0 0 46px}#tbar .nx{flex:1.6 1 0;background:#e0263f;border-color:#e0263f;font-size:17px}
+#tbar .ok{background:#0f3a28;border-color:#2fd38a}#tbar .ng{background:#3a0f18;border-color:#ff5a6e}
+#tbInfo{flex:1 0 100%;text-align:center;font:12px system-ui,sans-serif;color:#a69aa6;min-height:16px}
+#tbInfo b{color:#ffd0d6}
+@media(orientation:portrait){body.solo.touch #stage{top:42%}}
+body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display:none}
 #log{font:12px ui-monospace,monospace;color:#cbbfca;white-space:pre-wrap;margin-top:8px;max-height:140px;overflow:auto}
 </style>
 </head>
@@ -136,6 +146,15 @@ select{font:14px system-ui;background:#1e1520;color:#fff;border:1px solid #47323
 <div id="fade"></div>
 <video id="vid" playsinline preload="auto"></video>
 <div id="hud" class="hide"></div>
+<div id="tbar">
+  <div id="tbInfo"></div>
+  <button data-k="arrowleft">◀</button>
+  <button data-k="r">Ulang</button>
+  <button class="ng" data-k="g">Gagal</button>
+  <button class="ok" data-k="l">Lolos</button>
+  <button class="nx" data-k=" ">Lanjut</button>
+  <button class="gear" data-k="p" aria-label="Panel">⚙</button>
+</div>
 <div id="toast"></div>
 
 <section id="setup" aria-label="Persiapan opening">
@@ -804,6 +823,10 @@ function hudTick(){
   const lvl = micOn ? clamp((micDb-baseline)/40) : 0;
   const shot = cur<0 ? 'belum mulai' : SHOTS[cur];
   const h=$('#hud');
+  if(TOUCH){
+    const ti=$('#tbInfo'), msg = listening ? '<b>Menunggu: tekan Lolos atau Gagal</b>' : waiting ? '<b>Selesai · tekan Lanjut</b>' : (cur<=0 ? 'Standby · tekan Lanjut untuk mulai' : 'sedang berjalan…');
+    const html='Shot '+shot+' · '+msg; if(ti.innerHTML!==html) ti.innerHTML=html;
+  }
   if(!h.classList.contains('hide')){
     h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">menunggu L / G</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}${waiting?' · <span class="k">tunggu Spasi</span>':''}<br>
     <span class="k">Spasi</span> lanjut · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">R</span> ulang · <span class="k">←</span> mundur · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
@@ -878,7 +901,7 @@ function buildSliders(){
 function openSetup(){ $('#setup').classList.remove('hide'); document.body.classList.remove('cursorless'); renderTable(); }
 function closeSetup(){ if(document.activeElement) document.activeElement.blur(); $('#setup').classList.add('hide'); document.body.classList.add('cursorless'); }
 function start(){
-  ac.resume(); closeSetup();
+  ac.resume(); closeSetup(); document.body.classList.add('solo');
   if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
   if(cur<0) go(0);
 }
@@ -996,6 +1019,11 @@ if(MODE==='presenter'){
   document.title='PPNC · Layar proyektor';
 }
 
+const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+if(TOUCH) document.body.classList.add('touch');
+let SANDBOX=false; try{ SANDBOX = window.self!==window.top; }catch(e){ SANDBOX=true; }
+if(SANDBOX && MODE==='presenter'){ document.body.classList.add('sandboxed'); $('#btnStart').classList.add('primary'); $('#btnStart').textContent='Mulai (mode satu layar)'; }
+document.querySelectorAll('#tbar button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); b.blur(); ac.resume(); handleKey(b.dataset.k); });
 buildSliders(); renderTable(); loadStored(); resolveVideo();
 if(MODE==='stage'){ go(0); } else { renderPresenter(); }
 requestAnimationFrame(draw);
