@@ -478,12 +478,14 @@ function stopRecog(){ if(recog){ try{recog.abort()}catch(e){} recog=null; } }
 /* ========= stage state + ring ========= */
 const S={prog:0,progA:0,progAT:0,base:.04,mix:1,col:null,mode:'idle',scale:1,scaleT:1,alpha:1,alphaT:1,level:0,burstAt:0};
 const PAL={idle:['255,255,255','224,38,63','255,90,110'],speak:['255,255,255','255,90,110','224,38,63','255,170,185'],listen:['255,255,255','224,38,63','255,60,90','255,140,160'],ok:['255,255,255','47,211,138','160,255,210','120,240,190']};
-const cv=$('#ring'), cx2=cv.getContext('2d');
+const cv=$('#ring'), cx2=cv.getContext('2d',{alpha:false}), gv=document.createElement('canvas'), gx=gv.getContext('2d'), gv2=document.createElement('canvas'), gx2=gv2.getContext('2d');
+let fps=60, lastF=0;
 let parts=[];
 function draw(now){
-  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(1.5,devicePixelRatio||1);
+  const t=now/1000, r=cv.getBoundingClientRect(), dpr=Math.min(1,devicePixelRatio||1,1280/Math.max(1,r.width));
+  if(lastF){ fps=fps*.95+(1000/Math.max(1,now-lastF))*.05; } lastF=now;
   const W=Math.round(r.width*dpr), H=Math.round(r.height*dpr);
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gv.width=Math.round(W/6);gv.height=Math.round(H/6);gv2.width=Math.round(W/16);gv2.height=Math.round(H/16)}
   readMic();
   // level
   let target=0;
@@ -508,33 +510,33 @@ function draw(now){
     for(let k=0;k<7;k++){
       const col=S.col[k].map(Math.round).join(','), f1=2+k%3, f2=3+(k*2)%5, ph=k*1.7, sp=(.6+k*.13)*(1+S.level*1.5);
       x.beginPath();
-      for(let i=0;i<=160;i++){
-        const a=i/160*Math.PI*2;
+      for(let i=0;i<=110;i++){
+        const a=i/110*Math.PI*2;
         const rr=R*grow*(1+amp*(Math.sin(a*f1+t*sp+ph)*.6+Math.sin(a*f2-t*sp*1.3+ph)*.4));
         const px=cx+Math.cos(a)*rr, py=cy+Math.sin(a)*rr;
         i?x.lineTo(px,py):x.moveTo(px,py);
       }
       x.closePath();
       x.lineWidth=Math.max(1,R*(k%2?.028:.1));
-      x.strokeStyle=`rgba(${col},${(k%2?.78:.3)*breathe*A})`;
-      x.shadowColor=`rgba(${col},${.9*breathe*A})`; x.shadowBlur=R*.3;
+      x.strokeStyle=`rgba(${col},${(k%2?.85:.32)*breathe*A})`;
       x.stroke();
     }
-    x.shadowBlur=0;
   }
-  S.progA += (S.progAT-S.progA)*.06;
+  S.progA += (S.progAT-S.progA)*(S.progAT<S.progA?.22:.08);
   if(S.progA>.01){
     const PR=Math.min(W,H)*.19*1.38, a0=-Math.PI/2;
     x.globalCompositeOperation='lighter'; x.lineCap='round';
     x.lineWidth=Math.max(1,PR*.018); x.strokeStyle=`rgba(255,255,255,${.1*S.progA})`;
     x.beginPath(); x.arc(cx,cy,PR,0,Math.PI*2); x.stroke();
-    x.lineWidth=Math.max(2,PR*.03); x.strokeStyle=`rgba(255,90,110,${.95*S.progA})`; x.shadowColor='rgba(255,60,90,.9)'; x.shadowBlur=PR*.12;
+    x.lineWidth=Math.max(2,PR*.03); x.strokeStyle=`rgba(255,90,110,${.95*S.progA})`;
     x.beginPath(); x.arc(cx,cy,PR,a0,a0+Math.PI*2*S.prog); x.stroke();
     const sp=t*2.6; x.lineWidth=Math.max(1,PR*.012); x.strokeStyle=`rgba(255,255,255,${.7*S.progA})`;
     x.beginPath(); x.arc(cx,cy,PR*1.08,sp,sp+.6); x.stroke(); x.beginPath(); x.arc(cx,cy,PR*1.08,sp+Math.PI,sp+Math.PI+.6); x.stroke();
-    for(let i=0;i<60;i++){ const a=i/60*Math.PI*2, on=(i/60)<=S.prog; x.strokeStyle=`rgba(255,${on?120:255},${on?140:255},${(on?.8:.15)*S.progA})`; x.lineWidth=Math.max(1,PR*.008);
-      x.beginPath(); x.moveTo(cx+Math.cos(a)*PR*.9,cy+Math.sin(a)*PR*.9); x.lineTo(cx+Math.cos(a)*PR*.94,cy+Math.sin(a)*PR*.94); x.stroke(); }
-    x.shadowBlur=0; x.lineCap='butt';
+    x.lineWidth=Math.max(1,PR*.008);
+    for(const on of [true,false]){ x.beginPath(); for(let i=0;i<60;i++){ const a=i/60*Math.PI*2; if(((i/60)<=S.prog)!==on) continue;
+      x.moveTo(cx+Math.cos(a-Math.PI/2)*PR*.9,cy+Math.sin(a-Math.PI/2)*PR*.9); x.lineTo(cx+Math.cos(a-Math.PI/2)*PR*.94,cy+Math.sin(a-Math.PI/2)*PR*.94); }
+      x.strokeStyle=on?`rgba(255,120,140,${.8*S.progA})`:`rgba(255,255,255,${.15*S.progA})`; x.stroke(); }
+    x.lineCap='butt';
   }
   if(parts.length){
     x.globalCompositeOperation='lighter';
@@ -542,6 +544,11 @@ function draw(now){
     for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vx*=.985; p.vy*=.985;
       x.fillStyle=`rgba(${p.c},${p.l})`; x.beginPath(); x.arc(p.x,p.y,p.s*dpr,0,7); x.fill(); }
   }
+  // cheap bloom: downscale twice, add back upscaled (no shadowBlur / CSS filter)
+  gx.globalCompositeOperation='copy'; gx.drawImage(cv,0,0,gv.width,gv.height);
+  gx2.globalCompositeOperation='copy'; gx2.drawImage(gv,0,0,gv2.width,gv2.height);
+  x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='low';
+  x.globalAlpha=.35; x.drawImage(gv,0,0,W,H); x.globalAlpha=.75; x.drawImage(gv2,0,0,W,H); x.globalAlpha=1;
   hudTick();
   requestAnimationFrame(draw);
 }
@@ -691,7 +698,7 @@ async function runShot(id,t){
     await sleep(900); if(!alive(t))return; S.mode='idle'; return next(t);
   }
   case '17': {
-    S.alphaT=0; $('#grid').classList.add('on'); setText('Facial verification');
+    S.alphaRate=.25; S.alphaT=0; $('#grid').classList.add('on'); setText('Facial verification');
     const sec=12, sc=$('#scan'); sc.classList.add('on'); scanStop=false; sfxScan(sec);
     const t0=performance.now();
     while(alive(t) && !scanStop){
@@ -908,7 +915,7 @@ function sendStage(m){ if(stageWin && !stageWin.closed) stageWin.postMessage(m,'
 function postState(){
   if(!window.opener || window.opener.closed) return;
   const v=$('#vid');
-  window.opener.postMessage({type:'ppnc-state', cur, id:SHOTS[cur], waiting, listening:!!listening, audio:ac.state, fs:!!document.fullscreenElement,
+  window.opener.postMessage({type:'ppnc-state', cur, id:SHOTS[cur], waiting, listening:!!listening, audio:ac.state, fs:!!document.fullscreenElement, fps:Math.round(fps),
     vid:{on:v.classList.contains('on'), paused:v.paused, t:v.currentTime||0, d:v.duration||0}},'*');
 }
 window.addEventListener('message',e=>{
@@ -952,6 +959,7 @@ function renderPresenter(){
   $('#pvNext').innerHTML = nx ? `<div class="ln">${nx}</div>` : shotCard(SHOTS[i+1]);
   buildShotList(i);
   if(showT0){ const s=Math.floor((Date.now()-showT0)/1000); $('#timer').textContent='Durasi: '+fmtT(s); }
+  if(st && st.fps) $('#timer').textContent=($('#timer').textContent.split(' · ')[0].startsWith('Durasi')?$('#timer').textContent.split(' · ')[0]+' · ':'')+st.fps+' fps proyektor';
 }
 function fmtT(s){ s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 let shotBtns=null;
