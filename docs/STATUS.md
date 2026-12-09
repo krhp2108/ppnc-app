@@ -17,7 +17,7 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 
 ## Berikutnya
 
-1. **Opening RAJAWALI AI**: lihat `docs/opening/README.md`. Storyboard sudah final. Langkahnya: buat suara AI di ElevenLabs (kirim satu kalimat dulu untuk dicoba), pilih musik, lalu bangun halaman opening interaktif (canvas + Web Audio + kontrol operator).
+1. **Opening RAJAWALI AI**: lihat `docs/opening/README.md`. File siap pakai: `docs/opening/Rajawali AI.html` (hari 1–3 dalam satu file, plus layar loop PPNC yang muncul otomatis setelah video hari 1 dan 2). Taruh videonya (`ppnc-video.mp4`, `ppnc-video-hari2.mp4`, `ppnc-video-hari3.mp4`) di folder yang sama.
 2. **Video highlight**: dikerjakan Claude Code di laptop lab dengan bahan dari `PPNC Video/Mentah`, mengikuti `docs/highlight-video.md`.
 
 ## Catatan kerja dengan pemilik

@@ -1,8 +1,8 @@
 # Opening PPNC · RAJAWALI AI
 
-Status: **semua suara RAJAWALI selesai, `opening.html` versi uji coba siap** (8 Des 2026). Langkah berikutnya: uji coba di laptop + mic, simpan backup mp3 ke folder `audio/`, pilih musik.
+Status: **semua suara RAJAWALI selesai, `Rajawali AI.html` versi uji coba siap** (8 Des 2026). Langkah berikutnya: uji coba di laptop + mic, simpan backup mp3 ke folder `audio/`, pilih musik.
 
-- `opening.html`: **halaman opening untuk uji coba** (satu file, buka langsung di Chrome). Semua suara sudah tertanam (base64) di dalam file, jadi langsung jalan offline; mp3 aslinya juga ada di `audio/ppnc-NN.mp3`. Panel persiapan: ganti suara per shot, backup `ppnc-NN.mp3`, nyalakan mic, slider efek robot/gema/volume/ambang. Efek suara (braam, tet-tot, ding, pindai, klik gembok) dibuat dengan Web Audio, tanpa file. Musik opsional: `ppnc-musik.mp3`.
+- `Rajawali AI.html`: **halaman opening untuk uji coba** (satu file, buka langsung di Chrome). Semua suara sudah tertanam (base64) di dalam file, jadi langsung jalan offline; mp3 aslinya juga ada di `audio/ppnc-NN.mp3`. Panel persiapan: ganti suara per shot, backup `ppnc-NN.mp3`, nyalakan mic, slider efek robot/gema/volume/ambang. Efek suara (braam, tet-tot, ding, pindai, klik gembok) dibuat dengan Web Audio, tanpa file. Musik opsional: `ppnc-musik.mp3`.
   - Take yang dipakai: 03 `LNUSVjviuzwHEBaL59oG`, 04 `YpBF9MUtS1XkR28trsfd` (J), 05 `fTF6GOPa9yTZOCepfq4y`, 06 `8wq0GVmXg0YlQxn67ct3`, 07 `sgxKEKkf1BQbcRLBGjMN`, 09 `Jmpca2YQ4Tu9KElbHIRK`, 09b `f7oVylYPTKwQ9soluwPi`, 11 `nAEJCZsdRkFeTGrqzBNk`, 12 `XSjE16zmB5DfxeZwnKai` (dipilih pemilik), 13 `5eUnUNNK2VxVVTrWxgre`, 14 `qgiHEZEfKfnt72L1FmeA`, 15 `gKJdNFRHf85HBhHxFErd`, 16 `JtEU9voSBOH4fUG4HaBu`, 18 `J1thiuLv9XKYnhsNWYWi`, 19 `EmiJKZenVLW98W09lJR6`, 20 `yFeCP29lurybVeeIEtQm`, 21 `56TZHw70UfJ2kgEPVVBt` (flow ElevenLabs `6CmA0pU6fPzFzMdSvlBd`).
 - `storyboard.html`: storyboard lengkap, 21 shot dengan rasio 4:3 dan lingkaran pita cahaya yang bergerak. Bisa dibuka langsung di browser.
 - `referensi/sheet_1..4.jpg`: contact sheet video opening PPNC tahun lalu (1:44). Alurnya: logo, inti energi, "TRS AI" memperkenalkan diri, materi terkunci, hitung mundur, gagal, coba lagi, verifikasi berhasil, "Selamat datang di PPNC Unstoppable Indonesia".
@@ -55,17 +55,17 @@ Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah ja
 
 ## Keputusan uji coba (8 Des)
 
-- **Presenter view:** `opening.html` dibuka di laptop = layar operator (sekarang/berikutnya, tombol Lanjut/Lolos/Gagal/Ulang/Mundur/Standby, daftar shot bisa diklik, durasi). Tombol "Buka layar proyektor" membuka jendela kedua (`opening.html#stage`) yang digeser ke proyektor; klik dua kali di sana = layar penuh + suara aktif. Komunikasi lewat `postMessage`, jalan offline dari file://. "Mode satu layar" tetap ada.
+- **Presenter view:** `Rajawali AI.html` dibuka di laptop = layar operator (sekarang/berikutnya, tombol Lanjut/Lolos/Gagal/Ulang/Mundur/Standby, daftar shot bisa diklik, durasi). Tombol "Buka layar proyektor" membuka jendela kedua (`opening.html#stage`) yang digeser ke proyektor; klik dua kali di sana = layar penuh + suara aktif. Komunikasi lewat `postMessage`, jalan offline dari file://. "Mode satu layar" tetap ada.
 - **Scene 02 PPNC INDONESIA dihapus (9 Des):** opening mulai dari lingkaran putih (01), Spasi → 03 "Sistem diaktifkan.". Lingkaran digambar tajam resolusi penuh (sampai 2× untuk layar HD) + glow ringan, 60 fps.
 - **Pembuka baru:** 03 "Sistem diaktifkan." → 03b "Checking peserta." + loading 0–100% (5 dtk) → 03c centang hijau + bunyi sukses, "Seluruh peserta sudah masuk di dalam ruangan." → 04 Halo… Take: 03 `H0UplvVfMUSgU1riPD92` (take 1 membaca tag), 03b `CB4MVqlU7eiwAZnclCoX` (tanpa tag), 03c `AqWSn0m8VezVEi9yZt2L`.
 - **Penutup dipisah:** 20 → Spasi → 21a pekikan elang (tanpa teks) → Spasi → 21 WELCOME LEADERS! → Spasi → 22 video.
 - **Teks memudar** ±0,65 dtk setelah suara selesai (kecuali WELCOME LEADERS!).
-- Video: satu folder berisi `opening.html` + `ppnc-video.mp4`.
+- Video: satu folder berisi `Rajawali AI.html` + `ppnc-video.mp4`.
 
 - **Tanpa mic.** Operator yang memutuskan lolos/gagal: tiap shot menunggu Spasi; di shot teriakan (07, 09, 14) lingkaran berdenyut sampai operator menekan L (lolos) atau G (07 → GAGAL, 09/14 → "Lebih keras!"). Mode lanjut otomatis bisa dicentang di panel.
 - Shot 17 (pindai wajah) tanpa lingkaran: hanya grid, garis pemindai, dan persentase.
 - Perpindahan shot dibuat halus: teks crossfade dengan blur, warna dan gerak lingkaran berpindah perlahan, suara AI mulai ±0,45 detik setelah teks muncul.
-- Setelah WELCOME LEADERS!, Spasi → layar memudar gelap → video opening pemilik diputar layar penuh (offline). Video diambil dari `ppnc-video.mp4` di folder yang sama dengan `opening.html`, atau dipilih di panel (disimpan di IndexedDB Chrome). Video tidak di-commit ke repo.
+- Setelah WELCOME LEADERS!, Spasi → layar memudar gelap → video opening pemilik diputar layar penuh (offline). Video diambil dari `ppnc-video.mp4` di folder yang sama dengan `Rajawali AI.html`, atau dipilih di panel (disimpan di IndexedDB Chrome). Video tidak di-commit ke repo.
 - Pelat GAGAL tanpa lingkaran. Toast L/G/R hanya muncul kalau info operator (H) menyala.
 - Shot 21: pekikan elang diambil dari video referensi pemilik (`audio/ppnc-elang.mp3`), bukan efek braam.
 
@@ -98,8 +98,16 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 
 ## Hari 2 dan hari 3
 
-Semua hari ada di satu file `opening.html`. Pilih harinya dengan tombol **Hari 1 / Hari 2 / Hari 3** di atas layar operator (pilihan diingat Chrome; layar proyektor ikut berganti otomatis).
+Semua hari ada di satu file `Rajawali AI.html`. Pilih harinya dengan tombol **Hari 1 / Hari 2 / Hari 3** di atas layar operator (pilihan diingat Chrome; layar proyektor ikut berganti otomatis).
 
 - Hari 1: opening hari 1 (tidak berubah).
 - Hari 2: opening. Standby → Spasi → Sistem diaktifkan → loading “Memuat data hari pertama” → centang “Data lengkap. Seluruh pemimpin kembali hadir.” → Selamat pagi, leaders → Hari ini kita naik ke level berikutnya → Sebelum memulai acara, saya harus validasi energi anda → Anda siap? → “MC, bantu saya untuk menyuarakan yel-yel PPNC” lalu layar mendengarkan (MC ambil alih). Gagal = “Energi tidak maksimal. Coba lagi.” lalu mendengarkan lagi; Lolos = centang “Energi terverifikasi.” → loading biru → UNLOCKED → pekikan elang → WELCOME BACK, LEADERS! → Lanjut = video. Videonya `ppnc-video-hari2.mp4` di folder yang sama (atau pilih di panel P).
 - Hari 3: penutup. Standby lingkaran putih → Lanjut (sekali saja) → lingkaran jadi biru → “Halo, leaders.” → “Mari lihat momen kita, selama tiga hari ini.” → layar gelap, video highlight `ppnc-video-hari3.mp4` diputar → selesai video, lingkaran biru muncul lagi → Tiga hari… → Saya sudah merekam semuanya… → Tapi pemimpin sejati tidak berhenti di sini → Di PPNC selanjutnya, giliran anda yang naik ke panggung rekognisi → loading “Mengunci sistem…”, lingkaran kembali merah, LOCKED → pekikan elang → Sistem dikunci → “Mari berikan tepuk tangan untuk semua teman pemimpin kita, yang sudah memberikan diri untuk mau melayani, menjadi panitia di PPNC Unstoppable.” (jeda 4 dtk untuk tepuk tangan) → Terima kasih, leaders. Sampai jumpa di puncak, President’s Team → teks memudar, kembali ke lingkaran putih standby.
+
+## Layar loop PPNC
+
+Layar tunggu PPNC Unstoppable: judul PPNC perak, UNSTOPPABLE, INDONESIA, siluet Surabaya (dari desain mentah `referensi/`), gunung wireframe merah ke hijau yang terus bergerak. Satu putaran animasinya 30 detik dan berulang tanpa henti. Desainnya ada di `loop-mockup.html`, dan sudah tertanam di `Rajawali AI.html`.
+
+- Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
+- Hari 3: tidak muncul otomatis.
+- Tombol **Loop PPNC** (atau tombol **O**) membuka dan menutup layar loop kapan saja, di semua hari. Selama layar loop tampil, Spasi tidak memutar ulang video. Pindah shot (Restart, Mundur, klik daftar shot) juga menutupnya.
