@@ -158,11 +158,10 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
 <div id="hud" class="hide"></div>
 <div id="tbar">
   <div id="tbInfo"></div>
-  <button data-k="arrowleft">◀</button>
-  <button data-k="r">Ulang</button>
+  <button data-k="restart">Restart</button>
   <button class="ng" data-k="g">Gagal</button>
   <button class="ok" data-k="l">Lolos</button>
-  <button class="nx" data-k=" ">Lanjut</button>
+  <button class="nx" data-k="video">Lanjut video</button>
   <button class="gear" data-k="p" aria-label="Panel">⚙</button>
 </div>
 <div id="toast"></div>
@@ -185,12 +184,10 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
     <div class="pvc"><div class="lab">Berikutnya</div><div id="pvNext"></div></div>
   </div>
   <div class="ctrl">
-    <button class="big" data-k=" ">Lanjut <kbd>Spasi</kbd></button>
-    <button class="okb" data-k="l">Lolos <kbd>L</kbd></button>
+    <button data-k="restart">Restart <kbd>0</kbd></button>
     <button class="bad" data-k="g">Gagal <kbd>G</kbd></button>
-    <button data-k="r">Ulang shot <kbd>R</kbd></button>
-    <button data-k="arrowleft">Mundur <kbd>←</kbd></button>
-    <button data-k="0">Standby <kbd>0</kbd></button>
+    <button class="okb" data-k="l">Lolos <kbd>L</kbd></button>
+    <button class="big" data-k="video">Lanjut video <kbd>Spasi</kbd></button>
   </div>
   <div class="shotlist" id="shotlist"></div>
 
@@ -230,15 +227,15 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
   <div class="card">
     <h2>Tombol operator</h2>
     <div class="keys">
-      <div><kbd>Spasi</kbd> mulai / lanjut ke shot berikutnya</div>
+      <div>Semua scene lanjut <b>otomatis</b> setelah teks memudar. Berhenti hanya di validasi suara (07, 09, 14) menunggu L / G, dan di WELCOME LEADERS! menunggu video.</div>
+      <div><kbd>Spasi</kbd> mulai (di standby) · ke video (di WELCOME LEADERS!) · jeda/lanjut video</div>
       <div><kbd>L</kbd> lolos (shot teriakan 07, 09, 14)</div>
       <div><kbd>G</kbd> gagal: 07 → GAGAL, 09/14 → "Lebih keras!"</div>
-      <div><kbd>R</kbd> ulang shot ini</div>
-      <div><kbd>←</kbd> shot sebelumnya</div>
+      <div><kbd>0</kbd> restart dari "Sistem diaktifkan"</div>
+      <div><kbd>R</kbd> ulang shot ini · <kbd>←</kbd> shot sebelumnya (cadangan, keyboard saja)</div>
       <div><kbd>F</kbd> layar penuh (di jendela proyektor)</div>
       <div><kbd>H</kbd> info kecil di layar (mode satu layar)</div>
       <div><kbd>P</kbd> buka panel ini (mode satu layar)</div>
-      <div><kbd>0</kbd> kembali ke standby (shot 01)</div>
     </div>
   </div>
 
@@ -280,7 +277,7 @@ const SHOTS = ['01','03','03b','03c','04','05','06','07','08','09','10','12','13
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
 const INFO = {
- '01':['Standby','Lingkaran putih bernapas pelan. Tekan Spasi → “Sistem diaktifkan.”'],
+ '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Restart / Lanjut video → “Sistem diaktifkan.”, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
  '03':['Sistem diaktifkan','“Sistem diaktifkan.”'],
  '03b':['Checking peserta','“Checking peserta.” + animasi loading 0–100%.'],
@@ -288,14 +285,14 @@ const INFO = {
  '04':['Perkenalan','“Halo, saya adalah RAJAWALI AI.”'],
  '05':['Identitas','“Sebelum memulai PPNC, saya perlu memastikan identitas anda semua.”'],
  '06':['Verifikasi suara','“Verifikasi suara diperlukan.”'],
- '07':['Teriakan 1','“Teriakkan: PPNC!” → peserta teriak. G = GAGAL, L = langsung VERIFIED.','L → 10 VERIFIED · G/Spasi → 08 GAGAL'],
+ '07':['Teriakan 1','“Teriakkan: PPNC!” → peserta teriak. G = GAGAL, L = langsung VERIFIED.','L → 10 VERIFIED · G → 08 GAGAL'],
  '08':['GAGAL','Pelat merah GAGAL + tet-tot.'],
- '09':['Teriakan 2','“Teriakkan lagi: PPNC!” G = “Lebih keras!” (bisa diulang), L = lolos.','L/Spasi → 10 VERIFIED · G → “Lebih keras!”'],
+ '09':['Teriakan 2','“Teriakkan lagi: PPNC!” G = “Lebih keras!” (bisa diulang), L = lolos.','L → 10 VERIFIED · G → “Lebih keras!”'],
  '10':['VERIFIED','Tulisan VERIFIED hijau + centang + bunyi sukses.'],
  '11':['Babak 3','“Selanjutnya, dengan lebih keras lagi.”'],
  '12':['Aturan panggil-jawab','“Selanjutnya, jawab UNSTOPPABLE saat saya berkata PPNC.”'],
  '13':['Anda siap?','“Anda siap?” (beri jeda peserta menjawab).'],
- '14':['PPNC! → UNSTOPPABLE!','AI: “PPNC!”, peserta: “UNSTOPPABLE!” G = ulang lebih keras, L = lolos.','L/Spasi → 15 · G → “Lebih keras!” + “PPNC!”'],
+ '14':['PPNC! → UNSTOPPABLE!','AI: “PPNC!”, peserta: “UNSTOPPABLE!” G = ulang lebih keras, L = lolos.','L → 15 · G → “Lebih keras!” + “PPNC!”'],
  '15':['Suara terkonfirmasi','Hijau + centang + bunyi sukses, “Suara terkonfirmasi.”'],
  '16':['Pindai wajah','“Sekarang saya akan melakukan pemindaian wajah.”'],
  '17':['Memindai','Garis pemindai 12 detik, tanpa lingkaran.'],
@@ -601,14 +598,14 @@ let runId=0, cur=-1, force=null, listening=null, shout1=NaN, shout2=NaN, lastPea
 const alive = t => t===runId;
 function go(i){ if(i<0||i>=SHOTS.length) return; cur=i; blue = i>=idx('19'); $('#stage').classList.toggle('blue',blue); $('#stage').classList.remove('scanok'); $('#grid').classList.remove('green'); $('#scan').classList.remove('green'); waiting=false; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
 let waiting=false;
-function next(t){ if(!alive(t))return; if(set.auto) go(cur+1); else waiting=true; }
+function next(t){ if(!alive(t))return; go(cur+1); }
 
 async function listen(t, opts={}){
   if(force){ return {peak:NaN, forced:force}; }
   const ms=set.listen*1000; const st={peak:-200,t0:performance.now()}; listening=st;
   S.mode='listen'; showLow('Mendengarkan','listen');
   if(opts.recog) startRecog();
-  while(alive(t) && !force && (!set.auto || performance.now()-st.t0<ms)){ if(micOn) st.peak=Math.max(st.peak,micDb); await sleep(30); }
+  while(alive(t) && !force){ if(micOn) st.peak=Math.max(st.peak,micDb); await sleep(30); }
   const out={peak: micOn ? st.peak-baseline : NaN, forced: force};
   listening=null; if(opts.recog) stopRecog();
   if(alive(t)){ S.mode='idle'; if(!(opts.recog&&heard)) hideLow(); }
@@ -683,7 +680,7 @@ async function runShot(id,t){
       await voiceShot('09b',t,{text:'Lebih keras!',cls:'lg'}); if(!alive(t))return;
       r=await listen(t); if(!alive(t))return;
       shout2=Math.max(shout2, r.peak||-200);
-      pass = set.auto || r.forced!=='fail';
+      pass = r.forced!=='fail';
     }
     return go(idx('10'));
   }
@@ -705,7 +702,7 @@ async function runShot(id,t){
       await voiceShot('09b',t,{text:'Lebih keras!',cls:'lg'}); if(!alive(t))return;
       await voiceShot('14',t,{cls:'xl',rate:set.rate14}); if(!alive(t))return;
       r=await listen(t,{recog:true}); if(!alive(t))return;
-      pass = set.auto || r.forced!=='fail';
+      pass = r.forced!=='fail';
     }
     if(r.forced) return go(idx('15'));
     await sleep(500); return next(t);
@@ -756,12 +753,11 @@ async function runShot(id,t){
     playElang(); S.mode='speak'; fakeSpeak=true; S.scaleT=1.18;
     await sleep(buffers.elang ? Math.round(buffers.elang.duration*1000)+150 : 1200); if(!alive(t))return;
     fakeSpeak=false; S.mode='idle'; S.scaleT=1;
-    if(set.auto){ await sleep(600); } return next(t);
+    await sleep(600); return next(t);
   }
   case '21': {
     await voiceShot(id,t,{text:'Welcome leaders!',cls:'xl',keep:true}); if(!alive(t))return;
     if(videoURL){ const v=$('#vid'); if(v.getAttribute('src')!==videoURL){ v.src=videoURL; v.load(); } }
-    if(set.auto){ await sleep(4000); return next(t); }
     return; // stays on screen until Space
   }
   case '22': {
@@ -783,7 +779,7 @@ async function runShot(id,t){
 }
 
 /* ========= keys ========= */
-const SHOW_KEYS=[' ','l','g','r','arrowleft','backspace','0'];
+const SHOW_KEYS=[' ','l','g','r','arrowleft','backspace','0','restart','video'];
 document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   const inField = e.target.closest && e.target.closest('input,select,textarea');
@@ -802,10 +798,12 @@ document.addEventListener('keydown',e=>{
   handleKey(k);
 });
 function handleKey(k){
-  if(k===' '){ if(cur<0) go(0); else if(SHOTS[cur]==='22'){ const v=$('#vid'); if(v.classList.contains('on')){ v.paused?v.play():v.pause(); } } else go(cur+1); }
+  if(k==='restart'){ stopMusic(); go(idx('03')); opToast('Restart'); return; }
+  if(k==='video'){ const id=SHOTS[cur]; if(cur<=0) go(idx('03')); else if(id==='21') go(idx('22')); else if(id==='22'){ const v=$('#vid'); if(v.classList.contains('on')){ v.paused?v.play():v.pause(); } } else opToast('Lanjut video hanya di Welcome leaders'); return; }
+  if(k===' '){ return handleKey('video'); }
   else if(k==='r'){ go(cur<0?0:cur); opToast('Ulang shot '+SHOTS[Math.max(cur,0)]); }
   else if(k==='arrowleft'||k==='backspace'){ go(Math.max(0,cur-1)); }
-  else if(k==='0'){ stopMusic(); go(0); }
+  else if(k==='0'){ handleKey('restart'); }
   else if(k==='l'){ force='pass'; opToast('Paksa lolos'); }
   else if(k==='g'){ force='fail'; opToast('Paksa gagal'); }
   else if(k==='f'){ toggleFs(); }
@@ -827,12 +825,12 @@ function hudTick(){
   const shot = cur<0 ? 'belum mulai' : SHOTS[cur];
   const h=$('#hud');
   if(TOUCH){
-    const ti=$('#tbInfo'), msg = listening ? '<b>Menunggu: tekan Lolos atau Gagal</b>' : waiting ? '<b>Selesai · tekan Lanjut</b>' : (cur<=0 ? 'Standby · tekan Lanjut untuk mulai' : 'sedang berjalan…');
+    const ti=$('#tbInfo'), msg = listening ? '<b>Menunggu: tekan Lolos atau Gagal</b>' : SHOTS[cur]==='21' ? '<b>Tekan Lanjut video</b>' : (cur<=0 ? 'Standby · tekan Restart / Lanjut video untuk mulai' : 'berjalan otomatis…');
     const html='Shot '+shot+' · '+msg; if(ti.innerHTML!==html) ti.innerHTML=html;
   }
   if(!h.classList.contains('hide')){
     h.innerHTML=`<b>Shot ${shot}</b>${listening?' · <span class="k">menunggu L / G</span>':''}${force?' · paksa '+(force==='pass'?'lolos':'gagal'):''}${waiting?' · <span class="k">tunggu Spasi</span>':''}<br>
-    <span class="k">Spasi</span> lanjut · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">R</span> ulang · <span class="k">←</span> mundur · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
+    <span class="k">Spasi</span> mulai/video · <span class="k">L</span>/<span class="k">G</span> lolos/gagal · <span class="k">0</span> restart · <span class="k">H</span> sembunyi · <span class="k">P</span> panel
 `;
   }
 }
@@ -895,10 +893,6 @@ function buildSliders(){
     inp.oninput=()=>{ set[k]=+inp.value; out.textContent=f(set[k]); applySet(); saveSet(); sendStage({cmd:'set',set}); };
     box.appendChild(l);
   }
-  const ck=document.createElement('label'); ck.style.cssText='display:flex;gap:10px;align-items:center;grid-column:1/-1;font-size:14px';
-  ck.innerHTML='<input type="checkbox" style="width:auto;accent-color:#e0263f;transform:scale(1.3)"> <span><b>Lanjut otomatis</b> seperti video. Kalau tidak dicentang (bawaan), setiap shot berhenti dan menunggu <kbd>Spasi</kbd>; di shot teriakan, lingkaran terus berdenyut sampai kamu menekan <kbd>L</kbd> (lolos) atau <kbd>G</kbd> (gagal / "Lebih keras!").</span>';
-  const cb=ck.querySelector('input'); cb.checked=!!set.auto; cb.onchange=()=>{ set.auto=cb.checked; saveSet(); sendStage({cmd:'set',set}); };
-  box.prepend(ck);
   const rs=document.createElement('button'); rs.className='sm'; rs.textContent='Kembalikan ke awal'; rs.onclick=()=>{ set={...DEF}; saveSet(); applySet(); box.innerHTML=''; buildSliders(); }; box.appendChild(rs);
 }
 function openSetup(){ $('#setup').classList.remove('hide'); document.body.classList.remove('cursorless'); renderTable(); }
@@ -980,11 +974,11 @@ function renderPresenter(){
   $('#warn').textContent=w.join(' ');
   if(!st){ $('#pvNow').innerHTML='<div class="nt">Buka layar proyektor untuk mulai.</div>'; $('#pvNext').innerHTML=shotCard('01'); buildShotList(-1); return; }
   const i=st.cur, id=st.id;
-  let chip='<span class="chip run">sedang berjalan…</span>';
+  let chip='<span class="chip run">berjalan otomatis…</span>';
   if(st.listening) chip='<span class="chip lg">menunggu L / G</span>';
   else if(st.waiting) chip='<span class="chip wait">selesai · tekan Spasi</span>';
-  else if(id==='01') chip='<span class="chip wait">standby · tekan Spasi untuk mulai</span>';
-  else if(id==='21') chip='<span class="chip wait">tahan di sini · Spasi = ke video</span>';
+  else if(id==='01') chip='<span class="chip wait">standby · Restart / Lanjut video untuk mulai</span>';
+  else if(id==='21') chip='<span class="chip wait">tahan di sini · Lanjut video</span>';
   if(id==='22') chip = st.vid.on ? `<span class="chip vid">video ${st.vid.paused?'dijeda':'diputar'} · ${fmtT(st.vid.t)} / ${fmtT(st.vid.d)}</span>` : '<span class="chip run">memudar…</span>';
   $('#pvNow').innerHTML=shotCard(id, chip);
   const nx=(INFO[id]||[])[2];

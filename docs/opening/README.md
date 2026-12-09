@@ -89,3 +89,5 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Facial verification (17): mulai 70% garis pindai, grid, dan teks berubah hijau + ding.
 - Mulai shot 19 sampai akhir (18 tetap hijau): lingkaran, cincin loading, partikel, dan teks bawah beraksen biru.
 - Centang hijau + bunyi sukses di 10 VERIFIED, 15 Suara terkonfirmasi, 18 Wajah terverifikasi (sama seperti 03c).
+- Alur otomatis: setiap scene lanjut sendiri setelah teks memudar. Berhenti hanya di validasi suara (07, 09, 14, tunggu L/G) dan di WELCOME LEADERS! (tunggu Lanjut video).
+- Tombol operator (presenter view & HP): Restart, Gagal, Lolos, Lanjut video. Spasi = mulai / ke video / jeda video. Opsi "Lanjut otomatis" di panel dihapus.
