@@ -15,6 +15,7 @@ body.cursorless{cursor:none}
 .txt{position:absolute;left:7%;right:7%;top:8%;height:22%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 3.6cqw/1.5 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.35);text-wrap:balance;opacity:0;filter:blur(8px);transform:translateY(1.2cqw);transition:opacity .8s ease,filter .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),letter-spacing 1.2s ease}
 .txt.on{opacity:1;filter:none;transform:none}
 .txt.gone{opacity:0;filter:blur(10px);transform:translateY(-1cqw);transition-duration:.45s}
+.txt.sm{font-size:2.7cqw;letter-spacing:.14em;line-height:1.55}
 .txt.lg{font-size:6.5cqw;font-weight:700;letter-spacing:.2em}
 .txt.xl{font-size:7.2cqw;font-weight:800;letter-spacing:.16em;text-shadow:0 0 30px rgba(224,38,63,.9),0 0 8px #fff}
 .txt.ok{color:#dfffee;text-shadow:0 0 18px rgba(47,211,138,.8)}
@@ -285,12 +286,13 @@ const VOICES_ALL = [
   ['h3c','Tapi pemimpin sejati, tidak berhenti di sini.'],
   ['h3d','Di PPNC selanjutnya, giliran anda yang naik ke panggung rekognisi.'],
   ['h3s','Sistem dikunci.'],
+  ['h3p','Mari berikan tepuk tangan untuk semua teman pemimpin kita, yang sudah memberikan diri untuk mau melayani, menjadi panitia di PPNC Unstoppable.'],
   ['h3t',"Terima kasih, leaders. Sampai jumpa di puncak, President's Team."],
 ];
 const DAY_SHOTS = {
   '1':['01','03','03b','03c','04','05','06','13','07','08','09','10','16','17','18','19','20','21a','21','22'],
   '2':['01','03','h2a','h2b','h2c','h2d','h2e','13','h2f','h2g','h2u','21a','h2w','22'],
-  '3':['01','h3o','h3h','h3m','v3','h3a','h3b','h3c','h3d','h3l','21a','h3s','h3t','22']};
+  '3':['01','h3o','h3h','h3m','v3','h3a','h3b','h3c','h3d','h3l','21a','h3s','h3p','h3t','22']};
 let DAY,SHOTS,HOLD,START,DAYNAME,VIDEO_FILE,VIDKEY,VOICES;
 function applyDay(d){
   DAY = ['1','2','3'].includes(String(d)) ? String(d) : '1';
@@ -303,11 +305,11 @@ function applyDay(d){
   VOICES = VOICES_ALL.filter(([id])=>SHOTS.includes(id) || (id==='09b'&&DAY==='1') || (id==='h2x'&&DAY==='2'));
 }
 applyDay((()=>{ let d=new URLSearchParams(location.search).get('day'); if(!d){ try{ d=localStorage.getItem('ppnc-day'); }catch(e){} } return d; })());
-const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas anda semua.','07':'Teriakkan: P P N C!','09':'Teriakkan lagi: P P N C!','12':'Selanjutnya, jawab unstoppable saat saya berkata P P N C.','14':'P P N C!!','18':'Wajah pemimpin N C terverifikasi.','20':'Selamat, sistem P P N C Unstoppable Indonesia berhasil dibuka.','h2f':'M C, bantu saya untuk menyuarakan yel yel P P N C.','h3d':'Di P P N C selanjutnya, giliran anda yang naik ke panggung rekognisi.'};
+const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas anda semua.','07':'Teriakkan: P P N C!','09':'Teriakkan lagi: P P N C!','12':'Selanjutnya, jawab unstoppable saat saya berkata P P N C.','14':'P P N C!!','18':'Wajah pemimpin N C terverifikasi.','20':'Selamat, sistem P P N C Unstoppable Indonesia berhasil dibuka.','h2f':'M C, bantu saya untuk menyuarakan yel yel P P N C.','h3p':'Mari berikan tepuk tangan untuk semua teman pemimpin kita, yang sudah memberikan diri untuk mau melayani, menjadi panitia di P P N C Unstoppable.','h3d':'Di P P N C selanjutnya, giliran anda yang naik ke panggung rekognisi.'};
 const VTEXT = Object.fromEntries(VOICES_ALL);
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
-const BUILD = '20261209045340';
+const BUILD = '20261209050042';
 const INFO = {
  '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Lanjut video → mulai, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
@@ -352,6 +354,7 @@ const INFO = {
  'h3d':['Panggung rekognisi','“Di PPNC selanjutnya, giliran anda yang naik ke panggung rekognisi.”'],
  'h3l':['Mengunci sistem','Loading “Mengunci sistem…”, lingkaran kembali merah, LOCKED.'],
  'h3s':['Sistem dikunci','“Sistem dikunci.”'],
+ 'h3p':['Tepuk tangan panitia','“Mari berikan tepuk tangan untuk semua teman pemimpin kita, yang sudah memberikan diri untuk mau melayani, menjadi panitia di PPNC Unstoppable.” + jeda untuk tepuk tangan.'],
  'h3t':['Terima kasih','“Terima kasih, leaders. Sampai jumpa di puncak, President\'s Team.” (teks tetap tampil).'],
  '22':['Video opening','Layar memudar gelap → video diputar. Spasi = jeda/lanjut video.'],
 };
@@ -873,6 +876,10 @@ async function runShot(id,t){
     S.alphaT=1; S.scaleT=1.12; sfxWhoosh();
     await sleep(1400); if(!alive(t))return; S.scaleT=1;
     await sleep(1200); return next(t);
+  }
+  case 'h3p': {
+    await voiceShot(id,t,{cls:'sm'}); if(!alive(t))return;
+    await sleep(4000); return next(t); // jeda untuk tepuk tangan
   }
   case 'h3t': {
     await voiceShot(id,t,{keep:true}); if(!alive(t))return;
