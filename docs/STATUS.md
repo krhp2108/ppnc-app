@@ -17,7 +17,7 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 
 ## Berikutnya
 
-1. **Opening RAJAWALI AI**: lihat `docs/opening/README.md`. File siap pakai: `docs/opening/Rajawali AI.html` (hari 1–3 dalam satu file, plus layar loop PPNC yang muncul otomatis setelah video hari 1 dan 2). Taruh videonya (`ppnc-video.mp4`, `ppnc-video-hari2.mp4`, `ppnc-video-hari3.mp4`) di folder yang sama.
+1. **Opening RAJAWALI AI**: lihat `docs/opening/README.md`. File siap pakai: `docs/opening/Rajawali AI.html` (hari 1–3 dalam satu file, plus layar loop PPNC yang muncul otomatis setelah video hari 1 dan 2). Taruh videonya (`ppnc-video.mp4`, `ppnc-video-hari2.mp4`, `ppnc-video-hari3.mp4`) di folder yang sama. Layar loop sudah disetujui pemilik (intro 3D PPNC + komet + suara jeng-jeng, lalu loop). Video UHD terpisah untuk transisi pembicara: `PPNC Intro 3D UHD.mp4` lalu `PPNC Loop UHD.mp4` (tidak masuk git, ada di pemilik).
 2. **Video highlight**: dikerjakan Claude Code di laptop lab dengan bahan dari `PPNC Video/Mentah`, mengikuti `docs/highlight-video.md`.
 
 ## Catatan kerja dengan pemilik
