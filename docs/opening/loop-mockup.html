@@ -3,160 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mockup layar loop PPNC · Surabaya</title>
+<title>Mockup layar loop PPNC</title>
 <style>
-html,body{margin:0;height:100%;background:#07051a;overflow:hidden}
+html,body{margin:0;height:100%;background:#050607;overflow:hidden}
 #st{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,133.333vh);aspect-ratio:4/3;overflow:hidden;container-type:inline-size;
-  background:radial-gradient(120% 90% at 50% 20%,#2a0f5c 0%,#170a3d 45%,#0b0626 100%)}
-/* moving color blobs */
-.blob{position:absolute;border-radius:50%;filter:blur(6cqw);opacity:.55;mix-blend-mode:screen;animation:drift 16s ease-in-out infinite alternate}
-.b1{width:48cqw;height:48cqw;background:#E0263F;left:-12cqw;top:-10cqw}
-.b2{width:40cqw;height:40cqw;background:#FF8A00;right:-10cqw;top:4cqw;animation-delay:-4s}
-.b3{width:38cqw;height:38cqw;background:#1FC8B4;left:8cqw;bottom:-14cqw;animation-delay:-8s}
-.b4{width:36cqw;height:36cqw;background:#FF3DA0;right:6cqw;bottom:-6cqw;animation-delay:-12s}
-.b5{width:30cqw;height:30cqw;background:#3D7BFF;left:36cqw;top:18cqw;animation-delay:-6s;opacity:.35}
-@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6cqw,4cqw) scale(1.12)}100%{transform:translate(-4cqw,6cqw) scale(.95)}}
-/* rays */
-.rays{position:absolute;left:50%;top:40%;width:140cqw;height:140cqw;margin:-70cqw;border-radius:50%;
-  background:repeating-conic-gradient(from 0deg,#ffffff0d 0 6deg,transparent 6deg 15deg);animation:spin 60s linear infinite;
-  -webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
+  background:radial-gradient(110% 90% at 50% 35%,#13161a 0%,#08090b 60%,#040505 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(8cqw);opacity:.5;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:55cqw;height:55cqw;background:#E0263F;left:-18cqw;top:-16cqw}
+.b2{width:55cqw;height:55cqw;background:#18A957;right:-18cqw;bottom:-10cqw;animation-delay:-9s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(5cqw,4cqw) scale(1.12)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* ring */
-.ringwrap{position:absolute;left:50%;top:38%;width:44cqw;height:44cqw;transform:translate(-50%,-50%)}
-.ring{position:absolute;inset:0;border-radius:50%;padding:.9cqw;
-  background:conic-gradient(#E0263F,#FF8A00,#FFD23D,#1FC8B4,#3D7BFF,#9B5CFF,#FF3DA0,#E0263F);
+.ringwrap{position:absolute;left:50%;top:40%;width:46cqw;height:46cqw;transform:translate(-50%,-50%)}
+.ring{position:absolute;inset:0;border-radius:50%;padding:.55cqw;
+  background:conic-gradient(#E0263F,#ff6b7d 18%,transparent 35%,#18A957 52%,#5fe39a 68%,transparent 85%,#E0263F);
   -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:spin 8s linear infinite;filter:drop-shadow(0 0 1.6cqw #ff5a8a88)}
-.ring.r2{inset:-3cqw;padding:.35cqw;opacity:.6;animation-duration:14s;animation-direction:reverse}
-.ring.r3{inset:3.2cqw;padding:.25cqw;opacity:.45;animation-duration:20s}
-.pulse{position:absolute;inset:0;border-radius:50%;border:.4cqw solid #fff;opacity:0;animation:pulse 4s ease-out infinite}
-.pulse:nth-child(5){animation-delay:2s}
-@keyframes pulse{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.45);opacity:0}}
-/* title */
-.title{position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);text-align:center;font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:#fff}
-.ppnc{font-weight:900;font-size:13cqw;letter-spacing:.06em;line-height:1;
-  background:linear-gradient(90deg,#FF3D5A,#FF8A00,#FFD23D,#1FC8B4,#3D7BFF,#FF3DA0,#FF3D5A);background-size:300% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite,bob 3s ease-in-out infinite;
-  filter:drop-shadow(0 .5cqw 0 #00000055)}
-@keyframes shine{to{background-position:300% 0}}
-@keyframes bob{50%{transform:translateY(-.8cqw) scale(1.02)}}
-.unst{margin-top:1.2cqw;display:inline-block;font-weight:800;font-size:3.4cqw;letter-spacing:.32em;padding:.7cqw 2.2cqw .7cqw 2.6cqw;border-radius:99px;
-  background:#E0263F;box-shadow:0 .5cqw 0 #8f0f22,0 0 3cqw #E0263F88;animation:tilt 3s ease-in-out infinite}
-@keyframes tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-.indo{margin-top:1.4cqw;font-weight:700;font-size:2cqw;letter-spacing:.6em;color:#ffe7a8}
-/* skyline */
-.sky{position:absolute;left:0;right:0;bottom:11.5cqw;height:24cqw}
-.sky svg{position:absolute;bottom:0;overflow:visible}
-.ic{animation:hop 4s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8cqw)}}
-.lbl{position:absolute;bottom:-3.6cqw;transform:translateX(-50%);font:700 1.25cqw/1 system-ui,sans-serif;letter-spacing:.12em;color:#fff;opacity:.85;white-space:nowrap;
-  background:#ffffff1a;padding:.4cqw .9cqw;border-radius:99px}
-.ground{position:absolute;left:0;right:0;bottom:7cqw;height:.5cqw;background:linear-gradient(90deg,#E0263F,#FF8A00,#FFD23D,#1FC8B4,#3D7BFF,#FF3DA0);background-size:200% 100%;animation:shine 5s linear infinite}
-/* marquee */
-.marq{position:absolute;left:0;right:0;bottom:0;height:7cqw;background:#E0263F;display:flex;align-items:center;overflow:hidden}
-.track{display:flex;white-space:nowrap;animation:mq 22s linear infinite;font:900 2.6cqw/1 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.18em;color:#fff}
-.track span{padding:0 2.4cqw}.track i{font-style:normal;color:#FFD23D}
-@keyframes mq{to{transform:translateX(-50%)}}
-/* confetti */
+  animation:spin 10s linear infinite;filter:drop-shadow(0 0 1.2cqw #E0263F66)}
+.ring.r2{inset:2.6cqw;padding:.25cqw;opacity:.5;animation-duration:16s;animation-direction:reverse}
+.pulse{position:absolute;inset:0;border-radius:50%;border:.25cqw solid #ffffff;opacity:0;animation:pulse 5s ease-out infinite}
+.pulse.p2{animation-delay:2.5s}
+@keyframes pulse{0%{transform:scale(.95);opacity:.35}100%{transform:scale(1.35);opacity:0}}
+.title{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);text-align:center;font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:#fff}
+.ppnc{font-weight:900;font-size:12.5cqw;letter-spacing:.08em;line-height:1;
+  background:linear-gradient(100deg,#fff 0%,#fff 40%,#ff8a98 47%,#7ff0b0 53%,#fff 60%,#fff 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s ease-in-out infinite;text-shadow:0 0 4cqw #ffffff22}
+@keyframes shine{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.unst{margin-top:1.4cqw;display:inline-block;font-weight:800;font-size:3cqw;letter-spacing:.36em;padding:.7cqw 2cqw .7cqw 2.4cqw;border-radius:.6cqw;
+  background:#E0263F;box-shadow:0 0 3cqw #E0263F66}
+.indo{margin-top:1.6cqw;font-weight:700;font-size:1.9cqw;letter-spacing:.7em;color:#5fe39a}
+.sky{position:absolute;left:0;right:0;bottom:0;height:24cqw;opacity:.22}
+.sky svg{position:absolute;bottom:0;width:100%;height:100%}
+.line{position:absolute;left:0;right:0;bottom:0;height:.35cqw;background:linear-gradient(90deg,transparent,#E0263F 30%,#18A957 70%,transparent)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.badge{position:absolute;top:3cqw;left:3.2cqw;font:800 1.4cqw/1 system-ui,sans-serif;letter-spacing:.2em;color:#fff;background:#ffffff14;border:1px solid #ffffff30;padding:.8cqw 1.4cqw;border-radius:99px}
-.badge b{color:#FFD23D}
-.wave{position:absolute;top:3cqw;right:3.2cqw;font:800 1.4cqw/1 system-ui,sans-serif;letter-spacing:.2em;color:#fff;background:#1FC8B433;border:1px solid #1FC8B4aa;padding:.8cqw 1.4cqw;border-radius:99px}
 </style>
 </head>
 <body>
 <div id="st">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div>
-  <div class="rays"></div>
+  <div class="blob b1"></div><div class="blob b2"></div>
   <canvas id="cf"></canvas>
-  <div class="badge">RAJAWALI AI · <b>LIVE</b></div>
-  <div class="wave">SURABAYA ✦ JAWA TIMUR</div>
-  <div class="ringwrap"><div class="ring r2"></div><div class="ring"></div><div class="ring r3"></div><div class="pulse"></div><div class="pulse"></div></div>
+  <div class="sky">
+    <!-- siluet Surabaya: Tugu Pahlawan, Masjid Al-Akbar, Suro & Boyo, Kapal Selam, Suramadu -->
+    <svg viewBox="0 0 1000 240" preserveAspectRatio="xMidYMax meet" fill="#fff">
+      <rect x="0" y="232" width="1000" height="8"/>
+      <path d="M88 232 L112 232 L104 70 Q100 40 96 70 Z"/><rect x="74" y="222" width="52" height="10"/>
+      <rect x="170" y="190" width="130" height="42"/><path d="M188 192 C188 128 282 128 282 192 Z"/><rect x="233" y="112" width="4" height="20"/>
+      <rect x="312" y="96" width="10" height="136"/><path d="M309 100 L317 80 L325 100 Z"/>
+      <path d="M500 226 C440 222 430 160 466 132 C476 124 490 120 504 120 L494 140 C470 146 462 186 504 210 Z"/>
+      <path d="M476 136 L462 112 L490 128 Z"/>
+      <path d="M500 226 C562 222 570 160 536 132 C526 124 512 120 500 122 L510 140 C534 148 540 186 500 210 Z"/>
+      <rect x="452" y="224" width="100" height="8"/>
+      <path d="M610 214 Q610 196 640 194 L720 194 Q744 198 744 214 Q744 230 720 232 L640 232 Q610 230 610 214 Z"/><rect x="660" y="174" width="30" height="22"/><rect x="673" y="156" width="4" height="20"/>
+      <rect x="780" y="200" width="220" height="7"/>
+      <path d="M836 232 L840 90 L848 90 L852 232 Z"/><path d="M926 232 L930 90 L938 90 L942 232 Z"/>
+      <g stroke="#fff" stroke-width="1.6" fill="none">
+        <path d="M844 96 L784 200 M844 110 L800 200 M844 124 L816 200 M844 96 L887 200 M844 110 L874 200"/>
+        <path d="M934 96 L887 200 M934 110 L900 200 M934 96 L996 200 M934 110 L980 200 M934 124 L964 200"/>
+      </g>
+    </svg>
+  </div>
+  <div class="line"></div>
+  <div class="ringwrap"><div class="ring"></div><div class="ring r2"></div><div class="pulse"></div><div class="pulse p2"></div></div>
   <div class="title">
     <div class="ppnc">PPNC</div>
     <div class="unst">UNSTOPPABLE</div>
     <div class="indo">INDONESIA</div>
   </div>
-
-  <div class="sky">
-    <!-- Tugu Pahlawan -->
-    <svg class="ic" style="left:5cqw;width:9cqw;height:22cqw;animation-delay:-.4s" viewBox="0 0 90 220">
-      <rect x="10" y="200" width="70" height="20" rx="4" fill="#FFD23D"/>
-      <rect x="22" y="188" width="46" height="14" rx="3" fill="#FF8A00"/>
-      <path d="M33 188 L57 188 L49 30 Q45 0 41 30 Z" fill="#fff"/>
-      <path d="M45 188 L57 188 L49 30 Q47 14 45 10 Z" fill="#dfe3ff"/>
-      <rect x="30" y="60" width="30" height="5" rx="2" fill="#E0263F"/>
-      <rect x="30" y="100" width="30" height="5" rx="2" fill="#E0263F"/>
-      <rect x="30" y="140" width="30" height="5" rx="2" fill="#E0263F"/>
-    </svg>
-    <!-- Masjid Al-Akbar -->
-    <svg class="ic" style="left:16cqw;width:19cqw;height:17cqw;animation-delay:-1.2s" viewBox="0 0 190 170">
-      <rect x="158" y="10" width="12" height="160" rx="3" fill="#fff"/><path d="M155 14 L164 -6 L173 14 Z" fill="#1FC8B4"/>
-      <rect x="10" y="120" width="140" height="50" rx="5" fill="#fff"/>
-      <path d="M28 122 C28 52 132 52 132 122 Z" fill="#1FC8B4"/><path d="M80 70 C112 70 132 88 132 122 L80 122 Z" fill="#14a896"/>
-      <rect x="78" y="56" width="4" height="16" fill="#FFD23D"/><circle cx="80" cy="54" r="5" fill="#FFD23D"/>
-      <path d="M8 122 Q22 92 36 122 Z" fill="#3D7BFF"/><path d="M124 122 Q138 92 152 122 Z" fill="#3D7BFF"/>
-      <g fill="#7a5cff"><rect x="24" y="135" width="12" height="22" rx="6"/><rect x="50" y="135" width="12" height="22" rx="6"/><rect x="98" y="135" width="12" height="22" rx="6"/><rect x="124" y="135" width="12" height="22" rx="6"/></g>
-      <rect x="72" y="132" width="16" height="38" rx="8" fill="#E0263F"/>
-    </svg>
-    <!-- Suro & Boyo -->
-    <svg class="ic" style="left:39cqw;width:22cqw;height:20cqw;animation-delay:-2s" viewBox="0 0 220 200">
-      <rect x="45" y="178" width="130" height="22" rx="5" fill="#FFD23D"/>
-      <!-- shark (Suro) -->
-      <path d="M110 175 C40 170 30 90 70 55 C80 46 96 40 112 40 L100 62 C70 70 60 120 112 150 Z" fill="#3D7BFF"/>
-      <path d="M74 60 L58 30 L92 50 Z" fill="#2a5fd6"/><circle cx="104" cy="52" r="4" fill="#fff"/>
-      <path d="M108 70 l6 6 l-10 2 Z" fill="#fff"/>
-      <!-- crocodile (Boyo) -->
-      <path d="M110 175 C185 170 192 90 150 55 C140 47 124 42 110 44 L122 64 C152 74 160 120 110 150 Z" fill="#1FC8B4"/>
-      <g fill="#14a896"><circle cx="160" cy="95" r="5"/><circle cx="165" cy="115" r="5"/><circle cx="160" cy="135" r="5"/></g>
-      <circle cx="118" cy="55" r="4" fill="#fff"/>
-      <path d="M112 62 l6 4 l6 -4 l6 4" stroke="#fff" stroke-width="3" fill="none"/>
-    </svg>
-    <!-- Monumen Kapal Selam -->
-    <svg class="ic" style="left:63cqw;width:15cqw;height:10cqw;animation-delay:-2.8s" viewBox="0 0 150 100">
-      <path d="M8 70 Q8 50 40 48 L120 48 Q146 52 146 70 Q146 88 120 90 L40 90 Q8 88 8 70 Z" fill="#E0263F"/>
-      <rect x="58" y="22" width="34" height="28" rx="6" fill="#FF8A00"/><rect x="72" y="2" width="5" height="22" fill="#fff"/>
-      <g fill="#FFD23D"><circle cx="40" cy="69" r="6"/><circle cx="64" cy="69" r="6"/><circle cx="88" cy="69" r="6"/><circle cx="112" cy="69" r="6"/></g>
-    </svg>
-    <!-- Jembatan Suramadu -->
-    <svg class="ic" style="left:79cqw;width:19cqw;height:17cqw;animation-delay:-3.4s" viewBox="0 0 190 170">
-      <rect x="0" y="130" width="190" height="9" rx="3" fill="#fff"/>
-      <g fill="#FF3DA0"><path d="M50 170 L54 20 L62 20 L66 170 Z"/><path d="M124 170 L128 20 L136 20 L140 170 Z"/></g>
-      <rect x="50" y="60" width="16" height="5" fill="#fff"/><rect x="124" y="60" width="16" height="5" fill="#fff"/>
-      <g stroke="#FFD23D" stroke-width="1.8">
-        <line x1="58" y1="24" x2="6" y2="130"/><line x1="58" y1="34" x2="20" y2="130"/><line x1="58" y1="44" x2="34" y2="130"/>
-        <line x1="58" y1="24" x2="95" y2="130"/><line x1="58" y1="34" x2="84" y2="130"/>
-        <line x1="132" y1="24" x2="95" y2="130"/><line x1="132" y1="34" x2="106" y2="130"/>
-        <line x1="132" y1="24" x2="184" y2="130"/><line x1="132" y1="34" x2="170" y2="130"/><line x1="132" y1="44" x2="156" y2="130"/>
-      </g>
-    </svg>
-    <div class="lbl" style="left:9.5cqw">TUGU PAHLAWAN</div>
-    <div class="lbl" style="left:25cqw">AL-AKBAR</div>
-    <div class="lbl" style="left:50cqw">SURO &amp; BOYO</div>
-    <div class="lbl" style="left:70.5cqw">KAPAL SELAM</div>
-    <div class="lbl" style="left:88.5cqw">SURAMADU</div>
-  </div>
-  <div class="ground"></div>
-  <div class="marq"><div class="track" id="tr"></div></div>
 </div>
 <script>
-const words=['PPNC <i>UNSTOPPABLE</i>','WELCOME LEADERS','SURABAYA','NUTRITION CLUB','RAJAWALI AI','PRESIDENT\'S TEAM'];
-const one=words.map(w=>'<span>'+w+'</span><span><i>✦</i></span>').join('');
-document.getElementById('tr').innerHTML=one+one+one+one;
 const cv=document.getElementById('cf'),x=cv.getContext('2d');
-const C=['#E0263F','#FF8A00','#FFD23D','#1FC8B4','#3D7BFF','#FF3DA0','#ffffff'];
+const C=['224,38,63','24,169,87','255,255,255'];
 let W,H,ps=[];
 function rs(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=cv.width=r.width*d;H=cv.height=r.height*d;}
 rs();addEventListener('resize',rs);
-function add(y){ps.push({x:Math.random()*W,y:y??-20,vx:(Math.random()-.5)*.6,vy:.6+Math.random()*1.4,r:Math.random()*6.3,vr:(Math.random()-.5)*.12,s:(4+Math.random()*7)*W/1400,c:C[Math.random()*C.length|0],t:Math.random()<.5});}
-for(let i=0;i<90;i++)add(Math.random()*H);
-(function f(){x.clearRect(0,0,W,H);
-  if(ps.length<110)add();
-  for(const p of ps){p.x+=p.vx+Math.sin(p.y/60)*.5;p.y+=p.vy*W/1400;p.r+=p.vr;
-    x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
-    if(p.t)x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);else{x.beginPath();x.arc(0,0,p.s/2.6,0,7);x.fill();}
-    x.restore();}
-  ps=ps.filter(p=>p.y<H+20);requestAnimationFrame(f);})();
+function add(y){ps.push({x:Math.random()*W,y:y??H+10,v:(.25+Math.random()*.6)*W/1400,s:(1.2+Math.random()*2.6)*W/1400,c:C[Math.random()<.45?0:Math.random()<.8?1:2],ph:Math.random()*6});}
+for(let i=0;i<40;i++)add(Math.random()*H);
+(function f(t){x.clearRect(0,0,W,H);
+  if(ps.length<45)add();
+  for(const p of ps){p.y-=p.v;const a=.25+.35*Math.sin(t/900+p.ph);
+    x.fillStyle=`rgba(${p.c},${Math.max(0,a)})`;x.beginPath();x.arc(p.x+Math.sin(p.y/80+p.ph)*6,p.y,p.s,0,7);x.fill();}
+  ps=ps.filter(p=>p.y>-10);requestAnimationFrame(f);})(0);
 </script>
 </body>
 </html>
