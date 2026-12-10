@@ -138,14 +138,24 @@
     videoList(b, me) {
       const up = me.admin || me.tim === 'Creative', t = Date.now();
       const hasil = [
-        { id: 'p1', name: 'Highlight PPNC Hari 1 (preview).mp4', size: 412e6, t: t - 36e5 * 14, final: false },
+        { id: 'p1', name: 'Highlight PPNC Hari 1 (preview).mp4', size: 412e6, t: t - 36e5 * 30, final: false },
+        { id: 'p2', name: 'Highlight PPNC Hari 1+2 (preview).mp4', size: 690e6, t: t - 36e5 * 14, final: false },
         { id: 'f1', name: 'Highlight PPNC Final.mp4', size: 1.21e9, t: t - 36e5, final: true }
-      ].map(v => Object.assign(v, { url: v.final || up ? '#demo-download' : '', preview: 'about:blank' }));
+      ].filter(v => !db.vStage || Number(v.id.slice(1)) <= db.vStage && (db.vStage < 3 ? v.id[0] === 'p' : true)).map(v => Object.assign(v, { url: v.final ? '#demo-download' : '', preview: 'about:blank' }));
       const out = { hasil, canUpload: up };
       if (up) out.mentah = { n: 46, bytes: 3.4e9, latest: ['Opening crowd.mp4', 'Testimoni peserta Medan.mov', 'Rekognisi panggung.mp4', 'Coffee break candid.mp4'].map((name, i) => ({ name, size: (80 + i * 55) * 1e6, t: t - i * 54e5, by: 'Citra Purnomo' })) };
       return out;
     },
-    videoUploadUrl() { throw new Error('Mode demo: video tidak benar-benar diunggah.'); }
+    videoUploadUrl() { throw new Error('Mode demo: video tidak benar-benar diunggah.'); },
+    revisiList(b, me) { need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.'); return { revisi: (db.revisi || []).slice().reverse() }; },
+    revisiSave(b, me) {
+      need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.');
+      const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':'), d = new Date(), p = n => String(n).padStart(2, '0');
+      const o = { id: 'v' + Date.now().toString(36), waktu: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()), oleh: me.nama, video: String(x.video || ''), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || ''), catatan: String(x.catatan || '').trim(), status: 'Baru', balasan: '' };
+      need(o.catatan, 'Tulis catatan revisinya.'); [o.dari, o.sampai].forEach(v => need(!v || /^\d{1,2}:\d{2}$/.test(v), 'Tulis waktu seperti 1:05 (menit:detik).'));
+      (db.revisi = db.revisi || []).push(o); save(); return A.revisiList(b, me);
+    },
+    revisiDel(b, me) { const r = (db.revisi || []).find(y => y.id === b.id); need(r, 'Revisi tidak ditemukan.'); need(r.status === 'Baru', 'Revisi ini sudah dikerjakan editor, tidak bisa dihapus.'); db.revisi = db.revisi.filter(y => y !== r); save(); return A.revisiList(b, me); }
   };
 
   const realFetch = window.fetch.bind(window);

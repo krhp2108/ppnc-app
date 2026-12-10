@@ -24,7 +24,8 @@ const PPNC_TABLES = {
   peserta: { name: 'Peserta', keys: ['hid', 'nama', 'level', 'pt', 'kota', 'hadir', 'waktu', 'jam', 'oleh'], heads: ['ID Herbalife', 'Nama', 'Level', 'President Team', 'Kota', 'Hadir', 'Waktu (ms)', 'Jam Hadir', 'Petugas'], text: [1, 2, 3, 4, 5, 8, 9] },
   crew: { name: 'Crew', keys: ['hid', 'nama', 'tim', 'pic', 'hp', 'pinHash', 'salt'], heads: ['ID Herbalife', 'Nama', 'Tim', 'PIC', 'No HP', 'PIN Hash', 'Salt'], text: [1, 2, 3, 5, 6, 7] },
   rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan', 'Tanggal'], text: [1, 2, 3, 4, 5, 6, 7] },
-  config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] }
+  config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] },
+  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
 };
 
 /* ---------- spreadsheet & tables ---------- */
@@ -413,7 +414,7 @@ PPNC_ACTIONS.videoList = function (b) {
   const hasil = ppncFiles_(d.hasil, 50).map(x => {
     try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
     // preview hanya bisa ditonton; tombol download untuk semua crew baru muncul di video final (nama file berisi "Final")
-    const fin = /final/i.test(x.name), dl = fin || ppncCanUpload_(me);
+    const fin = /final/i.test(x.name), dl = fin;
     return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
   const out = { hasil: hasil, canUpload: ppncCanUpload_(me) };
@@ -422,6 +423,31 @@ PPNC_ACTIONS.videoList = function (b) {
     out.mentah = { n: m.length, bytes: m.reduce((a, x) => a + x.size, 0), latest: m.slice(0, 30).map(x => ({ name: x.name, size: x.size, t: x.t, by: x.by })) };
   }
   return out;
+};
+/* ---------- revisi video: tim Creative (+ Prodco/Director) menulis, editor membaca tab Revisi ---------- */
+const ppncRevOut_ = () => ppncRead_('revisi').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), video: String(r.video), dari: String(r.dari), sampai: String(r.sampai), jenis: String(r.jenis), catatan: String(r.catatan), status: String(r.status || 'Baru'), balasan: String(r.balasan || '') })).reverse().slice(0, 100);
+PPNC_ACTIONS.revisiList = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
+  return { revisi: ppncRevOut_() };
+};
+PPNC_ACTIONS.revisiSave = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
+  const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':');
+  const o = { id: 'v' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, video: String(x.video || '').slice(0, 120), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || '').slice(0, 200), catatan: String(x.catatan || '').trim().slice(0, 2000), status: 'Baru', balasan: '' };
+  if (!o.catatan) throw new Error('Tulis catatan revisinya.');
+  [o.dari, o.sampai].forEach(v => { if (v && !/^\d{1,2}:\d{2}$/.test(v)) throw new Error('Tulis waktu seperti 1:05 (menit:detik).'); });
+  return ppncLock_(() => { const t = ppncRead_('revisi'); ppncAppend_('revisi', t.sh, o); return { revisi: ppncRevOut_() }; });
+};
+PPNC_ACTIONS.revisiDel = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
+  return ppncLock_(() => {
+    const t = ppncRead_('revisi'), r = t.rows.find(y => String(y.id) === String(b.id));
+    if (!r) throw new Error('Revisi tidak ditemukan.');
+    if (String(r.status || 'Baru') !== 'Baru') throw new Error('Revisi ini sudah dikerjakan editor, tidak bisa dihapus.');
+    if (String(r.oleh) !== me.nama && !me.admin) throw new Error('Hanya pengirimnya yang bisa menghapus revisi ini.');
+    t.sh.deleteRow(r._row);
+    return { revisi: ppncRevOut_() };
+  });
 };
 PPNC_ACTIONS.videoUploadUrl = function (b) {
   const me = ppncAuth_(b.token);

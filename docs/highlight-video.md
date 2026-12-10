@@ -10,7 +10,21 @@ Di laptop lab, pasang **Google Drive for Desktop** dengan akun Google pemilik Sh
 
 Isinya:
 - `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. **Hanya dibaca, jangan dihapus, dipindah, atau diganti namanya.**
-- `Hasil/` berisi video jadi. Semua video di sini otomatis tampil di tab Video aplikasi. Crew biasa hanya bisa **menonton** preview; tombol **Download** untuk semua crew hanya muncul di file yang namanya mengandung `Final` (mis. `Highlight PPNC Final.mp4`, dibuat di hari ketiga). Preview harian: beri nama tanpa kata Final, mis. `Highlight PPNC Hari 1 (preview).mp4`.
+- `Hasil/` berisi video jadi. Tab Video aplikasi hanya menampilkan **satu** video, tahap tertinggi yang ada, jadi nama file menentukan tahapnya:
+  1. `Highlight PPNC Hari 1 (preview).mp4` (malam hari 1),
+  2. `Highlight PPNC Hari 1+2 (preview).mp4` (malam hari 2; nama yang berisi "Hari 2", "Hari 1+2", "Hari 1 & 2", atau "Day 1-2" juga dihitung tahap ini),
+  3. `Highlight PPNC Final.mp4` (hari 3). Hanya file yang namanya berisi `Final` yang punya tombol **Download**; preview hanya bisa ditonton.
+  Versi lama tidak perlu dihapus dari Drive: aplikasi menyembunyikannya, dan tim Creative, Prodco, Director masih melihat daftarnya di "Versi sebelumnya". Kalau ada dua file di tahap yang sama, yang terbaru yang tampil.
+
+## Revisi dari tim Creative
+
+Tim Creative (juga Prodco dan Director) mengirim revisi dari tab Video aplikasi. Revisi masuk ke tab **Revisi** di Google Sheet "PPNC Indonesia" (kolom: ID, Waktu, Dari crew, Video, Mulai, Sampai, Jenis, Catatan revisi, Status, Balasan editor).
+
+Sebelum render ulang, editor membaca semua baris berstatus `Baru`, lalu:
+1. ubah Status menjadi `Dikerjakan` saat mulai;
+2. kerjakan di versi video yang disebut, pada rentang waktu Mulai–Sampai;
+3. setelah render ulang tersimpan di `Hasil/`, ubah Status menjadi `Selesai` dan tulis ringkasan singkat di Balasan editor (mis. "Klip opening diganti, musik -6 dB"). Balasan ini tampil di aplikasi.
+Kalau revisi tidak bisa dikerjakan, tetap tulis alasannya di Balasan editor dan biarkan Status `Dikerjakan` supaya tim Creative bisa membalas dengan revisi baru.
 
 Jika Drive for Desktop disetel *streaming*, salin dulu cuplikan yang dipakai ke folder kerja lokal (misalnya `~/ppnc-edit/`), supaya proses render tidak menunggu unduhan satu per satu.
 
