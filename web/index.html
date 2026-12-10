@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>PPNC Indonesia</title>
 <meta name="theme-color" content="#b30d28">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,6 +24,7 @@
    LAYOUT: sticky blurred header, one 640px column of cards, floating pill tab bar: Beranda / Check-in / Crew. */
 :root{color-scheme:light;--bg:light-dark(#fff7f7,#14070a);--tx:light-dark(#2b0b12,#fbedef);--mu:light-dark(#8b6870,#c79aa3);--b:light-dark(#c8102e,#ff5a6e);--g:light-dark(#14935a,#4cc38a);--gl:light-dark(rgba(255,255,255,.74),rgba(46,16,22,.7));--gb:light-dark(rgba(255,255,255,.95),rgba(255,140,155,.18));--sh:light-dark(rgba(200,16,46,.12),rgba(0,0,0,.4));--ln:light-dark(rgba(200,16,46,.11),rgba(255,140,155,.14));--c1:light-dark(#ffd3da,#5a1020);--c2:light-dark(#ffe8eb,#3a0a14);--grad:linear-gradient(135deg,#c8102e,#ff4d5e)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(800px 460px at 90% -8%,var(--c1),transparent 62%),radial-gradient(640px 420px at -12% 26%,var(--c2),transparent 58%),var(--bg);background-attachment:fixed;min-height:100vh;overflow-x:clip}
 h1,h2,h3,.num{font-family:Sora,system-ui,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
@@ -461,7 +462,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-4</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-5</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -559,6 +560,9 @@ $('#logout').addEventListener('click',()=>{closeSettings(false);const t=token;en
 
 /* ---- settings ---- */
 try{localStorage.removeItem('ppnc-theme')}catch(e){}
+/* tampilan terkunci seperti aplikasi: tanpa zoom cubit / ketuk dua kali */
+['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 function openSettings(){const u=me();if(!u)return;
   $('#stAv').textContent=String(u.nama||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   $('#stNama').textContent=u.nama;$('#stRole').textContent=roleTxt(u)+' · '+u.hid;
