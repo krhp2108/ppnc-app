@@ -26,7 +26,9 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 html{background:#b30d28}body{min-height:100vh;min-height:100dvh}
-body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(800px 460px at 90% -8%,var(--c1),transparent 62%),radial-gradient(640px 420px at -12% 26%,var(--c2),transparent 58%),var(--bg);background-attachment:fixed;min-height:100vh;overflow-x:clip}
+body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#b30d28;min-height:100vh;overflow-x:clip;isolation:isolate}
+/* latar terang aplikasi di lapisan sendiri; body tetap merah supaya iOS mewarnai status bar merah */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(800px 460px at 90% -8%,var(--c1),transparent 62%),radial-gradient(640px 420px at -12% 26%,var(--c2),transparent 58%),var(--bg)}
 h1,h2,h3,.num{font-family:Sora,system-ui,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
 button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
@@ -463,7 +465,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-9</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-10</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
