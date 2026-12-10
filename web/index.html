@@ -484,7 +484,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-13</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-14</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -532,7 +532,7 @@ const TEAMS=[{n:'Prodco',c:'#ffffff',lead:1},{n:'Director',c:'#0049ad',lead:1},{
 const team=n=>TEAMS.find(t=>t.n===n)||{n:n||'Lainnya',c:'#888'};
 const roleTxt=u=>u?(team(u.tim).lead?u.tim:(u.tim+(u.pic?' · PIC':' · Anggota'))):'';
 const LEVELS=[{c:'PT',n:'Presidents Team',re:/^PT$|PRES/},{c:'MT',n:'Millionaire Team',re:/^MT$|MILL/},{c:'GET',n:'Global Expansion Team',re:/^GE?T$|^G\.?E\.?T|GLOBAL/},{c:'WT',n:'World Team',re:/^WT$|WORLD/},{c:'SPV',n:'Supervisor',re:/^SPV$|SUPERV/},{c:'TAMU',n:'Tamu',re:/TAMU|GUEST/}];
-const pinOf=c=>'pins/'+String(c).toLowerCase()+'.webp?v=4';
+const pinOf=c=>'pins/'+String(c).toLowerCase()+'.webp?v=5';
 const lvOf=l=>{l=String(l||'').toUpperCase().trim();const x=LEVELS.find(L=>L.re.test(l));return x?x.c:''};
 const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l||'—')};
 
