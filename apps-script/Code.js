@@ -8,7 +8,7 @@
 const PPNC_ADMIN_TEAMS = ['Prodco', 'Director'];
 const PPNC_TEAMS = ['Prodco', 'Director', 'Security', 'Usher', 'Registration', 'Multimedia', 'Help Desk', 'Creative'];
 const PPNC_PIC_TEAMS = ['Security', 'Usher', 'Registration'];
-const PPNC_LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV'];
+const PPNC_LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
 const PPNC_SESSION_DAYS = 30;
 const PPNC_DIRECTOR = { hid: 'D2587237', nama: 'Kenny Robert', level: 'WT' };
 

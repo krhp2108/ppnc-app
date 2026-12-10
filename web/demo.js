@@ -16,7 +16,7 @@
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
     const DEPAN = ['Budi', 'Siti', 'Andi', 'Dewi', 'Rizky', 'Putri', 'Agus', 'Rina', 'Fajar', 'Nur', 'Hendra', 'Lestari', 'Yusuf', 'Maya', 'Bayu', 'Indah', 'Doni', 'Ayu', 'Eko', 'Wulan', 'Joko', 'Sri', 'Taufik', 'Mega', 'Arif', 'Ratna', 'Gilang', 'Fitri', 'Hadi', 'Nadia', 'Irfan', 'Sari', 'Rudi', 'Yanti', 'Dimas', 'Citra', 'Bambang', 'Lina', 'Wahyu', 'Tika'];
     const BLKG = ['Santoso', 'Wijaya', 'Saputra', 'Lestari', 'Pratama', 'Hidayat', 'Kusuma', 'Siregar', 'Nasution', 'Halim', 'Gunawan', 'Setiawan', 'Rahman', 'Purnomo', 'Simanjuntak', 'Tanjung', 'Wibowo', 'Utami', 'Hutapea', 'Sinaga', 'Permana', 'Susanto', 'Lubis', 'Firmansyah'];
-    const LV = ['SPV', 'SPV', 'SPV', 'SPV', 'SPV', 'WT', 'WT', 'WT', 'GET', 'GET', 'MT', 'PT'];
+    const LV = ['SPV', 'SPV', 'SPV', 'SPV', 'SPV', 'WT', 'WT', 'WT', 'GT', 'GET', 'MT', 'PT', 'TAMU'];
     const PT = ['Andreas Halim', 'Yohana Wijaya', 'Rudy Tanjung', 'Maria Kusuma', 'Steven Gunawan', 'Lili Hartono'];
     const KOTA = ['Jakarta', 'Bandung', 'Surabaya', 'Medan', 'Makassar', 'Semarang', 'Denpasar', 'Palembang', 'Yogyakarta', 'Balikpapan', 'Pekanbaru', 'Manado'];
     const used = {}, pes = [];
@@ -62,7 +62,7 @@
   try { const as = sessionStorage.getItem(ASK); if (as) db.as = as; } catch (e) { }
 
   const K = v => String(v == null ? '' : v).trim().toUpperCase();
-  const ADMIN = ['Prodco', 'Director'], LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV'];
+  const ADMIN = ['Prodco', 'Director'], LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
   const meOf = hid => { const c = db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || c.tim === 'Registration', peserta: admin || c.tim === 'Help Desk' }; };
   const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '' } });
   const need = (ok, msg) => { if (!ok) throw new Error(msg); };

@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=2"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=3"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +84,6 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
       <p class="mu" id="lgHint" style="margin:4px 0 0">Pakai ID Herbalife yang sudah didaftarkan sebagai crew.</p>
       <label for="lid">ID Herbalife</label>
       <input id="lid" autocapitalize="characters" placeholder="mis. D2587237" required>
-    <div class="hint" id="cFound" style="margin-top:6px"></div>
       <label for="lpin" id="lpinL">PIN</label>
       <input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" required>
       <div id="pin2wrap" hidden><label for="lpin2">Ulangi PIN baru</label><input id="lpin2" class="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></div>
@@ -106,6 +105,17 @@ main{display:grid;gap:12px;padding:calc(var(--hh,64px) + 14px) 14px calc(84px + 
 nav.tabbar{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:11;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 10px 30px rgba(70,5,15,.18),inset 0 1px 0 rgba(255,255,255,.5)}
 nav.tabbar button{flex:1;border:0;background:none;opacity:.78;padding:8px 0 7px;border-radius:999px;font:600 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;transition:.2s}
 nav.tabbar svg{width:23px;height:23px}
+/* keypad ID (check-in): D1 D2 DM + angka, tanpa keyboard qwerty */
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,#fff);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(70,5,15,.16);animation:up .18s ease}
+.kp .kh{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 6px;padding:0 4px;font-size:12px;color:var(--mu)}
+.kp .kh button{border:0;background:none;color:var(--b);font:700 15px system-ui;padding:6px 4px}
+.kpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:0 auto}
+.kpg button{height:54px;border:0;border-radius:14px;background:#fff;color:var(--ink,#2a0a10);font:700 24px Sora,system-ui;box-shadow:0 1px 0 rgba(60,0,10,.14);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kpg button:active{transform:scale(.96);background:#f6e3e7}
+.kpg .pf{background:var(--grad);color:#fff;font-size:22px}
+.kpg .fn{background:color-mix(in srgb,var(--b) 10%,#fff);font:700 16px system-ui}
+body.kpo main{padding-bottom:calc(400px + env(safe-area-inset-bottom))}
+body.kpo nav.tabbar{visibility:hidden}
 nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-mix(in srgb,var(--b) 13%,transparent)}
 .tt{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:480px;margin:auto;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;box-shadow:0 10px 30px var(--sh);animation:up .25s ease}
 .em,.empty{text-align:center;padding:22px 10px;color:var(--mu)}
@@ -143,8 +153,8 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .hg small{font-size:12px}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
 .lvc{padding:14px}
-.lvc .c{font:800 26px Sora,system-ui;line-height:1}
-.lvc .l{font-size:13px;color:var(--mu);margin:2px 0 10px}
+.lvc .pin{display:block;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(80,10,20,.18))}
+.lvc .l{font-size:13px;color:var(--mu);margin:8px 0 10px;min-height:2.4em;line-height:1.2}
 .lvc .v{font:700 15px Sora,system-ui}
 .lvc .mbar{height:6px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:6px}
 .lvc .mbar i{display:block;height:100%;background:var(--grad)}
@@ -367,6 +377,13 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
   <button data-v="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Video</span></button>
   <button data-v="crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6 0 4.6 1.6 5.4 4.5"/></svg><span>Crew</span></button>
 </nav>
+<div class="kp" id="kp" hidden><div class="kh"><span>Ketik ID peserta</span><button type="button" data-kk="done">Selesai</button></div><div class="kpg">
+  <button type="button" class="pf" data-kk="D1">D1</button><button type="button" class="pf" data-kk="D2">D2</button><button type="button" class="pf" data-kk="DM">DM</button>
+  <button type="button" data-kk="1">1</button><button type="button" data-kk="2">2</button><button type="button" data-kk="3">3</button>
+  <button type="button" data-kk="4">4</button><button type="button" data-kk="5">5</button><button type="button" data-kk="6">6</button>
+  <button type="button" data-kk="7">7</button><button type="button" data-kk="8">8</button><button type="button" data-kk="9">9</button>
+  <button type="button" class="fn" data-kk="abc">ABC</button><button type="button" data-kk="0">0</button><button type="button" class="fn" data-kk="bs" aria-label="Hapus">⌫</button>
+</div></div>
 <div class="tt" id="toast" hidden></div>
 </div>
 
@@ -402,7 +419,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <h3 id="pT">Tambah peserta</h3>
     <label for="pHid">ID Herbalife</label><input id="pHid" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="mis. D2587237" required>
     <label for="pNama">Nama</label><input id="pNama" required>
-    <label for="pLv">Level</label><select id="pLv"><option value="">— pilih level —</option><option value="PT">Presidents Team</option><option value="MT">Millionaire Team</option><option value="GET">Get Team</option><option value="WT">World Team</option><option value="SPV">Supervisor</option></select>
+    <label for="pLv">Level</label><select id="pLv"><option value="">— pilih level —</option><option value="PT">Presidents Team</option><option value="MT">Millionaire Team</option><option value="GET">Global Expansion Team</option><option value="WT">World Team</option><option value="SPV">Supervisor</option><option value="TAMU">Tamu</option></select>
     <label for="pPt">Upline Presidents Team</label><input id="pPt" required placeholder="nama upline Presidents Team">
     <div class="err" id="pErr"></div>
     <div class="shb"><button type="button" class="ib" id="pCancel">Batal</button><button type="submit" class="bt">Simpan</button></div>
@@ -411,9 +428,9 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
   <form class="sh" id="fcrew">
     <h3 id="shT">Tambah crew</h3>
-    <label for="cHid">ID Herbalife</label><input id="cHid" autocapitalize="characters" placeholder="mis. D2587237" required>
+    <label for="cHid">ID Herbalife</label><input id="cHid" autocapitalize="characters" placeholder="mis. D2587237" required><div class="hint" id="cFound" style="margin-top:6px"></div>
     <label for="cNama">Nama</label><input id="cNama" required>
-    <label for="cLv">Level</label><select id="cLv"><option value="">— pilih level —</option><option value="PT">Presidents Team</option><option value="MT">Millionaire Team</option><option value="GET">Get Team</option><option value="WT">World Team</option><option value="SPV">Supervisor</option></select>
+    <label for="cLv">Level</label><select id="cLv"><option value="">— pilih level —</option><option value="PT">Presidents Team</option><option value="MT">Millionaire Team</option><option value="GET">Global Expansion Team</option><option value="WT">World Team</option><option value="SPV">Supervisor</option><option value="TAMU">Tamu</option></select>
     <label for="cTim">Tim</label><select id="cTim"></select>
     <label class="chk" id="cPicW"><input type="checkbox" id="cPic"> PIC tim (kartu hitam)</label>
     <label class="chk"><input type="checkbox" id="cReset"> Reset PIN (crew membuat PIN baru saat login)</label>
@@ -426,6 +443,8 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 #settings{position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto}
 .acc{display:flex;gap:12px;align-items:center;margin-top:12px}
 .av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--grad);color:#fff;font:800 20px Sora,system-ui;flex:none}
+.av.pin{background:none;border-radius:50%}.av.pin img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(80,10,20,.2))}
+.cpk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .acc b{display:block;font:700 16px Sora,system-ui;text-transform:uppercase}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--ln);font-size:14px}
 .kv span{color:var(--mu)}.kv b{text-align:right}
@@ -465,7 +484,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-11</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-12</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -512,7 +531,8 @@ const API=window.PPNC_API||'';
 const TEAMS=[{n:'Prodco',c:'#ffffff',lead:1},{n:'Director',c:'#0049ad',lead:1},{n:'Security',c:'#b50a12',pic:1},{n:'Usher',c:'#4aa05d',pic:1},{n:'Registration',c:'#4a12bd',pic:1},{n:'Multimedia',c:'#4fb8d6'},{n:'Help Desk',c:'#ff8517'},{n:'Creative',c:'#d9269f'}];
 const team=n=>TEAMS.find(t=>t.n===n)||{n:n||'Lainnya',c:'#888'};
 const roleTxt=u=>u?(team(u.tim).lead?u.tim:(u.tim+(u.pic?' · PIC':' · Anggota'))):'';
-const LEVELS=[{c:'PT',n:'Presidents Team',re:/^PT$|PRES/},{c:'MT',n:'Millionaire Team',re:/^MT$|MILL/},{c:'GET',n:'Get Team',re:/^GET|GLOBAL/},{c:'WT',n:'World Team',re:/^WT$|WORLD/},{c:'SPV',n:'Supervisor',re:/^SPV$|SUPERV/}];
+const LEVELS=[{c:'PT',n:'Presidents Team',re:/^PT$|PRES/},{c:'MT',n:'Millionaire Team',re:/^MT$|MILL/},{c:'GET',n:'Global Expansion Team',re:/^GE?T$|^G\.?E\.?T|GLOBAL/},{c:'WT',n:'World Team',re:/^WT$|WORLD/},{c:'SPV',n:'Supervisor',re:/^SPV$|SUPERV/},{c:'TAMU',n:'Tamu',re:/TAMU|GUEST/}];
+const pinOf=c=>'pins/'+String(c).toLowerCase()+'.webp?v=3';
 const lvOf=l=>{l=String(l||'').toUpperCase().trim();const x=LEVELS.find(L=>L.re.test(l));return x?x.c:''};
 const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l||'—')};
 
@@ -572,7 +592,7 @@ try{localStorage.removeItem('ppnc-theme')}catch(e){}
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 function openSettings(){const u=me();if(!u)return;
-  $('#stAv').textContent=String(u.nama||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  {const lv=lvOf((pesOf(u.hid,u.nama)||{}).level)||'TAMU',av=$('#stAv');av.className='av pin';av.innerHTML=`<img src="${pinOf(lv)}" alt="${esc(lvName(lv))}" width="58" height="58">`;av.title=lvName(lv)}
   $('#stNama').textContent=u.nama;$('#stRole').textContent=roleTxt(u)+' · '+u.hid;
   $('#stAdmin').hidden=!isAdmin(u);paintData();
   paintPush();stPanel('stMain');$('#settings').hidden=false}
@@ -595,7 +615,7 @@ $$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v
 function renderBeranda(){
   const all=[...S.pes.values()],inn=all.filter(p=>p.hadir),pct=all.length?Math.round(inn.length/all.length*100):0,crew=crewList().map(e=>e[1]);
   $('#hN').innerHTML=`${inn.length} <span>/ ${all.length}</span>`;$('#hBar').style.width=pct+'%';$('#hPct').textContent=pct+'%';$('#hLeft').textContent=all.length-inn.length;$('#hCrew').textContent=crew.filter(c=>c.hadir).length+'/'+crew.length;
-  $('#lvgrid').innerHTML=LEVELS.map(L=>{const t=all.filter(p=>lvOf(p.level)===L.c),h=t.filter(p=>p.hadir).length;return `<div class="gl lvc"><div class="c">${L.c}</div><div class="l">${L.n}</div><div class="v">${h} / ${t.length} hadir</div><div class="mbar"><i style="width:${t.length?h/t.length*100:0}%"></i></div></div>`}).join('');
+  $('#lvgrid').innerHTML=LEVELS.map(L=>{const t=all.filter(p=>(lvOf(p.level)||'TAMU')===L.c),h=t.filter(p=>p.hadir).length;return `<div class="gl lvc"><img class="pin" src="${pinOf(L.c)}" alt="${L.c}" width="64" height="64"><div class="l">${L.n}</div><div class="v">${h} / ${t.length} hadir</div><div class="mbar"><i style="width:${t.length?h/t.length*100:0}%"></i></div></div>`}).join('');
 }
 
 /* ---- check-in ---- */
@@ -629,6 +649,20 @@ function renderCheckin(){
   $('#recent').innerHTML=rec.length?rec.slice(0,40).map(x=>`<div class="rk"><span class="n">${esc(lvOf(x.level)||'—')}</span><div><b>${esc(x.nama)}</b><small>${esc(x.hid)}${x.oleh?' · oleh '+esc(x.oleh):''}</small></div><div class="tm"><b>${esc(fmtS(x.waktu))}</b><br>${lateTag(x.waktu)}</div></div>`).join('')+(rec.length>40?`<p class="hint" style="margin-top:8px">+${rec.length-40} lainnya</p>`:''):'<p class="hint">Belum ada yang check-in.</p>';
 }
 $('#q').addEventListener('input',()=>{sureUndo='';selK='';renderCheckin()});
+/* keypad ID: muncul saat kolom ID disentuh di HP; ABC = keyboard biasa (cari nama / ID langka seperti DA…, D2Y…) */
+{const qi=$('#q'),kp=$('#kp'),touch=matchMedia('(pointer:coarse)').matches;let nat=false;
+  const kpOpen=()=>{kp.hidden=false;document.body.classList.add('kpo')},kpClose=()=>{kp.hidden=true;document.body.classList.remove('kpo')};
+  if(touch)qi.setAttribute('inputmode','none');
+  qi.addEventListener('focus',()=>{if(touch&&!nat)kpOpen()});
+  qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi){kpClose();if(nat){nat=false;qi.setAttribute('inputmode','none')}}},0));
+  kp.addEventListener('pointerdown',e=>e.preventDefault());
+  kp.addEventListener('click',e=>{const b=e.target.closest('[data-kk]');if(!b)return;const k=b.dataset.kk;
+    if(k==='done'){qi.blur();kpClose();return}
+    if(k==='abc'){nat=true;kpClose();qi.setAttribute('inputmode','text');qi.blur();qi.focus();return}
+    qi.value=k==='bs'?qi.value.slice(0,-1):/^D[12M]$/.test(k)?k:qi.value+k;
+    qi.dispatchEvent(new Event('input'));
+    const id=key(qi.value);if(S.byHid.has(id)&&![...S.byHid.keys()].some(h=>h!==id&&h.startsWith(id))){qi.blur();kpClose();setTimeout(()=>$('#detail').scrollIntoView({block:'center',behavior:'smooth'}),60)}});
+}
 $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const g=$$('#sugg [data-pick]');if(g.length===1){g[0].click();return}const b=$$('#detail [data-in]');if(b.length===1)b[0].click()});
 
 /* ---- rundown ---- */
@@ -747,13 +781,15 @@ $('#rPicOpt').addEventListener('change',e=>{const c=e.target;
   $('#rPic').hidden=!$('#picLain').checked;if(c.id==='picLain'&&c.checked)$('#rPic').focus();picTxt()});
 $('#rPic').addEventListener('input',picTxt);
 const picVis=()=>{$('#cPicW').hidden=!team($('#cTim').value).pic};$('#cTim').addEventListener('change',picVis);
+let cAuto='';const cFill=p=>{$('#cNama').value=cAuto=p?p.nama||'':'';$('#cLv').value=p?lvOf(p.level)||'TAMU':''};
 function findPes(fill){const id=$('#cHid').value.trim(),l=id?S.byHid.get(key(id))||[]:[],p=l.length?(editKey?pesOf(id,$('#cNama').value):l[0]):null,f=$('#cFound');
   if(!id){f.textContent='';return}
-  if(l.length>1&&fill!==false){f.textContent='ID ini dipakai '+l.length+' peserta ('+l.map(x=>x.nama).join(' & ')+'). Tulis nama yang jadi crew.';f.style.color='var(--mu)';return}
-  if(p){if(fill!==false){$('#cNama').value=p.nama||'';$('#cLv').value=lvOf(p.level)}f.textContent='Ditemukan di data peserta.';f.style.color='var(--g)'}
+  if(fill!==false&&!p&&cAuto&&$('#cNama').value===cAuto)cFill(null);
+  if(l.length>1&&fill!==false){if(cAuto&&$('#cNama').value===cAuto)cFill(null);f.style.color='var(--mu)';f.innerHTML='ID ini dipakai '+l.length+' peserta (suami-istri). Pilih yang jadi crew:<div class="cpk">'+l.map(x=>`<button type="button" class="undo" data-cpick="${esc(x.k)}">${esc(x.nama)}</button>`).join('')+'</div>';return}
+  if(p){if(fill!==false)cFill(p);f.textContent='Ditemukan di data peserta.';f.style.color='var(--g)'}
   else{f.textContent='Belum ada di data peserta: isi nama dan level, nanti otomatis ditambahkan ke data peserta.';f.style.color='var(--mu)'}}
 $('#cHid').addEventListener('input',()=>findPes());
-function openSheet(k){if(!isAdmin(me()))return;editKey=k||'';delSure=false;const c=k?cv(k):{nama:'',hid:'',tim:'Registration',pic:false,hp:'',level:''};
+function openSheet(k){if(!isAdmin(me()))return;editKey=k||'';delSure=false;cAuto='';const c=k?cv(k):{nama:'',hid:'',tim:'Registration',pic:false,hp:'',level:''};
   $('#shT').textContent=k?'Edit crew':'Tambah crew';$('#cNama').value=c.nama;$('#cLv').value=lvOf(c.level);$('#cHid').value=c.hid;$('#cTim').value=team(c.tim).n==='Lainnya'?'Registration':c.tim;$('#cPic').checked=!!c.pic;$('#cReset').checked=false;
   $('#cDel').hidden=!k||k===me().hid;$('#cDel').textContent='Hapus';$('#cErr').textContent='';picVis();findPes(false);$('#sheet').hidden=false}
 const closeSheet=()=>{$('#sheet').hidden=true};
@@ -796,6 +832,7 @@ document.addEventListener('click',async e=>{
     const p0=S.pes.get(k);if(!p0)return;try{await act(t,()=>call('undo',{hid:p0.hid,nama:p0.nama,k}),'Check-in dibatalkan')}catch(x){}}
   else if(t.dataset.pick!==undefined){const p=S.pes.get(t.dataset.pick);selK=p?p.k:'';$('#q').value=p?p.hid:(t.dataset.hid||'');sureUndo='';renderCheckin()}
   else if(t.dataset.edit)openSheet(t.dataset.edit);
+  else if(t.dataset.cpick){const p=S.pes.get(t.dataset.cpick);if(p){cFill(p);const f=$('#cFound');f.textContent='Ditemukan di data peserta: '+p.nama+'.';f.style.color='var(--g)'}}
   else if(t.dataset.pedit!==undefined)openPes(t.dataset.pedit,'');
   else if(t.dataset.padd!==undefined)openPes('',t.dataset.padd);
   else if(t.dataset.rd)openRd(t.dataset.rd);
@@ -828,7 +865,7 @@ function parseSQL(txt){const tables={};const ct=/CREATE TABLE\s+(?:IF NOT EXISTS
 function parseCSV(txt){const f=txt.split('\n')[0],d=(f.match(/;/g)||[]).length>(f.match(/,/g)||[]).length?';':',';const rows=[];let row=[],v='',q=false;
   for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){v+='"';i++}else q=false}else v+=c}else if(c==='"')q=true;else if(c===d){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}
   if(v||row.length){row.push(v);rows.push(row)}const cl=rows.filter(r=>r.some(x=>x.trim()));return[{name:'csv',cols:cl[0],rows:cl.slice(1)}]}
-const FP=[['hid','ID Herbalife *',/herba|member|^hid|no_?id|^id$/i],['nama','Nama *',/nama|name/i],['level','Level',/level|jabatan|rank|posisi|status/i],['pt','Upline Presidents Team',/president|upline|sponsor|presteam|leader/i],['kota','Kota',/kota|city|asal|cabang/i]];
+const FP=[['hid','ID Herbalife *',/herba|member|^hid|no_?id|^id$/i],['nama','Nama *',/nama|name/i],['level','Level',/level|jabatan|rank|posisi|status/i],['pt','Upline Presidents Team',/president|upline|sponsor|presteam|leader/i]];
 let parsed=null,tbl=null;
 $('#file').addEventListener('change',async()=>{const f=$('#file').files[0];if(!f)return;const txt=await f.text();try{parsed=/INSERT INTO/i.test(txt)?parseSQL(txt):parseCSV(txt)}catch(e){parsed=[]}
   if(!parsed.length){$('#imsg').textContent='Tidak ada data yang terbaca dari file ini.';$('#mapbox').hidden=true;return}
@@ -843,7 +880,7 @@ function drawMap(){const opts='<option value="">— tidak ada —</option>'+tbl.
 $('#doimport').addEventListener('click',async e=>{if(!isAdmin(me()))return;
   const idx={};FP.forEach(([f])=>idx[f]=$('#m-'+f).value);if(idx.hid===''||idx.nama===''){$('#imsg').textContent='Pilih kolom ID Herbalife dan Nama dulu.';return}
   const g=(r,f)=>idx[f]===''?'':String(r[+idx[f]]??'').trim();
-  const rows=tbl.rows.map(r=>({hid:key(g(r,'hid')),nama:g(r,'nama'),level:lvOf(g(r,'level'))||g(r,'level').toUpperCase(),pt:g(r,'pt'),kota:g(r,'kota')})).filter(x=>x.hid&&x.nama);
+  const rows=tbl.rows.map(r=>({hid:key(g(r,'hid')),nama:g(r,'nama'),level:lvOf(g(r,'level'))||g(r,'level').toUpperCase(),pt:g(r,'pt'),kota:''})).filter(x=>x.hid&&x.nama);
   $('#imsg').textContent=`Mengirim ${rows.length} peserta…`;
   try{const r=await act(e.currentTarget,()=>call('importPeserta',{rows,replace:$('#replace').checked}));$('#imsg').textContent=`Selesai: ${r.n} baris diimpor, ${S.pes.size} peserta tersimpan.`;paintData()}
   catch(x){$('#imsg').textContent='Impor gagal: '+x.message}});

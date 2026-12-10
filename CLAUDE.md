@@ -31,6 +31,9 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Check-in terkunci untuk tim selain Registration, Help Desk, Prodco, Director.
 - Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
 
+Level peserta: PT, MT, GET (Global Expansion Team; "GT" di data dibaca GET), WT, SPV, Tamu (juga untuk level kosong/tak dikenal). Gambar pin di `web/pins/*.webp`.
+Check-in di HP memakai keypad sendiri (D1, D2, DM, angka, ABC untuk keyboard biasa).
+
 Mode demo dengan data dummy: buka `index.html?demo` (`web/demo.js`, server tiruan di browser, tidak menyentuh Sheet asli).
 
 Pengecekan hak akses ada di server (`Code.js`), bukan hanya di tampilan.
