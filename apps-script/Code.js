@@ -102,18 +102,24 @@ function ppncHash_(pin, salt) {
   const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'ppnc|' + salt + '|' + pin, Utilities.Charset.UTF_8);
   return b.map(x => ((x + 256) % 256).toString(16).padStart(2, '0')).join('');
 }
-function ppncCrewMe_(hid) {
-  const c = ppncRead_('crew').rows.find(r => ppncKey_(r.hid) === ppncKey_(hid));
+/* crew dikenali dari ID + nama; tanpa nama hanya cocok kalau ID itu milik satu crew saja */
+function ppncCrewFind_(rows, hid, nama) {
+  const list = rows.filter(r => ppncKey_(r.hid) === ppncKey_(hid));
+  if (nama) { const n = ppncNm_(nama), c = list.find(r => ppncNm_(r.nama) === n); if (c) return c; }
+  return list.length === 1 ? list[0] : null;
+}
+function ppncCrewMe_(hid, nama) {
+  const rows = ppncRead_('crew').rows, c = ppncCrewFind_(rows, hid, nama) || (nama ? null : rows.find(r => ppncKey_(r.hid) === ppncKey_(hid)));
   if (!c) return null;
   const p = ppncCrewPes_(ppncRead_('peserta').rows, c);
-  return { hid: ppncKey_(c.hid), nama: (p && p.nama) || c.nama || c.hid, tim: c.tim, pic: ppncBool_(c.pic), hp: String(c.hp || '') };
+  return { hid: ppncKey_(c.hid), nama: (p && p.nama) || c.nama || c.hid, cnama: String(c.nama || ''), tim: c.tim, pic: ppncBool_(c.pic), hp: String(c.hp || '') };
 }
 function ppncAuth_(token) {
   const p = PropertiesService.getScriptProperties(), raw = token && p.getProperty('t_' + token);
   if (!raw) throw new Error('SESI');
   const s = JSON.parse(raw);
   if (s.e < Date.now()) { p.deleteProperty('t_' + token); throw new Error('SESI'); }
-  const me = ppncCrewMe_(s.h);
+  const me = ppncCrewMe_(s.h, s.n);
   if (!me) { p.deleteProperty('t_' + token); throw new Error('SESI'); }
   if (s.e - Date.now() < (PPNC_SESSION_DAYS - 1) * 864e5) { s.e = Date.now() + PPNC_SESSION_DAYS * 864e5; p.setProperty('t_' + token, JSON.stringify(s)); }
   me.admin = PPNC_ADMIN_TEAMS.indexOf(me.tim) >= 0;
@@ -123,9 +129,9 @@ function ppncAuth_(token) {
   me.peserta = me.admin || me.tim === 'Help Desk';
   return me;
 }
-function ppncNewSession_(hid) {
+function ppncNewSession_(hid, nama) {
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty('t_' + token, JSON.stringify({ h: ppncKey_(hid), e: Date.now() + PPNC_SESSION_DAYS * 864e5 }));
+  PropertiesService.getScriptProperties().setProperty('t_' + token, JSON.stringify({ h: ppncKey_(hid), n: String(nama || ''), e: Date.now() + PPNC_SESSION_DAYS * 864e5 }));
   return token;
 }
 function ppncLimit_(hid) {
@@ -177,23 +183,25 @@ const PPNC_ACTIONS = {
     const hid = ppncKey_(b.hid), pin = String(b.pin || '');
     const fail = ppncLimit_(hid);
     ppncEnsureDirector_();
-    const c = ppncRead_('crew').rows.find(r => ppncKey_(r.hid) === hid);
-    if (!c) { fail(); Utilities.sleep(600); throw new Error('ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); }
-    if (!c.pinHash) return { needPin: true };
+    const rows = ppncRead_('crew').rows, list = rows.filter(r => ppncKey_(r.hid) === hid);
+    if (!list.length) { fail(); Utilities.sleep(600); throw new Error('ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); }
+    const c = ppncCrewFind_(rows, hid, b.nama);
+    if (!c) return { pick: list.map(r => String(r.nama)) }; // ID dipakai dua crew: pilih nama dulu
+    if (!c.pinHash) return { needPin: true, nama: String(c.nama) };
     if (ppncHash_(pin, c.salt) !== c.pinHash) { fail(); Utilities.sleep(600); throw new Error('PIN salah.'); }
-    return { token: ppncNewSession_(hid) };
+    return { token: ppncNewSession_(hid, c.nama) };
   },
 
   setPin(b) {
     const hid = ppncKey_(b.hid), pin = String(b.pin || '');
     if (!/^\d{4,6}$/.test(pin)) throw new Error('PIN harus 4–6 angka.');
     return ppncLock_(() => {
-      const t = ppncRead_('crew'), c = t.rows.find(r => ppncKey_(r.hid) === hid);
+      const t = ppncRead_('crew'), c = ppncCrewFind_(t.rows, hid, b.nama);
       if (!c) throw new Error('ID ini belum terdaftar sebagai crew.');
       if (c.pinHash) throw new Error('PIN sudah dibuat. Masuk dengan PIN-mu, atau minta Director/Prodco mereset.');
       c.salt = Utilities.getUuid(); c.pinHash = ppncHash_(pin, c.salt);
       ppncWriteRow_('crew', t.sh, c._row, c);
-      return { token: ppncNewSession_(hid) };
+      return { token: ppncNewSession_(hid, c.nama) };
     });
   },
 
@@ -266,15 +274,16 @@ const PPNC_ACTIONS = {
     const pic = PPNC_ADMIN_TEAMS.indexOf(x.tim) >= 0 ? true : (PPNC_PIC_TEAMS.indexOf(x.tim) >= 0 ? !!x.pic : false);
     return ppncLock_(() => {
       const ct = ppncRead_('crew');
-      if (hid !== old && ct.rows.some(r => ppncKey_(r.hid) === hid)) throw new Error('ID ini sudah terdaftar sebagai crew.');
-      const prev = old ? ct.rows.find(r => ppncKey_(r.hid) === old) : null;
+      const prev = old ? ppncCrewFind_(ct.rows, old, b.oldNama) : null;
       if (old && !prev) throw new Error('Crew tidak ditemukan, muat ulang aplikasi.');
-      if (prev && old === me.hid && PPNC_ADMIN_TEAMS.indexOf(x.tim) < 0) throw new Error('Kamu tidak bisa menurunkan aksesmu sendiri.');
+      // satu ID boleh dua crew (suami-istri), tapi ID + nama yang sama = orang yang sama
+      if (ct.rows.some(r => r !== prev && ppncKey_(r.hid) === hid && ppncNm_(r.nama) === ppncNm_(nama))) throw new Error(nama + ' dengan ID ' + hid + ' sudah terdaftar sebagai crew.');
+      if (prev && old === me.hid && ppncNm_(prev.nama) === ppncNm_(me.cnama) && PPNC_ADMIN_TEAMS.indexOf(x.tim) < 0) throw new Error('Kamu tidak bisa menurunkan aksesmu sendiri.');
       // peserta: crew selalu ada di data peserta
       const pt = ppncRead_('peserta');
       let p = ppncPesFind_(pt.rows, hid, nama);
       if (!p && prev && hid === old) p = ppncCrewPes_(pt.rows, prev);
-      if (!p) { const same = pt.rows.filter(r => ppncKey_(r.hid) === hid); if (same.length === 1) p = same[0]; }
+      if (!p && !ct.rows.some(r => r !== prev && ppncKey_(r.hid) === hid)) { const same = pt.rows.filter(r => ppncKey_(r.hid) === hid); if (same.length === 1) p = same[0]; }
       if (p) { if (p.nama !== nama || String(p.level).toUpperCase() !== level) { p.nama = nama; p.level = level; ppncWriteRow_('peserta', pt.sh, p._row, p); } }
       else ppncAppend_('peserta', pt.sh, { hid: hid, nama: nama, level: level, pt: '', kota: '', hadir: false, waktu: '', jam: '', oleh: '' });
       const keepPin = prev && hid === old && !x.resetPin;
@@ -289,9 +298,9 @@ const PPNC_ACTIONS = {
   crewDel(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     const hid = ppncKey_(b.hid);
-    if (hid === me.hid) throw new Error('Tidak bisa menghapus dirimu sendiri.');
+    if (hid === me.hid && (!b.nama || ppncNm_(b.nama) === ppncNm_(me.cnama))) throw new Error('Tidak bisa menghapus dirimu sendiri.');
     return ppncLock_(() => {
-      const t = ppncRead_('crew'), c = t.rows.find(r => ppncKey_(r.hid) === hid);
+      const t = ppncRead_('crew'), c = ppncCrewFind_(t.rows, hid, b.nama);
       if (c) { t.sh.deleteRow(c._row); ppncBump_(); }
       return { data: ppncData_() };
     });

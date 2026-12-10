@@ -59,13 +59,14 @@
   try { db = JSON.parse(sessionStorage.getItem(DBK)); } catch (e) { }
   if (!db || !db.pes) { db = build(); try { sessionStorage.setItem(DBK, JSON.stringify(db)); } catch (e) { } }
   const save = () => { db.rev++; try { sessionStorage.setItem(DBK, JSON.stringify(db)); } catch (e) { } };
-  try { const as = sessionStorage.getItem(ASK); if (as) db.as = as; } catch (e) { }
+  try { const as = sessionStorage.getItem(ASK); if (as) { db.as = as; db.asN = sessionStorage.getItem(ASK + 'n') || ''; } } catch (e) { }
 
   const K = v => String(v == null ? '' : v).trim().toUpperCase();
   const ADMIN = ['Prodco', 'Director'], LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
   const REG = { 'Registration': ['SPV', 'WT'], 'Registrasi TAB': ['GET', 'MT', 'PT'], 'Help Desk': ['TAMU'] };
   const lvOf = v => { const l = K(v); return /^PT$|PRES/.test(l) ? 'PT' : /^MT$|MILL/.test(l) ? 'MT' : /^GE?T$|^G\.?E\.?T|GLOBAL/.test(l) ? 'GET' : /^WT$|WORLD/.test(l) ? 'WT' : /^SPV$|SUPERV/.test(l) ? 'SPV' : 'TAMU'; };
-  const meOf = hid => { const c = db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || !!REG[c.tim], lv: admin ? LEVELS.slice() : (REG[c.tim] || []), undo: ['Director', 'Help Desk'].includes(c.tim), peserta: admin || c.tim === 'Help Desk' }; };
+  const crewF = (hid, nama) => { const l = db.crew.filter(x => x.hid === K(hid)); if (nama) { const c = l.find(x => N(x.nama) === N(nama)); if (c) return c; } return l.length === 1 ? l[0] : null; };
+  const meOf = (hid, nama) => { const c = crewF(hid, nama) || db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, cnama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || !!REG[c.tim], lv: admin ? LEVELS.slice() : (REG[c.tim] || []), undo: ['Director', 'Help Desk'].includes(c.tim), peserta: admin || c.tim === 'Help Desk' }; };
   const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '' } });
   const need = (ok, msg) => { if (!ok) throw new Error(msg); };
   const N = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -78,11 +79,11 @@
   const crewP = c => findP(c.hid, c.nama) || findP(c.hid);
 
   const A = {
-    login(b) { need(meOf(b.hid), 'ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); db.as = K(b.hid); sessionStorage.setItem(ASK, db.as); return { token: 'demo' }; },
+    login(b) { const l = db.crew.filter(x => x.hid === K(b.hid)); need(l.length, 'ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); const c = crewF(b.hid, b.nama); if (!c) return { pick: l.map(x => x.nama) }; db.as = c.hid; db.asN = c.nama; sessionStorage.setItem(ASK, db.as); sessionStorage.setItem(ASK + 'n', c.nama); return { token: 'demo' }; },
     setPin(b) { return A.login(b); },
     logout() { return { ok: true }; },
-    boot() { return { me: meOf(db.as), data: data(), push: null }; },
-    sync(b) { return Number(b.rev) === db.rev ? { same: true, rev: db.rev, me: meOf(db.as) } : { me: meOf(db.as), data: data() }; },
+    boot() { return { me: meOf(db.as, db.asN), data: data(), push: null }; },
+    sync(b) { return Number(b.rev) === db.rev ? { same: true, rev: db.rev, me: meOf(db.as, db.asN) } : { me: meOf(db.as, db.asN), data: data() }; },
     checkin(b, me) { need(me.check, 'Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); need(me.lv.includes(lvOf(p.level)), ({ 'Registrasi TAB': 'Registrasi TAB hanya mengabsen PT, MT, dan GET.', 'Help Desk': 'Help Desk hanya mengabsen Tamu.' })[me.tim] || 'Registration hanya mengabsen SPV dan WT. PT, MT, GET diabsen Registrasi TAB; Tamu oleh Help Desk.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { ok: true, hid: p.hid, nama: p.nama, waktu: p.waktu, oleh: p.oleh }; },
     undo(b, me) { need(me.undo, 'Pembatalan hadir hanya oleh Director atau Help Desk.'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); Object.assign(p, { hadir: false, waktu: 0, oleh: '' }); save(); return { data: data() }; },
     pesertaSave(b, me) {
@@ -103,14 +104,15 @@
       need(me.admin, 'Hanya Director atau Prodco');
       const x = b.crew || {}, hid = K(x.hid), old = K(b.oldHid);
       need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(String(x.nama || '').trim(), 'Isi nama.'); need(LEVELS.includes(K(x.level)), 'Pilih level.');
-      need(hid === old || !db.crew.some(c => c.hid === hid), 'ID ini sudah terdaftar sebagai crew.');
-      const prevC = db.crew.find(c => c.hid === old), same = db.pes.filter(q => q.hid === hid);
+      const prevC = old ? crewF(old, b.oldNama) : null;
+      need(!db.crew.some(c => c !== prevC && c.hid === hid && N(c.nama) === N(x.nama)), x.nama + ' dengan ID ' + hid + ' sudah terdaftar sebagai crew.');
+      const same = db.pes.filter(q => q.hid === hid);
       const p = findP(hid, x.nama) || (prevC && hid === old ? crewP(prevC) : null) || (same.length === 1 ? same[0] : null); if (p) { p.nama = x.nama.trim(); p.level = K(x.level); } else db.pes.push({ hid, nama: x.nama.trim(), level: K(x.level), pt: '', kota: '', hadir: false, waktu: 0, oleh: '' });
       const row = { hid, nama: x.nama.trim(), tim: x.tim, pic: ADMIN.includes(x.tim) || !!x.pic, hp: String(x.hp || ''), pin: !x.resetPin && !!old };
-      const i = db.crew.findIndex(c => c.hid === old); if (i >= 0) db.crew[i] = row; else db.crew.push(row);
+      const i = db.crew.indexOf(prevC); if (i >= 0) db.crew[i] = row; else db.crew.push(row);
       save(); return { data: data() };
     },
-    crewDel(b, me) { need(me.admin, 'Hanya Director atau Prodco'); need(K(b.hid) !== me.hid, 'Tidak bisa menghapus dirimu sendiri.'); db.crew = db.crew.filter(c => c.hid !== K(b.hid)); save(); return { data: data() }; },
+    crewDel(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const c = crewF(b.hid, b.nama); need(c && c.nama !== me.cnama, 'Tidak bisa menghapus dirimu sendiri.'); db.crew = db.crew.filter(x => x !== c); save(); return { data: data() }; },
     importPeserta(b, me) {
       need(me.admin, 'Hanya Director atau Prodco');
       const rows = (b.rows || []).map(r => ({ hid: K(r.hid), nama: String(r.nama || '').trim(), level: K(r.level), pt: String(r.pt || '').trim(), kota: String(r.kota || '').trim() })).filter(r => r.hid && r.nama);

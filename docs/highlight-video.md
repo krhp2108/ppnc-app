@@ -9,7 +9,14 @@ Di laptop lab, pasang **Google Drive for Desktop** dengan akun Google pemilik Sh
 - Windows: `G:\My Drive\PPNC Video\`
 
 Isinya:
-- `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. **Hanya dibaca, jangan dihapus, dipindah, atau diganti namanya.**
+- `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. Jangan diganti namanya atau dipindah di Drive.
+- `Referensi/` berisi lampiran revisi dari tim Creative (video contoh konsep, lagu, foto, elemen).
+
+**Kosongkan Drive supaya tidak penuh** (keputusan pemilik, 10 Des 2026): Drive hanya tempat transit. Yang tetap tinggal di Drive hanya video Final (dan preview yang sedang tampil sampai digantikan).
+1. `Mentah/`: unduh tiap cuplikan ke `D:\ppnc-edit\mentah\dayN\` (ganti nama `dayN_HHMMSS.ext`, catat nama asli di `mentah\daftar_file.csv`). **Hapus dari Drive hanya setelah salinan lokal dicek** (ukuran byte sama dan `ffprobe` bisa membacanya).
+2. `Referensi/`: unduh ke `D:\ppnc-edit\referensi\creative\` (nama file sama), pelajari (tulis catatan konsep di `referensi\analisa\`), lalu hapus dari Drive setelah salinan lokal dicek.
+3. `Hasil/`: versi yang sudah digantikan dihapus (lihat di bawah).
+Menghapus lewat Drive for Desktop memindahkan file ke Sampah Drive; kuota baru benar-benar lega setelah Sampah dikosongkan (otomatis 30 hari, atau dikosongkan manual oleh pemilik).
 - `Hasil/` berisi video jadi. Tab Video aplikasi hanya menampilkan **satu** video, tahap tertinggi yang ada, jadi nama file menentukan tahapnya:
   1. `Highlight PPNC Hari 1 (preview).mp4` (malam hari 1),
   2. `Highlight PPNC Hari 1+2 (preview).mp4` (malam hari 2; nama yang berisi "Hari 2", "Hari 1+2", "Hari 1 & 2", atau "Day 1-2" juga dihitung tahap ini),
