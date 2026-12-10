@@ -4,3 +4,7 @@ node_modules/
 dev/.data.json
 .DS_Store
 dev/.drive/
+
+# paket opening untuk dibawa ke laptop lain (dibuat ulang dari docs/opening, berisi video besar)
+docs/opening/Opening PPNC/
+docs/opening/Opening PPNC.zip
