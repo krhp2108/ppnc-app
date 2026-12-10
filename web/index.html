@@ -453,7 +453,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-2</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-3</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -863,14 +863,11 @@ function renderRem(){
   el.innerHTML=`<div class="rn">${due.left}<small>menit</small></div><div><b>${esc(due.x.acara)} selesai pukul ${hmTxt(due.e)}</b><small>${due.nx?'Berikutnya '+esc(due.nx.mulai)+' · '+esc(due.nx.acara):'Sesi terakhir di rundown'}</small></div>`;
   const ak='ppnc-al-'+ymd(d)+'-'+due.x.id+'-'+due.e;if(!ls.get(ak,0)){ls.set(ak,1);showAlarm(due)}
 }
-/* alarm: layar penuh + bunyi + getar saat aplikasi terbuka (sekali per sesi) */
-let alCtx=null,alT=0;
-const alUnlock=()=>{try{alCtx=alCtx||new (window.AudioContext||window.webkitAudioContext)();if(alCtx.state==='suspended')alCtx.resume()}catch(e){}};
-['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,alUnlock,{passive:true}));
-function alBeep(){if(!alCtx)return;const t0=alCtx.currentTime;for(let i=0;i<4;i++){const o=alCtx.createOscillator(),g=alCtx.createGain();o.type='square';o.frequency.value=i%2?880:1320;g.gain.setValueAtTime(.0001,t0+i*.22);g.gain.exponentialRampToValueAtTime(.35,t0+i*.22+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.22+.18);o.connect(g).connect(alCtx.destination);o.start(t0+i*.22);o.stop(t0+i*.22+.2)}}
+/* alarm: layar penuh + getar (getar jalan di Android; iPhone tidak mengizinkan aplikasi web bergetar) */
+let alT=0;
 function showAlarm(due){$('#alM').textContent=due.left;$('#alT').textContent=due.x.acara+' selesai pukul '+hmTxt(due.e);$('#alN').textContent=due.nx?'Berikutnya '+due.nx.mulai+' · '+due.nx.acara:'Sesi terakhir di rundown';$('#alarm').hidden=false;
-  let n=0;clearInterval(alT);const ring=()=>{alBeep();try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}if(++n>=15)clearInterval(alT)};ring();alT=setInterval(ring,2000)}
-$('#alOk').addEventListener('click',()=>{clearInterval(alT);$('#alarm').hidden=true});
+  let n=0;clearInterval(alT);const buzz=()=>{try{navigator.vibrate&&navigator.vibrate([600,200,600,200,600])}catch(e){}if(++n>=10)clearInterval(alT)};buzz();alT=setInterval(buzz,3000)}
+$('#alOk').addEventListener('click',()=>{clearInterval(alT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('#alarm').hidden=true});
 setInterval(()=>{if(!$('#app').hidden&&S.me)renderRem()},20000);
 
 /* ---- render & live sync ---- */
