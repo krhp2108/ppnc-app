@@ -8,8 +8,8 @@
 const PPNC_ADMIN_TEAMS = ['Prodco', 'Director'];
 const PPNC_TEAMS = ['Prodco', 'Director', 'Security', 'Usher', 'Registration', 'Registrasi TAB', 'Multimedia', 'Help Desk', 'Creative'];
 const PPNC_PIC_TEAMS = ['Security', 'Usher', 'Registration', 'Registrasi TAB'];
-/* Registration (general) mengabsen SPV, WT, Tamu; Registrasi TAB mengabsen GET, MT, PT; Prodco & Director semua. */
-const PPNC_REG_LV = { 'Registration': ['SPV', 'WT', 'TAMU'], 'Registrasi TAB': ['GET', 'MT', 'PT'] };
+/* Registration (general) mengabsen SPV, WT; Registrasi TAB mengabsen GET, MT, PT; Help Desk mengabsen Tamu; Prodco & Director semua. */
+const PPNC_REG_LV = { 'Registration': ['SPV', 'WT'], 'Registrasi TAB': ['GET', 'MT', 'PT'], 'Help Desk': ['TAMU'] };
 const PPNC_UNDO_TEAMS = ['Director', 'Help Desk'];
 const PPNC_LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
 function ppncLvOf_(v) {
@@ -133,8 +133,8 @@ function ppncLimit_(hid) {
   return () => c.put(k, String(n + 1), 600);
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
-const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Director atau Prodco'); };
-const ppncNeedLv_ = (me, p) => { if (me.lv.indexOf(ppncLvOf_(p.level)) < 0) throw new Error(me.tim === 'Registrasi TAB' ? 'Registrasi TAB hanya mengabsen PT, MT, dan GET.' : 'Registration hanya mengabsen SPV, WT, dan Tamu. PT, MT, GET diabsen Registrasi TAB.'); };
+const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
+const ppncNeedLv_ = (me, p) => { if (me.lv.indexOf(ppncLvOf_(p.level)) < 0) throw new Error(({ 'Registrasi TAB': 'Registrasi TAB hanya mengabsen PT, MT, dan GET.', 'Help Desk': 'Help Desk hanya mengabsen Tamu.' })[me.tim] || 'Registration hanya mengabsen SPV dan WT. PT, MT, GET diabsen Registrasi TAB; Tamu oleh Help Desk.'); };
 const ppncNeedPeserta_ = me => { if (!me.peserta) throw new Error('Hanya tim Help Desk, Director atau Prodco'); };
 function ppncLock_(fn) {
   const l = LockService.getScriptLock(); l.waitLock(20000);
@@ -217,7 +217,7 @@ const PPNC_ACTIONS = {
         p.hadir = true; p.waktu = now.getTime(); p.jam = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm:ss'); p.oleh = me.nama;
         ppncWriteRow_('peserta', t.sh, p._row, p); ppncBump_();
       }
-      return { data: ppncData_() };
+      return { ok: true, hid: ppncKey_(p.hid), nama: String(p.nama), waktu: Number(p.waktu) || 0, oleh: String(p.oleh || '') };
     });
   },
 

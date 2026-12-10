@@ -25,7 +25,7 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 ## Hak akses di aplikasi
 
 - Prodco & Director: semua fitur (kelola crew, reset PIN, upload peserta, jam mulai, rundown, ekspor/reset).
-- Registration (general): check-in peserta SPV, WT, Tamu. Registrasi TAB: check-in PT, MT, GET. Prodco & Director: semua level.
+- Registration (general): check-in SPV, WT. Registrasi TAB: check-in PT, MT, GET. Help Desk: check-in Tamu. Prodco & Director: semua level. Riwayat check-in ikut level tim itu (Prodco, Director, Help Desk melihat semua).
 - Membatalkan check-in: hanya Director dan Help Desk.
 - Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.

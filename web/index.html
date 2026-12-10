@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=4"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=5"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -256,7 +256,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
     <div id="detail"></div>
     <p class="hint" id="startInfo" style="margin-top:10px"></p>
   </div>
-  <div class="gl lock" id="lockNote" hidden>Kamu bisa mencari, menambah, dan mengedit data peserta. Tombol “Tandai hadir” hanya untuk tim Registration, Registrasi TAB, Director dan Prodco.</div>
+  <div class="gl lock" id="lockNote" hidden>Kamu bisa mencari, menambah, dan mengedit data peserta. Tombol “Tandai hadir” hanya untuk tim Registration, Registrasi TAB, Director dan Prodco (Help Desk untuk Tamu).</div>
   <h2 class="sec">Riwayat check-in</h2>
   <p class="hint" style="margin:-6px 4px 0">Peserta yang sudah hadir, terbaru di atas.</p>
   <div class="gl" id="recent"></div>
@@ -268,6 +268,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 .tools input{flex:1 1 180px;margin:0}
 .cap{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:700 14px Sora,system-ui;box-shadow:0 6px 16px var(--sh);white-space:nowrap}
 .cap.sm{min-height:30px;padding:0 11px;border-radius:99px;font-size:12px;box-shadow:0 3px 10px var(--sh)}
+#cq{min-height:34px;height:34px;padding:0 14px;border-radius:99px;font-size:14px}.tools:has(#cq){align-items:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .chips button{flex:none;min-height:36px;border-radius:99px;font:600 13px system-ui;padding:0 14px;border:1px solid var(--gb);background:var(--gl)}
 .chips button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
@@ -283,7 +284,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 .idc .row2{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px}
 .idc .h{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#14935a;color:#fff}
 .idc .h.no{background:transparent;color:inherit;opacity:.6;font-weight:600;padding:0}
-.idc button{min-height:32px;padding:0 10px;font-size:12px;border-radius:9px;background:transparent;color:inherit;border:1px solid currentColor}
+.idc button{min-height:26px;padding:0 11px;font-size:12px;border-radius:99px;background:transparent;color:inherit;border:1px solid currentColor}
 .adm{display:grid;gap:10px}
 .adm h3{font-size:17px}
 .drop{border:2px dashed var(--ln);border-radius:14px;padding:12px 14px}
@@ -323,7 +324,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 </style>
 <section id="v-rundown" style="display:grid;gap:12px" hidden>
   <div class="gl now" id="rdNow"></div>
-  <div class="tools" style="justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Rundown acara</h2><button class="cap" id="addRd" hidden>+ Tambah acara</button></div>
+  <div class="tools" style="justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Rundown acara</h2><button class="cap sm" id="addRd" hidden>+ Tambah acara</button></div>
   <div class="chips" id="rdDays"></div>
   <div class="tl" id="rdList"></div>
 </section>
@@ -372,7 +373,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 </section>
 
 <section id="v-crew" style="display:grid;gap:12px" hidden>
-  <div class="tools"><input id="cq" type="search" placeholder="Cari crew…" aria-label="Cari crew"><button class="cap" id="addCrew" hidden>+ Tambah crew</button></div>
+  <div class="tools"><input id="cq" type="search" placeholder="Cari crew…" aria-label="Cari crew"><button class="cap sm" id="addCrew" hidden>+ Tambah crew</button></div>
   <div id="crewlist"></div>
 </section>
 </main>
@@ -491,7 +492,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-16</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-17</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -548,6 +549,9 @@ const S={pes:new Map(),byHid:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''
 const TK=window.PPNC_DEMO?'ppnc-demo-token':'ppnc-token';let token=ls.get(TK,'');
 const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta),canUndo=u=>!!(u&&u.undo);
 const canLv=(u,p)=>canCheck(u)&&(u.admin||(u.lv||[]).includes(lvOf(p.level)||'TAMU'));
+const whoLv=p=>{const l=lvOf(p.level)||'TAMU';return['PT','MT','GET'].includes(l)?'Registrasi TAB':l==='TAMU'?'Help Desk':'Registration'};
+/* riwayat: Registration hanya levelnya sendiri; Prodco, Director, Help Desk semua */
+const seesAll=u=>!!(u&&(u.admin||u.tim==='Help Desk'));
 /* nama tampil: Kapital Di Depan */
 const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s\-'.(\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 /* satu ID Herbalife bisa dipakai suami-istri: tiap orang punya k sendiri ("ID", "ID#2", …) */
@@ -649,8 +653,8 @@ function renderCheckin(){qPaint();
       <div><span class="k">Nama</span><div class="nmv">${esc(p.nama)}</div>${cr?`<span class="crewtag" style="--tc:${team(cr.tim).c==='#ffffff'?'#555':team(cr.tim).c};margin-top:6px">Crew · ${esc(roleTxt(cr))}</span>`:''}</div>
       <div class="two"><div><span class="k">Level</span><b>${esc(lvName(p.level))}</b></div><div><span class="k">Upline Presidents Team</span><b>${esc(p.pt||'—')}</b></div></div>
       <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(pk)}">Edit data</button>`:''}</div>
-      ${p.hadir?`<div class="okb">✓ Sudah hadir</div><div class="stamp"><span class="k">${pending.has(pk)?'Mengabsen…':'Hadir pukul'}</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(tc(p.oleh)):''}</small></span>${canUndo(u)&&!pending.has(pk)?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
-        :canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}">Tandai hadir</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?(['PT','MT','GET'].includes(lvOf(p.level))?' · diabsen tim Registrasi TAB':' · diabsen tim Registration'):''}</div>`}
+      ${p.hadir?`<div class="okb">✓ Sudah hadir</div><div class="stamp"><span class="k">Hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(tc(p.oleh)):''}</small></span>${canUndo(u)?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
+        :canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Mengabsen…':'Tandai hadir'}</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?' · diabsen tim '+whoLv(p):''}</div>`}
     </div>`}).join('')+(grp.length<all?`<button class="cap" style="margin-top:10px" data-pick="" data-hid="${esc(k)}">Lihat semua (${all} orang dengan ID ini)</button>`:'')+(cp?`<button class="undo" style="margin-top:12px" data-padd="${esc(grp[0].hid)}">+ Pasangan dengan ID ini</button>`:'');
   }else if(q.length>=2){
     const hits=[];for(const x of S.pes.values()){const id=norm(x.hid),n=norm(x.nama);const sc=id.startsWith(q)?1:id.includes(q)?2:n.startsWith(q)?3:n.includes(q)?4:-1;if(sc>=0)hits.push([sc,x])}
@@ -658,7 +662,7 @@ function renderCheckin(){qPaint();
     sg=hits.length?hits.slice(0,6).map(([,x])=>`<button class="sg" data-pick="${esc(x.k)}"><span><b>${hl(x.nama,q)}</b><br><small>${hl(x.hid,q)} · ${esc(lvOf(x.level)||x.level||'')}</small></span><small>${x.hadir?'✓ '+esc(fmtT(x.waktu)):''}</small></button>`).join(''):`<div class="nf" role="alert"><b>${esc(/[0-9]/.test(raw)?'ID '+raw.toUpperCase():'“'+raw+'”')} belum terdaftar di PPNC</b><small>${cp?'Cek lagi penulisan ID-nya. Kalau sudah benar, daftarkan pesertanya di sini.':'Cek lagi penulisan ID-nya. Kalau sudah benar, arahkan peserta ke panitia <b>Help Desk</b>.'}</small>${cp?`<button class="bt" style="margin-top:10px" data-padd="${esc(raw)}">+ Daftarkan peserta</button>`:''}</div>`;
   }
   $('#sugg').innerHTML=sg;$('#detail').innerHTML=det;
-  const rec=[...S.pes.values()].filter(x=>x.hadir).sort((a,b)=>b.waktu-a.waktu);
+  const rec=[...S.pes.values()].filter(x=>x.hadir&&(seesAll(u)||(u.lv||[]).includes(lvOf(x.level)||'TAMU'))).sort((a,b)=>b.waktu-a.waktu);
   $('#recent').innerHTML=rec.length?rec.slice(0,40).map(x=>`<div class="rk"><img class="pn" src="${pinOf(lvOf(x.level)||'TAMU')}" alt="${esc(lvOf(x.level)||'Tamu')}" width="44" height="38" loading="lazy"><div><b>${esc(tc(x.nama))}</b><small>${esc(x.hid)}${x.oleh?' · oleh '+esc(tc(x.oleh)):''}</small></div><div class="tm"><b>${esc(fmtS(x.waktu))}</b><br>${lateTag(x.waktu)}</div></div>`).join('')+(rec.length>40?`<p class="hint" style="margin-top:8px">+${rec.length-40} lainnya</p>`:''):'<p class="hint">Belum ada yang check-in.</p>';
 }
 $('#q').addEventListener('input',()=>{sureUndo='';selK='';renderCheckin()});$('#q').addEventListener('scroll',qPaint);
@@ -851,10 +855,11 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const u=me();
   if(t.dataset.in&&canCheck(u)){const k=t.dataset.in,p0=S.pes.get(k);if(!p0||pending.has(k)||p0.hadir)return;
     // tampil hadir seketika; server menyimpan di belakang, dibatalkan lagi kalau gagal
-    pending.add(k);Object.assign(p0,{hadir:true,waktu:Date.now(),oleh:u.nama});render();
-    try{await call('checkin',{hid:p0.hid,nama:p0.nama,k});const p=pesOf(p0.hid,p0.nama);if(p&&p.hadir)toast('✓ '+tc(p.nama)+' hadir '+fmtS(p.waktu))}
-    catch(x){const p=S.pes.get(k);if(p&&p.oleh===u.nama)Object.assign(p,{hadir:false,waktu:0,oleh:''});toast(x.message)}
-    pending.delete(k);render()}
+    pending.add(k);renderCheckin();
+    try{const r=await call('checkin',{hid:p0.hid,nama:p0.nama,k});const p=S.pes.get(k)||pesOf(p0.hid,p0.nama);
+      if(p&&r&&r.ok)Object.assign(p,{hadir:true,waktu:r.waktu,oleh:r.oleh});if(p&&p.hadir)toast('✓ '+tc(p.nama)+' hadir '+fmtS(p.waktu))}
+    catch(x){toast('Gagal mengabsen: '+x.message)}
+    pending.delete(k);render();setTimeout(sync,300)}
   else if(t.dataset.undo&&canUndo(u)){const k=t.dataset.undo;if(sureUndo!==k){sureUndo=k;renderCheckin();return}sureUndo='';
     const p0=S.pes.get(k);if(!p0)return;try{await act(t,()=>call('undo',{hid:p0.hid,nama:p0.nama,k}),'Check-in dibatalkan')}catch(x){}}
   else if(t.dataset.pick!==undefined){const p=S.pes.get(t.dataset.pick);selK=p?p.k:'';$('#q').value=p?p.hid:(t.dataset.hid||'');sureUndo='';renderCheckin()}
