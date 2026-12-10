@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storyboard video aplikasi crew PPNC</title>
+<meta name="claude:search" content="Storyboard lengkap video motion vertikal yang menjelaskan cara memakai aplikasi crew PPNC Indonesia. Tiap adegan punya bingkai 9:16 dengan teks layar dan tangkapan layar aplikasi di dalam mockup HP, plus waktu, gerakan, suara, dan catatan produksi. Berlatar gelap merah anggur seperti layar pembuka PPNC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  production sheet for a crew tutorial: clear, confident, a little cinematic
+   IDEA   a film storyboard: numbered 9:16 frames beside their shot notes
+   PICTURE each frame is a live mini-render of the scene: dark wine stage, caption, phone with the real app
+   COLOUR and TYPE  wine-black stage, PPNC red #e8213f, signal green #2ee07a (as in the loop); Montserrat 800 + Inter
+   LAYOUT  intro band with the concept, then a timeline of scene rows: frame left, notes right; stacks on phones */
+:root{color-scheme:dark;--bg:#0c0608;--card:#16090d;--line:#3a1a22;--ink:#f6eef0;--mute:#b9a3a9;--red:#e8213f;--green:#2ee07a;--gold:#f3c969}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+.hero p{color:var(--mute);max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:22px}
+.facts div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.facts b{display:block;font-family:Montserrat;font-size:18px}.facts span{color:var(--mute);font-size:13px}
+.trio{display:flex;gap:12px;justify-content:center}.trio .fr{width:min(31%,190px)}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin:6px 0 14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.box h3{font-size:17px;margin-bottom:6px}.box p,.box li{color:var(--mute);font-size:15px}.box ul{margin:0;padding-left:18px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;background:var(--card)}
+nav.scroll a:focus-visible,nav.scroll a:hover{border-color:var(--red)}
+.act{margin-top:34px;display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding-top:22px}
+.act h2{margin:0}.act span{color:var(--mute);font-size:14px}
+.sc{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;padding:18px 0;border-bottom:1px solid #22101500}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px}
+.no{font-family:Montserrat;font-weight:800;font-size:28px;color:var(--red)}
+.tc{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);font-weight:600}
+.dur{color:var(--mute);font-size:14px;white-space:nowrap}
+.sc h3{font-size:21px;font-weight:800;margin-bottom:10px}
+dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 14px;margin:0}
+dt{color:var(--mute);font-size:14px;padding-top:2px}dd{margin:0;font-size:15.5px}
+dd q{color:#fff;font-weight:600;quotes:"“" "”"}
+.note{margin-top:10px;font-size:14px;color:var(--gold)}
+/* ---- the 9:16 frame ---- */
+.fr{aspect-ratio:9/16;border-radius:14px;overflow:hidden;position:relative;container-type:inline-size;
+  background:radial-gradient(60% 40% at 18% 8%,#ff3d5a55,transparent 70%),radial-gradient(55% 38% at 88% 14%,#2ee07a33,transparent 70%),radial-gradient(90% 60% at 50% 110%,#5a0f1d,transparent 70%),#0d0507;
+  box-shadow:0 14px 40px #000a,inset 0 0 0 1px #ffffff14}
+.fr .ey{position:absolute;top:7cqw;left:0;right:0;text-align:center;font:700 3.6cqw/1 Montserrat;letter-spacing:.32em;color:#ff8597}
+.fr .hd{position:absolute;top:12cqw;left:6cqw;right:6cqw;text-align:center;font:800 7.6cqw/1.12 Montserrat;color:#fff}
+.fr .hd em{font-style:normal;color:#ff4d68}.fr .hd i{font-style:normal;color:var(--green)}
+.fr .sb{position:absolute;top:31cqw;left:8cqw;right:8cqw;text-align:center;font:500 3.8cqw/1.35 Inter;color:#e7cfd4}
+.ph{position:absolute;left:19cqw;right:19cqw;top:42cqw;aspect-ratio:390/844;border-radius:7cqw;border:1.4cqw solid #1b1b1f;overflow:hidden;background:#fff;box-shadow:0 4cqw 10cqw #000c,0 0 0 .5cqw #444}
+.ph img{width:100%;display:block}
+.hl{position:absolute;border:.8cqw solid var(--green);border-radius:3cqw;box-shadow:0 0 4cqw #2ee07a99}
+.chips{position:absolute;left:8cqw;right:8cqw;top:46cqw;display:grid;gap:3cqw}
+.chips div{background:#ffffff10;border:1px solid #ffffff22;border-radius:3cqw;padding:3cqw 4cqw;font:700 3.9cqw/1.2 Montserrat;color:#fff;display:flex;gap:3cqw;align-items:center}
+.chips div::before{content:"";flex:none;width:3cqw;height:3cqw;border-radius:50%;background:var(--c,#ff4d68);box-shadow:0 0 3cqw var(--c,#ff4d68)}
+.stamp{position:absolute;left:50%;top:132cqw;transform:translateX(-50%) rotate(-6deg);background:#e8213f;color:#fff;font:800 6cqw/1 Montserrat;padding:3cqw 5cqw;border-radius:2.4cqw;white-space:nowrap}
+.big{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;transform:scale(1.18)}
+.toast{position:absolute;left:8cqw;right:8cqw;border-radius:4cqw;background:#ffffffe8;color:#111;padding:3.4cqw 4cqw;font:600 3.5cqw/1.3 Inter;box-shadow:0 3cqw 8cqw #000a}
+.toast b{display:block;font:800 3.6cqw Montserrat}
+.app{position:absolute;left:50%;top:60cqw;width:24cqw;height:24cqw;margin-left:-12cqw;border-radius:6cqw;background:linear-gradient(160deg,#ff4d68,#b30d28);display:grid;place-items:center;font:800 6.4cqw Montserrat;color:#fff;box-shadow:0 0 10cqw #ff3d5a88}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.tbl{position:absolute;left:6cqw;right:6cqw;top:44cqw;display:grid;gap:2.4cqw}
+.tbl div{background:#ffffff0e;border-radius:3cqw;padding:2.8cqw 3.6cqw;font:600 3.3cqw/1.3 Inter;color:#e7cfd4}.tbl b{display:block;color:#fff;font:800 3.8cqw Montserrat}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.sc{grid-template-columns:150px minmax(0,1fr);gap:14px}.sc h3{font-size:18px}}
+@media(max-width:520px){.sc{grid-template-columns:1fr}.sc .fr{width:min(62vw,240px)}dl{grid-template-columns:1fr}dt{padding-top:6px}}
+@media(prefers-reduced-motion:no-preference){.fr{transition:transform .3s}.fr:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div>
+    <h1>Video panduan aplikasi crew PPNC: storyboard lengkap</h1>
+    <p>Video motion vertikal yang mengajak seluruh crew pindah ke aplikasi PPNC: kenapa pakai aplikasi, cara pasang dan masuk, lalu tiap fitur sesuai tugas tim. Gayanya mengikuti video referensi (judul besar, label kecil di atas, aplikasi asli di dalam HP, sorotan dan notifikasi yang muncul), tapi dengan warna dan logo PPNC dari layar pembuka.</p>
+    <div class="facts">
+      <div><b>±4 menit 15 dtk</b><span>23 adegan, 7 bagian</span></div>
+      <div><b>1080 × 1920</b><span>9:16, 30 fps, MP4</span></div>
+      <div><b>Musik + efek</b><span>tanpa narasi, teks di layar</span></div>
+      <div><b>Data contoh</b><span>direkam dari mode demo</span></div>
+    </div>
+  </div>
+  <div class="trio" aria-hidden="true" id="heroFrames"></div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="cols">
+    <div class="box"><h3>Untuk siapa</h3><p>Semua crew PPNC. Bagian umum (pasang, masuk, Beranda, Rundown, Video) berlaku untuk semua. Bagian Check-in untuk Registration dan Help Desk. Bagian akhir untuk Prodco dan Director.</p></div>
+    <div class="box"><h3>Gaya visual</h3><ul><li>Latar gelap merah anggur dengan cahaya merah dan hijau, sama dengan layar loop PPNC.</li><li>Label kecil berjarak lebar di atas, judul Montserrat tebal, satu kata kunci berwarna.</li><li>Aplikasi asli di dalam bingkai HP, dengan zoom pelan, sorotan hijau, dan ketukan jari.</li></ul></div>
+    <div class="box"><h3>Gerak dan suara</h3><ul><li>Pergantian adegan: geser halus ke atas, sekitar 0,4 detik.</li><li>Kartu dan poin muncul satu per satu.</li><li>Musik instrumental yang semangat tapi tenang, ditambah bunyi klik, whoosh, dan notifikasi.</li><li>Pembuka dan penutup memakai logo dan suara intro PPNC.</li></ul></div>
+    <div class="box"><h3>Cara produksi</h3><ul><li>Layar aplikasi direkam dari mode demo (<code>?demo</code>), jadi tidak ada data peserta asli yang tampil.</li><li>Adegan dirender di HTML lalu dijadikan MP4, cara yang sama dengan layar loop PPNC.</li><li>Layar iPhone (Layar Utama, notifikasi) dibuat ulang sebagai mockup.</li></ul></div>
+  </div>
+  <nav class="scroll" id="toc" style="margin-top:26px" aria-label="Bagian"></nav>
+</section>
+
+<main class="band" style="padding-top:0" id="sb"></main>
+
+<section class="band">
+  <h2>Hak akses yang ditampilkan di adegan 22</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tim</th><th>Yang bisa dilakukan</th></tr></thead>
+    <tbody>
+      <tr><td>Semua crew</td><td>Melihat Beranda, Rundown, dan Crew; download video highlight; menyalakan pengingat rundown</td></tr>
+      <tr><td>Registration, Registrasi TAB</td><td>Check-in peserta (tombol Tandai hadir)</td></tr>
+      <tr><td>Help Desk</td><td>Menambah dan mengedit peserta, check-in Tamu, membatalkan hadir</td></tr>
+      <tr><td>Creative</td><td>Upload cuplikan, mengirim revisi, ACC video final</td></tr>
+      <tr><td>Prodco, Director</td><td>Semua fitur: kelola crew, reset PIN, data peserta (upload, ekspor, reset), rundown</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="band">
+  <h2>Yang perlu kamu putuskan sebelum produksi</h2>
+  <div class="cols">
+    <div class="box"><h3>1. Daftar masalah di adegan 3</h3><p>Isinya masih usulan berdasarkan cara kerja crew pada umumnya. Ganti dengan masalah yang benar-benar dialami tim PPNC.</p></div>
+    <div class="box"><h3>2. Cara crew dapat link</h3><p>Adegan 23 menulis “Minta link dari PIC tim masing-masing”. Kalau link dibagikan lewat grup WA atau QR di briefing, tulisannya kuganti.</p></div>
+    <div class="box"><h3>3. Narasi suara</h3><p>Referensinya hanya musik dan teks. Kalau mau ada suara narator, aku bisa buatkan naskah dan suaranya.</p></div>
+    <div class="box"><h3>4. Panjang video</h3><p>Versi lengkap sekitar 4 menit. Bisa juga dibuat versi pendek 60 detik untuk story atau status WA.</p></div>
+  </div>
+</section>
+<footer class="band">Tangkapan layar diambil dari mode demo aplikasi versi 2026.12.10 dengan data contoh. Jam dan angka di video akhir mengikuti hasil rekaman.</footer>
+
+<script>
+{
+const S=[
+ {act:'Pembuka',id:'pembuka',sum:'Logo PPNC dan nama aplikasi'},
+ {t:'0:00',d:7,f:{big:'img/intro.jpg'},h:'Logo PPNC masuk',txt:'(tanpa teks)',vis:'Potongan intro 3D PPNC: huruf PPNC close-up, komet merah dan hijau berputar lalu membentuk cincin.',mov:'Kamera mundur pelan sampai logo terpasang di tengah.',snd:'“jeng… JENG” dari suara intro PPNC.'},
+ {t:'0:07',d:6,f:{big:'img/logo.jpg',ey:'',hd:'',sb:''},h:'Nama aplikasi',txt:'<q>PPNC Crew App</q> · <q>Aplikasi crew PPNC Indonesia</q>',vis:'Di bawah logo muncul nama aplikasi, lalu kapsul merah kecil “Cara baru kerja crew”.',mov:'Teks naik dan memudar masuk satu per satu.',snd:'Musik utama mulai pelan.'},
+ {act:'Kenapa aplikasi',id:'kenapa',sum:'Masalah lama dan jawabannya'},
+ {t:'0:13',d:18,f:{ey:'DULU',hd:'Satu acara, <em>banyak urusan</em>',chips:[['Absen peserta di kertas dan spreadsheet'],['Rundown dikirim ulang di grup WA'],['Cuplikan video tercecer di banyak HP'],['Siapa sudah datang? Tanya satu-satu']],stamp:'TIDAK EFISIEN ✕'},h:'Masalah yang dialami crew',txt:'<q>Satu acara, banyak urusan</q> lalu empat poin masalah, ditutup cap <q>TIDAK EFISIEN</q>.',vis:'Empat kartu masalah dengan titik merah. Di belakangnya foto suasana registrasi yang ramai, gelap dan kabur.',mov:'Kartu muncul satu per satu tiap 2 detik, lalu cap merah dihentak miring.',snd:'Bunyi “tok” tiap kartu, hentakan saat cap.',note:'Usulan: ganti dengan masalah nyata tim PPNC.'},
+ {t:'0:31',d:15,f:{ey:'KARENA ITU',hd:'Semua pindah ke <i>satu aplikasi</i>',app:1,chips:[['Check-in langsung dari HP','#2ee07a'],['Rundown selalu terbaru','#2ee07a'],['Video highlight di satu tempat','#2ee07a'],['Akses sesuai tugas tim','#2ee07a']],top:92},h:'Jawabannya: satu aplikasi',txt:'<q>Semua pindah ke satu aplikasi</q> + empat poin hijau + <q>Tersambung ke Google Sheet PPNC</q>.',vis:'Ikon aplikasi PPNC menyala di tengah, empat poin hijau muncul di bawahnya.',mov:'Ikon membesar dengan pantulan cahaya, poin muncul bergantian.',snd:'Whoosh naik, musik masuk ke bagian utama.'},
+ {act:'Mulai pakai',id:'mulai',sum:'Pasang, masuk, buat PIN'},
+ {t:'0:46',d:12,f:{ey:'LANGKAH 1',hd:'Buka link, <em>pasang ke Layar Utama</em>',sb:'iPhone: Bagikan → Tambah ke Layar Utama<br>Android: menu ⋮ → Instal aplikasi',app:1},h:'Pasang aplikasi',txt:'<q>Buka link, pasang ke Layar Utama</q> + petunjuk iPhone dan Android.',vis:'Mockup HP: Safari terbuka, menu Bagikan, lalu ikon PPNC jatuh ke Layar Utama. Dua langkah kecil di bawah untuk iPhone dan Android.',mov:'Jari mengetuk Bagikan, lalu ikon terbang ke grid ikon.',snd:'Klik, lalu “pop” saat ikon mendarat.',note:'Direkam ulang sebagai mockup, karena butuh layar iPhone asli.'},
+ {t:'0:58',d:12,f:{ey:'LANGKAH 2',hd:'Masuk pakai <em>ID Herbalife</em>',sb:'ID yang sudah didaftarkan sebagai crew',img:'login',hl:[7,50,86,9]},h:'Login',txt:'<q>Masuk pakai ID Herbalife</q> · <q>ID yang sudah didaftarkan sebagai crew</q>.',vis:'Layar Masuk crew. Kolom ID Herbalife disorot hijau, lalu ID diketik.',mov:'Zoom pelan ke kolom ID, ketikan muncul huruf demi huruf.',snd:'Bunyi ketikan halus.'},
+ {t:'1:10',d:12,f:{ey:'LOGIN PERTAMA',hd:'Buat PIN, <em>jangan dibagikan</em>',sb:'4–6 angka, ketik dua kali',img:'login',hl:[7,61,86,9]},h:'Buat PIN',txt:'<q>Buat PIN, jangan dibagikan</q> · <q>4–6 angka, ketik dua kali</q>, lalu ikon gembok.',vis:'Layar “Buat PIN baru” dengan dua kolom PIN. Gembok kecil muncul di samping judul.',mov:'Titik PIN terisi satu per satu, lalu gembok mengunci.',snd:'Klik kecil tiap angka, “klik” gembok.',note:'Layar Buat PIN direkam dari aplikasi asli dengan akun uji.'},
+ {act:'Fitur untuk semua crew',id:'semua',sum:'Beranda, Rundown, notifikasi, Video'},
+ {t:'1:22',d:12,f:{ey:'BERANDA',hd:'Kehadiran peserta <i>langsung terlihat</i>',img:'beranda',hl:[3,10,94,31]},h:'Beranda: angka kehadiran',txt:'<q>Kehadiran peserta langsung terlihat</q>.',vis:'Kartu “Peserta sudah hadir”: angka 191 / 321, persen kehadiran, belum datang, crew bertugas.',mov:'Angka menghitung naik dari 0, bilah merah memanjang.',snd:'Tik-tik cepat mengikuti angka.'},
+ {t:'1:34',d:10,f:{ey:'BERANDA',hd:'Rekap <em>per level</em>',sb:'pakai pin level Herbalife',img:'beranda2',hl:[3,13,94,70]},h:'Beranda: peserta per level',txt:'<q>Rekap per level</q> · <q>pakai pin level Herbalife</q>.',vis:'Kartu per level dengan pin Presidents Team, Millionaire Team, dan seterusnya.',mov:'Layar menggulir pelan, pin berkilau bergantian.',snd:'Kilau halus.'},
+ {t:'1:44',d:13,f:{ey:'RUNDOWN',hd:'Rundown per hari, <i>selalu terbaru</i>',img:'rundown',hl:[2,42,96,8]},h:'Rundown',txt:'<q>Rundown per hari, selalu terbaru</q>.',vis:'Tab Rundown: judul acara yang sedang berjalan, pilihan hari, daftar sesi dengan jam dan PIC.',mov:'Jari mengetuk tab hari, daftar berganti, layar menggulir.',snd:'Klik tab.'},
+ {t:'1:57',d:11,f:{ey:'NOTIFIKASI',hd:'Diingatkan <em>15 menit</em> sebelum sesi selesai',toast:['PPNC · Pengingat rundown','Sesi 2 · Kepemimpinan selesai 15 menit lagi'],img:'rundown2'},h:'Pengingat rundown',txt:'<q>Diingatkan 15 menit sebelum sesi selesai</q> + catatan kecil <q>iPhone: pasang ke Layar Utama dulu</q>.',vis:'Notifikasi muncul dari atas di atas layar rundown, HP sedikit bergetar.',mov:'Notifikasi turun memantul, HP bergoyang dua kali.',snd:'Bunyi notifikasi dan getar.',note:'Cara menyalakan: Pengaturan → Pengingat rundown.'},
+ {t:'2:08',d:12,f:{ey:'VIDEO',hd:'Video highlight, <i>semua crew bisa download</i>',img:'video',hl:[5,68,43,8]},h:'Video highlight',txt:'<q>Video highlight, semua crew bisa download</q>.',vis:'Tab Video: kartu “Highlight PPNC Final” dengan pemutar dan tombol Download disorot.',mov:'Jari mengetuk Download, bilah unduhan penuh.',snd:'Klik, lalu “ding” selesai.'},
+ {t:'2:20',d:7,f:{ey:'CREW',hd:'Siapa bertugas, <em>sudah hadir jam berapa</em>',img:'crew',hl:[3,24,94,19]},h:'Daftar crew',txt:'<q>Siapa bertugas, sudah hadir jam berapa</q>.',vis:'Tab Crew per tim dengan label Hadir dan jamnya.',mov:'Layar menggulir melewati beberapa tim.',snd:'Whoosh pelan.'},
+ {act:'Khusus tim Registration',id:'checkin',sum:'Check-in peserta'},
+ {t:'2:27',d:12,f:{ey:'CHECK-IN',hd:'Ketik ID, <i>keypad khusus</i>',sb:'D1 · D2 · DM sekali ketuk',img:'keypad',hl:[2,51,96,10]},h:'Keypad check-in',txt:'<q>Ketik ID, keypad khusus</q> · <q>D1 · D2 · DM sekali ketuk</q>.',vis:'Tab Check-in dengan keypad angka. Tombol D1, D2, DM disorot.',mov:'Jari mengetuk D1 lalu angka-angka, ID terisi.',snd:'Klik keypad.'},
+ {t:'2:39',d:12,f:{ey:'CHECK-IN',hd:'Ketemu? <em>Ketuk Tandai hadir</em>',img:'found',hl:[3,57,93,9]},h:'Tandai hadir',txt:'<q>Ketemu? Ketuk Tandai hadir</q> lalu <q>Tercatat seketika</q>.',vis:'Kartu peserta: nama, level, upline PT. Tombol kuning Tandai hadir berubah hijau “Sudah hadir” dan muncul toast nama peserta.',mov:'Ketukan jari, tombol berubah warna, toast naik dari bawah.',snd:'“Ting” sukses.'},
+ {t:'2:51',d:10,f:{ey:'CHECK-IN',hd:'Telat? <em>Tercatat otomatis</em>',sb:'lengkap dengan nama petugas',img:'riwayat',hl:[3,12,94,24]},h:'Riwayat dan keterlambatan',txt:'<q>Telat? Tercatat otomatis</q> · <q>lengkap dengan nama petugas</q>.',vis:'Riwayat check-in: jam hadir, petugas, label merah “Telat 38 menit”.',mov:'Label merah berdenyut sekali.',snd:'Tik kecil.',note:'Batas telat diambil dari jam mulai acara di Rundown.'},
+ {t:'3:01',d:10,f:{ey:'CHECK-IN',hd:'Satu ID, <i>suami-istri</i> check-in masing-masing',sb:'Tamu dibantu Help Desk',img:'found',hl:[3,67,62,6]},h:'Pasangan dan Tamu',txt:'<q>Satu ID, suami-istri check-in masing-masing</q> · <q>Tamu dibantu Help Desk</q>.',vis:'Tombol “+ Pasangan dengan ID ini” disorot, lalu kartu Tamu.',mov:'Zoom ke tombol, kartu kedua muncul di samping.',snd:'Klik.'},
+ {act:'Khusus Creative, Prodco, Director',id:'pengelola',sum:'Video, crew, data'},
+ {t:'3:11',d:10,f:{ey:'CREATIVE',hd:'Upload cuplikan <em>langsung dari HP</em>',sb:'masuk ke Google Drive PPNC',img:'upload',hl:[5,15,90,10]},h:'Upload cuplikan',txt:'<q>Upload cuplikan langsung dari HP</q> · <q>masuk ke Google Drive PPNC</q>.',vis:'Kartu Upload cuplikan, tombol Pilih video, lalu ringkasan cuplikan terkumpul (jumlah dan ukuran).',mov:'Bilah upload penuh, angka total bertambah.',snd:'Whoosh upload.'},
+ {t:'3:21',d:12,f:{ey:'CREATIVE',hd:'Revisi? <em>Tulis menit dan jenisnya</em>',img:'revisi',hl:[3,18,94,28]},h:'Form revisi',txt:'<q>Revisi? Tulis menit dan jenisnya</q>, lalu <q>ACC kalau sudah final</q>.',vis:'Form revisi: dari menit sampai menit, pilihan jenis revisi, catatan, referensi. Lalu tombol ACC video final.',mov:'Chip jenis revisi terpilih satu per satu, lalu Kirim revisi.',snd:'Klik chip.'},
+ {t:'3:33',d:10,f:{ey:'PRODCO · DIRECTOR',hd:'Kelola <em>crew dan data peserta</em>',sb:'tambah crew · reset PIN · upload, ekspor, reset',img:'settings',hl:[3,73,94,11]},h:'Pengaturan pengelola',txt:'<q>Kelola crew dan data peserta</q> + tiga kemampuan.',vis:'Lembar Pengaturan: profil dengan pin level, menu Data peserta (upload, ekspor, reset). Lalu tombol + Tambah crew di tab Crew.',mov:'Lembar naik dari bawah, menu disorot.',snd:'Whoosh lembar.'},
+ {t:'3:43',d:10,f:{ey:'HAK AKSES',hd:'Tiap tim, <i>aksesnya sendiri</i>',tbl:[['Semua crew','Beranda, Rundown, Crew, download video'],['Registration','Check-in peserta'],['Help Desk','Data peserta, Tamu, batal hadir'],['Creative','Upload, revisi, ACC video'],['Prodco · Director','Semua fitur']]},h:'Ringkasan hak akses',txt:'<q>Tiap tim, aksesnya sendiri</q> + lima baris.',vis:'Lima kartu tim tersusun, tiap kartu satu warna tim.',mov:'Kartu masuk dari kiri bergantian.',snd:'Tok kecil tiap kartu.'},
+ {act:'Penutup',id:'penutup',sum:'Ajakan dan logo'},
+ {t:'3:53',d:10,f:{ey:'MAU MULAI?',hd:'Minta link dari <em>PIC tim</em> masing-masing',app:1},h:'Ajakan',txt:'<q>Mau mulai? Minta link dari PIC tim masing-masing</q>.',vis:'Ikon aplikasi PPNC menyala di tengah.',mov:'Ikon berdenyut pelan.',snd:'Musik menurun.',note:'Ganti sesuai cara link dibagikan.'},
+ {t:'4:03',d:12,f:{big:'img/logo.jpg'},h:'Logo dan tagline',txt:'<q>PPNC · UNSTOPPABLE · INDONESIA</q> + kapsul <q>Aplikasi crew · 2026.12.10</q>.',vis:'Layar loop PPNC: logo chrome, cincin merah-hijau, ombak, skyline Surabaya.',mov:'Logo terpasang, lalu layar memudar ke hitam.',snd:'Hentakan terakhir dan dengung memudar.'}
+];
+const esc=s=>String(s);
+const frame=f=>{
+  if(f.big&&!('ey' in f))return `<div class="fr"><img class="big" src="${f.big}" alt="" loading="lazy"></div>`;
+  let h='';
+  if(f.big)h+=`<img class="big" src="${f.big}" alt="" loading="lazy">`;
+  if(f.ey)h+=`<div class="ey">${f.ey}</div>`;
+  if(f.hd)h+=`<div class="hd">${f.hd}</div>`;
+  if(f.sb)h+=`<div class="sb">${f.sb}</div>`;
+  if(f.img)h+=`<div class="ph"><img src="img/${f.img}.jpg" alt="" loading="lazy">${(f.hl?`<div class="hl" style="left:${f.hl[0]}%;top:${f.hl[1]}%;width:${f.hl[2]}%;height:${f.hl[3]}%"></div>`:'')}</div>`;
+  if(f.app)h+=`<div class="app" style="${f.chips?'top:46cqw':f.sb?'top:62cqw':''}">PPNC</div>`;
+  if(f.chips)h+=`<div class="chips" style="top:${f.top||46}cqw">${f.chips.map(c=>`<div style="${c[1]?'--c:'+c[1]:''}">${c[0]}</div>`).join('')}</div>`;
+  if(f.stamp)h+=`<div class="stamp">${f.stamp}</div>`;
+  if(f.toast)h+=`<div class="toast" style="top:40cqw"><b>${f.toast[0]}</b>${f.toast[1]}</div>`;
+  if(f.tbl)h+=`<div class="tbl">${f.tbl.map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('')}</div>`;
+  return `<div class="fr" aria-hidden="true">${h}</div>`;
+};
+let n=0,out='';
+for(const s of S){
+  if(s.act){out+=`<div class="act" id="${s.id}"><h2>${s.act}</h2><span>${s.sum}</span></div>`;continue}
+  n++;
+  out+=`<article class="sc">${frame(s.f)}<div><div class="meta"><span class="no">${n}</span><span class="tc">${s.t}</span><span class="dur">${s.d} dtk</span></div><h3>${s.h}</h3><dl><dt>Teks layar</dt><dd>${s.txt}</dd><dt>Visual</dt><dd>${s.vis}</dd><dt>Gerak</dt><dd>${s.mov}</dd><dt>Suara</dt><dd>${s.snd}</dd></dl>${s.note?`<div class="note">${s.note}</div>`:''}</div></article>`;
+}
+document.getElementById('sb').innerHTML=out;
+document.getElementById('toc').innerHTML=S.filter(s=>s.act).map(s=>`<a href="#${s.id}">${s.act}</a>`).join('');
+const pick=[2,10,15].map(i=>S.filter(s=>!s.act)[i]);
+document.getElementById('heroFrames').innerHTML=pick.map(s=>frame(s.f)).join('');
+}
+</script>
+</body>
+</html>
