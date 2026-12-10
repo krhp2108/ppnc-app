@@ -81,7 +81,7 @@ footer{color:var(--mute);font-size:14px}
       <div><b>±4 menit 15 dtk</b><span>23 adegan, 7 bagian</span></div>
       <div><b>1080 × 1920</b><span>9:16, 30 fps, MP4</span></div>
       <div><b>Musik + efek</b><span>tanpa narasi, teks di layar</span></div>
-      <div><b>Data contoh</b><span>direkam dari mode demo</span></div>
+      <div><b>Data asli + contoh</b><span>Beranda dan Crew asli, sisanya demo</span></div>
     </div>
   </div>
   <div class="trio" aria-hidden="true" id="heroFrames"></div>
@@ -122,7 +122,7 @@ footer{color:var(--mute);font-size:14px}
     <div class="box"><h3>4. Panjang video</h3><p>Versi lengkap sekitar 4 menit. Bisa juga dibuat versi pendek 60 detik untuk story atau status WA.</p></div>
   </div>
 </section>
-<footer class="band">Tangkapan layar diambil dari mode demo aplikasi versi 2026.12.10 dengan data contoh. Jam dan angka di video akhir mengikuti hasil rekaman.</footer>
+<footer class="band">Layar Beranda dan Crew memakai data asli dari Google Sheet PPNC Indonesia per 10 Desember 2026, saat belum ada yang check-in. Layar lainnya dari mode demo dengan data contoh. Jam dan angka di video akhir mengikuti hasil rekaman.</footer>
 
 <script>
 {
@@ -138,12 +138,12 @@ const S=[
  {t:'0:58',d:12,f:{ey:'LANGKAH 2',hd:'Masuk pakai <em>ID Herbalife</em>',sb:'ID yang sudah didaftarkan sebagai crew',img:'login',hl:[7,50,86,9]},h:'Login',txt:'<q>Masuk pakai ID Herbalife</q> · <q>ID yang sudah didaftarkan sebagai crew</q>.',vis:'Layar Masuk crew. Kolom ID Herbalife disorot hijau, lalu ID diketik.',mov:'Zoom pelan ke kolom ID, ketikan muncul huruf demi huruf.',snd:'Bunyi ketikan halus.'},
  {t:'1:10',d:12,f:{ey:'LOGIN PERTAMA',hd:'Buat PIN, <em>jangan dibagikan</em>',sb:'4–6 angka, ketik dua kali',img:'login',hl:[7,61,86,9]},h:'Buat PIN',txt:'<q>Buat PIN, jangan dibagikan</q> · <q>4–6 angka, ketik dua kali</q>, lalu ikon gembok.',vis:'Layar “Buat PIN baru” dengan dua kolom PIN. Gembok kecil muncul di samping judul.',mov:'Titik PIN terisi satu per satu, lalu gembok mengunci.',snd:'Klik kecil tiap angka, “klik” gembok.',note:'Layar Buat PIN direkam dari aplikasi asli dengan akun uji.'},
  {act:'Fitur untuk semua crew',id:'semua',sum:'Beranda, Rundown, notifikasi, Video'},
- {t:'1:22',d:12,f:{ey:'BERANDA',hd:'Kehadiran peserta <i>langsung terlihat</i>',img:'beranda',hl:[3,10,94,31]},h:'Beranda: angka kehadiran',txt:'<q>Kehadiran peserta langsung terlihat</q>.',vis:'Kartu “Peserta sudah hadir”: angka 191 / 321, persen kehadiran, belum datang, crew bertugas.',mov:'Angka menghitung naik dari 0, bilah merah memanjang.',snd:'Tik-tik cepat mengikuti angka.'},
- {t:'1:34',d:10,f:{ey:'BERANDA',hd:'Rekap <em>per level</em>',sb:'pakai pin level Herbalife',img:'beranda2',hl:[3,13,94,70]},h:'Beranda: peserta per level',txt:'<q>Rekap per level</q> · <q>pakai pin level Herbalife</q>.',vis:'Kartu per level dengan pin Presidents Team, Millionaire Team, dan seterusnya.',mov:'Layar menggulir pelan, pin berkilau bergantian.',snd:'Kilau halus.'},
+ {t:'1:22',d:12,f:{ey:'BERANDA',hd:'Kehadiran peserta <i>langsung terlihat</i>',img:'asli/beranda',hl:[3,10,94,31]},h:'Beranda: angka kehadiran',txt:'<q>Kehadiran peserta langsung terlihat</q>.',vis:'Kartu “Peserta sudah hadir” dari data asli: 548 peserta terdaftar, persen kehadiran, belum datang, dan 32 crew bertugas. Saat acara, angka hadir di sini naik terus.',mov:'Angka menghitung naik dari 0, bilah merah memanjang.',snd:'Tik-tik cepat mengikuti angka.'},
+ {t:'1:34',d:10,f:{ey:'BERANDA',hd:'Rekap <em>per level</em>',sb:'pakai pin level Herbalife',img:'asli/beranda2',hl:[3,13,94,70]},h:'Beranda: peserta per level',txt:'<q>Rekap per level</q> · <q>pakai pin level Herbalife</q>.',vis:'Kartu per level dari data asli: Presidents Team 13, Millionaire Team 35, Global Expansion Team 79, World Team 125, Supervisor 296, lengkap dengan pin level.',mov:'Layar menggulir pelan, pin berkilau bergantian.',snd:'Kilau halus.'},
  {t:'1:44',d:13,f:{ey:'RUNDOWN',hd:'Rundown per hari, <i>selalu terbaru</i>',img:'rundown',hl:[2,42,96,8]},h:'Rundown',txt:'<q>Rundown per hari, selalu terbaru</q>.',vis:'Tab Rundown: judul acara yang sedang berjalan, pilihan hari, daftar sesi dengan jam dan PIC.',mov:'Jari mengetuk tab hari, daftar berganti, layar menggulir.',snd:'Klik tab.'},
  {t:'1:57',d:11,f:{ey:'NOTIFIKASI',hd:'Diingatkan <em>15 menit</em> sebelum sesi selesai',toast:['PPNC · Pengingat rundown','Sesi 2 · Kepemimpinan selesai 15 menit lagi'],img:'rundown2'},h:'Pengingat rundown',txt:'<q>Diingatkan 15 menit sebelum sesi selesai</q> + catatan kecil <q>iPhone: pasang ke Layar Utama dulu</q>.',vis:'Notifikasi muncul dari atas di atas layar rundown, HP sedikit bergetar.',mov:'Notifikasi turun memantul, HP bergoyang dua kali.',snd:'Bunyi notifikasi dan getar.',note:'Cara menyalakan: Pengaturan → Pengingat rundown.'},
  {t:'2:08',d:12,f:{ey:'VIDEO',hd:'Video highlight, <i>semua crew bisa download</i>',img:'video',hl:[5,68,43,8]},h:'Video highlight',txt:'<q>Video highlight, semua crew bisa download</q>.',vis:'Tab Video: kartu “Highlight PPNC Final” dengan pemutar dan tombol Download disorot.',mov:'Jari mengetuk Download, bilah unduhan penuh.',snd:'Klik, lalu “ding” selesai.'},
- {t:'2:20',d:7,f:{ey:'CREW',hd:'Siapa bertugas, <em>sudah hadir jam berapa</em>',img:'crew',hl:[3,24,94,19]},h:'Daftar crew',txt:'<q>Siapa bertugas, sudah hadir jam berapa</q>.',vis:'Tab Crew per tim dengan label Hadir dan jamnya.',mov:'Layar menggulir melewati beberapa tim.',snd:'Whoosh pelan.'},
+ {t:'2:20',d:7,f:{ey:'CREW',hd:'Siapa bertugas, <em>sudah hadir jam berapa</em>',img:'asli/crew',hl:[3,24,94,20]},h:'Daftar crew',txt:'<q>Siapa bertugas, sudah hadir jam berapa</q>.',vis:'Tab Crew dari data asli: 32 crew per tim (Prodco, Director, Security, Usher, dan seterusnya) dengan label hadir. Setelah crew check-in, label berubah jadi “Hadir” dan jamnya.',mov:'Layar menggulir melewati beberapa tim.',snd:'Whoosh pelan.'},
  {act:'Khusus tim Registration',id:'checkin',sum:'Check-in peserta'},
  {t:'2:27',d:12,f:{ey:'CHECK-IN',hd:'Ketik ID, <i>keypad khusus</i>',sb:'D1 · D2 · DM sekali ketuk',img:'keypad',hl:[2,51,96,10]},h:'Keypad check-in',txt:'<q>Ketik ID, keypad khusus</q> · <q>D1 · D2 · DM sekali ketuk</q>.',vis:'Tab Check-in dengan keypad angka. Tombol D1, D2, DM disorot.',mov:'Jari mengetuk D1 lalu angka-angka, ID terisi.',snd:'Klik keypad.'},
  {t:'2:39',d:12,f:{ey:'CHECK-IN',hd:'Ketemu? <em>Ketuk Tandai hadir</em>',img:'found',hl:[3,57,93,9]},h:'Tandai hadir',txt:'<q>Ketemu? Ketuk Tandai hadir</q> lalu <q>Tercatat seketika</q>.',vis:'Kartu peserta: nama, level, upline PT. Tombol kuning Tandai hadir berubah hijau “Sudah hadir” dan muncul toast nama peserta.',mov:'Ketukan jari, tombol berubah warna, toast naik dari bawah.',snd:'“Ting” sukses.'},

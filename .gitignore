@@ -8,3 +8,6 @@ dev/.drive/
 # paket opening untuk dibawa ke laptop lain (dibuat ulang dari docs/opening, berisi video besar)
 docs/opening/Opening PPNC/
 docs/opening/Opening PPNC.zip
+
+# screenshot dengan data asli crew (nama dan ID Herbalife), jangan masuk repo publik
+docs/video-aplikasi/img/asli/
