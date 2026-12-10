@@ -23,7 +23,7 @@
     const newId = () => { let id; do { id = pick(['D', 'X', 'R', '9']) + String(1000000 + Math.floor(rnd() * 8999999)); } while (used[id]); used[id] = 1; return id; };
     const crew = [
       ['D2587237', 'Kenny Robert', 'WT', 'Director', true], [0, 'Yohana Wijaya', 'MT', 'Prodco', true],
-      [0, 'Siti Rahman', 'GET', 'Registration', true], [0, 'Andi Pratama', 'SPV', 'Registration', false], [0, 'Dewi Lestari', 'SPV', 'Registration', false], [0, 'Fajar Siregar', 'SPV', 'Registration', false],
+      [0, 'Siti Rahman', 'GET', 'Registrasi TAB', true], [0, 'Andi Pratama', 'SPV', 'Registration', false], [0, 'Dewi Lestari', 'SPV', 'Registration', false], [0, 'Fajar Siregar', 'SPV', 'Registration', false],
       [0, 'Maya Kusuma', 'WT', 'Help Desk', false], [0, 'Rizky Hidayat', 'SPV', 'Help Desk', false],
       [0, 'Bayu Nasution', 'WT', 'Security', true], [0, 'Eko Wibowo', 'SPV', 'Security', false], [0, 'Hendra Lubis', 'SPV', 'Security', false],
       [0, 'Putri Halim', 'GET', 'Usher', true], [0, 'Indah Utami', 'SPV', 'Usher', false], [0, 'Wulan Permana', 'SPV', 'Usher', false], [0, 'Nadia Sinaga', 'SPV', 'Usher', false],
@@ -63,7 +63,9 @@
 
   const K = v => String(v == null ? '' : v).trim().toUpperCase();
   const ADMIN = ['Prodco', 'Director'], LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
-  const meOf = hid => { const c = db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || c.tim === 'Registration', peserta: admin || c.tim === 'Help Desk' }; };
+  const REG = { 'Registration': ['SPV', 'WT', 'TAMU'], 'Registrasi TAB': ['GET', 'MT', 'PT'] };
+  const lvOf = v => { const l = K(v); return /^PT$|PRES/.test(l) ? 'PT' : /^MT$|MILL/.test(l) ? 'MT' : /^GE?T$|^G\.?E\.?T|GLOBAL/.test(l) ? 'GET' : /^WT$|WORLD/.test(l) ? 'WT' : /^SPV$|SUPERV/.test(l) ? 'SPV' : 'TAMU'; };
+  const meOf = hid => { const c = db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || !!REG[c.tim], lv: admin ? LEVELS.slice() : (REG[c.tim] || []), undo: ['Director', 'Help Desk'].includes(c.tim), peserta: admin || c.tim === 'Help Desk' }; };
   const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '' } });
   const need = (ok, msg) => { if (!ok) throw new Error(msg); };
   const N = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -81,8 +83,8 @@
     logout() { return { ok: true }; },
     boot() { return { me: meOf(db.as), data: data(), push: null }; },
     sync(b) { return Number(b.rev) === db.rev ? { same: true, rev: db.rev, me: meOf(db.as) } : { me: meOf(db.as), data: data() }; },
-    checkin(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { data: data() }; },
-    undo(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); Object.assign(p, { hadir: false, waktu: 0, oleh: '' }); save(); return { data: data() }; },
+    checkin(b, me) { need(me.check, 'Hanya tim Registration, Registrasi TAB, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); need(me.lv.includes(lvOf(p.level)), me.tim === 'Registrasi TAB' ? 'Registrasi TAB hanya mengabsen PT, MT, dan GET.' : 'Registration hanya mengabsen SPV, WT, dan Tamu. PT, MT, GET diabsen Registrasi TAB.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { data: data() }; },
+    undo(b, me) { need(me.undo, 'Pembatalan hadir hanya oleh Director atau Help Desk.'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); Object.assign(p, { hadir: false, waktu: 0, oleh: '' }); save(); return { data: data() }; },
     pesertaSave(b, me) {
       need(me.peserta, 'Hanya tim Help Desk, Director atau Prodco');
       const x = b.peserta || {}, hid = K(x.hid), old = K(b.oldHid), nama = String(x.nama || '').trim(), level = K(x.level);
@@ -165,7 +167,7 @@
   addEventListener('DOMContentLoaded', () => {
     const bar = document.createElement('div');
     bar.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:99px;background:#1b1b1b;color:#fff;font:600 12px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 24px)');
-    const roles = [['Director', 'Director'], ['Prodco', 'Prodco'], ['Registration', 'Registration'], ['Help Desk', 'Help Desk'], ['Usher', 'Usher (tanpa akses check-in)'], ['Creative', 'Creative']];
+    const roles = [['Director', 'Director'], ['Prodco', 'Prodco'], ['Registration', 'Registration (SPV, WT, Tamu)'], ['Registrasi TAB', 'Registrasi TAB (PT, MT, GET)'], ['Help Desk', 'Help Desk'], ['Usher', 'Usher (tanpa akses check-in)'], ['Creative', 'Creative']];
     bar.innerHTML = '<span style="color:#ff6b7a;font-weight:800;letter-spacing:.08em">DEMO</span><select aria-label="Lihat sebagai" style="min-height:30px;width:auto;padding:0 8px;border-radius:99px;border:0;font:600 12px system-ui;background:#fff;color:#141414">' +
       roles.map(r => { const c = db.crew.find(x => x.tim === r[0]); return c ? `<option value="${c.hid}"${c.hid === db.as ? ' selected' : ''}>Lihat sebagai ${r[1]}</option>` : ''; }).join('') + '</select>' +
       '<button type="button" style="min-height:30px;padding:0 10px;border-radius:99px;border:0;background:#333;color:#fff;font:600 12px system-ui">Reset</button>';

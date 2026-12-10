@@ -6,9 +6,17 @@
  */
 
 const PPNC_ADMIN_TEAMS = ['Prodco', 'Director'];
-const PPNC_TEAMS = ['Prodco', 'Director', 'Security', 'Usher', 'Registration', 'Multimedia', 'Help Desk', 'Creative'];
-const PPNC_PIC_TEAMS = ['Security', 'Usher', 'Registration'];
+const PPNC_TEAMS = ['Prodco', 'Director', 'Security', 'Usher', 'Registration', 'Registrasi TAB', 'Multimedia', 'Help Desk', 'Creative'];
+const PPNC_PIC_TEAMS = ['Security', 'Usher', 'Registration', 'Registrasi TAB'];
+/* Registration (general) mengabsen SPV, WT, Tamu; Registrasi TAB mengabsen GET, MT, PT; Prodco & Director semua. */
+const PPNC_REG_LV = { 'Registration': ['SPV', 'WT', 'TAMU'], 'Registrasi TAB': ['GET', 'MT', 'PT'] };
+const PPNC_UNDO_TEAMS = ['Director', 'Help Desk'];
 const PPNC_LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
+function ppncLvOf_(v) {
+  const l = String(v == null ? '' : v).toUpperCase().trim();
+  if (/^PT$|PRES/.test(l)) return 'PT'; if (/^MT$|MILL/.test(l)) return 'MT'; if (/^GE?T$|^G\.?E\.?T|GLOBAL/.test(l)) return 'GET';
+  if (/^WT$|WORLD/.test(l)) return 'WT'; if (/^SPV$|SUPERV/.test(l)) return 'SPV'; return 'TAMU';
+}
 const PPNC_SESSION_DAYS = 30;
 const PPNC_DIRECTOR = { hid: 'D2587237', nama: 'Kenny Robert', level: 'WT' };
 
@@ -108,7 +116,9 @@ function ppncAuth_(token) {
   if (!me) { p.deleteProperty('t_' + token); throw new Error('SESI'); }
   if (s.e - Date.now() < (PPNC_SESSION_DAYS - 1) * 864e5) { s.e = Date.now() + PPNC_SESSION_DAYS * 864e5; p.setProperty('t_' + token, JSON.stringify(s)); }
   me.admin = PPNC_ADMIN_TEAMS.indexOf(me.tim) >= 0;
-  me.check = me.admin || me.tim === 'Registration';
+  me.check = me.admin || !!PPNC_REG_LV[me.tim];
+  me.lv = me.admin ? PPNC_LEVELS.slice() : (PPNC_REG_LV[me.tim] || []);
+  me.undo = PPNC_UNDO_TEAMS.indexOf(me.tim) >= 0;
   me.peserta = me.admin || me.tim === 'Help Desk';
   return me;
 }
@@ -123,7 +133,8 @@ function ppncLimit_(hid) {
   return () => c.put(k, String(n + 1), 600);
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
-const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Director atau Prodco'); };
+const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Director atau Prodco'); };
+const ppncNeedLv_ = (me, p) => { if (me.lv.indexOf(ppncLvOf_(p.level)) < 0) throw new Error(me.tim === 'Registrasi TAB' ? 'Registrasi TAB hanya mengabsen PT, MT, dan GET.' : 'Registration hanya mengabsen SPV, WT, dan Tamu. PT, MT, GET diabsen Registrasi TAB.'); };
 const ppncNeedPeserta_ = me => { if (!me.peserta) throw new Error('Hanya tim Help Desk, Director atau Prodco'); };
 function ppncLock_(fn) {
   const l = LockService.getScriptLock(); l.waitLock(20000);
@@ -200,6 +211,7 @@ const PPNC_ACTIONS = {
     return ppncLock_(() => {
       const t = ppncRead_('peserta'), p = ppncPesFind_(t.rows, b.hid, b.nama, b.k);
       if (!p) throw new Error('Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.');
+      ppncNeedLv_(me, p);
       if (!ppncBool_(p.hadir)) {
         const now = new Date();
         p.hadir = true; p.waktu = now.getTime(); p.jam = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm:ss'); p.oleh = me.nama;
@@ -210,7 +222,7 @@ const PPNC_ACTIONS = {
   },
 
   undo(b) {
-    const me = ppncAuth_(b.token); ppncNeedCheck_(me);
+    const me = ppncAuth_(b.token); if (!me.undo) throw new Error('Pembatalan hadir hanya oleh Director atau Help Desk.');
     return ppncLock_(() => {
       const t = ppncRead_('peserta'), p = ppncPesFind_(t.rows, b.hid, b.nama, b.k);
       if (!p) throw new Error('Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.');

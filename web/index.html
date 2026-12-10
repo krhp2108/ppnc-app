@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=3"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=4"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -161,7 +161,8 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .rk:first-child{border-top:0;padding-top:0}.rk:last-child{padding-bottom:0}
 .rk .n{width:44px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--grad);color:#fff;font:700 12px Sora,system-ui}
-.rk b{display:block;font-weight:700;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .pn{width:44px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(80,10,20,.18))}
+.rk b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk small{display:block}
 .teamsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
 .ts{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--gl);border:1px solid var(--gb);font-size:14px}
@@ -215,7 +216,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 #q::placeholder{text-transform:none;letter-spacing:0}
 .qw{position:relative}.qw #q{color:transparent;caret-color:var(--tx);-webkit-text-fill-color:transparent}.qw #q::placeholder{-webkit-text-fill-color:var(--mu)}
 .qo{position:absolute;inset:0;pointer-events:none;white-space:pre;overflow:hidden;border-style:solid;border-color:transparent;box-sizing:border-box;color:var(--tx);display:flex;align-items:center}
-.qo .px{background:var(--b);color:#fff;border-radius:7px;box-shadow:0 0 0 3px var(--b);margin-right:3px}
+.qo .px{color:var(--b)}
 .go.mark{background:linear-gradient(135deg,#f2a900,#ffcc33);color:#3b2600;box-shadow:0 8px 20px rgba(242,169,0,.3)}
 .okb{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;margin-bottom:10px;background:linear-gradient(135deg,#0f8a4f,#1fb866);color:#fff;font:700 17px Sora,system-ui;box-shadow:0 8px 20px rgba(15,138,79,.28)}
 .ci label{margin-top:8px}
@@ -243,19 +244,19 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
   <div class="gl locked" id="ciLock" hidden>
     <span class="lk"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
     <h3>Check-in terkunci</h3>
-    <p>Menu ini hanya untuk tim <b>Registration</b>, <b>Help Desk</b>, <b>Director</b> dan <b>Prodco</b>.</p>
+    <p>Menu ini hanya untuk tim <b>Registration</b>, <b>Registrasi TAB</b>, <b>Help Desk</b>, <b>Director</b> dan <b>Prodco</b>.</p>
     <p class="hint">Jumlah peserta yang sudah hadir tetap bisa dilihat di Beranda.</p>
   </div>
   <div id="ciMain" style="display:grid;gap:12px">
   <div class="gl ci">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl">Check-in peserta</span><button class="cap" id="addPes" hidden>+ Tambah peserta</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl">Data Peserta</span><button class="cap sm" id="addPes" hidden>+ Tambah peserta</button></div>
     <label for="q">ID Peserta</label>
     <div class="qw"><input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik ID Herbalife"><div class="qo" id="qo" aria-hidden="true"></div></div>
     <div id="sugg"></div>
     <div id="detail"></div>
     <p class="hint" id="startInfo" style="margin-top:10px"></p>
   </div>
-  <div class="gl lock" id="lockNote" hidden>Kamu bisa mencari, menambah, dan mengedit data peserta. Tombol “Tandai hadir” hanya untuk tim Registration, Director dan Prodco.</div>
+  <div class="gl lock" id="lockNote" hidden>Kamu bisa mencari, menambah, dan mengedit data peserta. Tombol “Tandai hadir” hanya untuk tim Registration, Registrasi TAB, Director dan Prodco.</div>
   <h2 class="sec">Riwayat check-in</h2>
   <p class="hint" style="margin:-6px 4px 0">Peserta yang sudah hadir, terbaru di atas.</p>
   <div class="gl" id="recent"></div>
@@ -266,6 +267,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools input{flex:1 1 180px;margin:0}
 .cap{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:700 14px Sora,system-ui;box-shadow:0 6px 16px var(--sh);white-space:nowrap}
+.cap.sm{min-height:30px;padding:0 11px;border-radius:99px;font-size:12px;box-shadow:0 3px 10px var(--sh)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .chips button{flex:none;min-height:36px;border-radius:99px;font:600 13px system-ui;padding:0 14px;border:1px solid var(--gb);background:var(--gl)}
 .chips button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
@@ -489,7 +491,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-15</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-16</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -533,7 +535,7 @@ const norm=s=>String(s||'').toLowerCase();
 const API=window.PPNC_API||'';
 
 /* ---- teams & levels ---- */
-const TEAMS=[{n:'Prodco',c:'#ffffff',lead:1},{n:'Director',c:'#0049ad',lead:1},{n:'Security',c:'#b50a12',pic:1},{n:'Usher',c:'#4aa05d',pic:1},{n:'Registration',c:'#4a12bd',pic:1},{n:'Multimedia',c:'#4fb8d6'},{n:'Help Desk',c:'#ff8517'},{n:'Creative',c:'#d9269f'}];
+const TEAMS=[{n:'Prodco',c:'#ffffff',lead:1},{n:'Director',c:'#0049ad',lead:1},{n:'Security',c:'#b50a12',pic:1},{n:'Usher',c:'#4aa05d',pic:1},{n:'Registration',c:'#4a12bd',pic:1},{n:'Registrasi TAB',c:'#b8860b',pic:1},{n:'Multimedia',c:'#4fb8d6'},{n:'Help Desk',c:'#ff8517'},{n:'Creative',c:'#d9269f'}];
 const team=n=>TEAMS.find(t=>t.n===n)||{n:n||'Lainnya',c:'#888'};
 const roleTxt=u=>u?(team(u.tim).lead?u.tim:(u.tim+(u.pic?' · PIC':' · Anggota'))):'';
 const LEVELS=[{c:'PT',n:'Presidents Team',re:/^PT$|PRES/},{c:'MT',n:'Millionaire Team',re:/^MT$|MILL/},{c:'GET',n:'Global Expansion Team',re:/^GE?T$|^G\.?E\.?T|GLOBAL/},{c:'WT',n:'World Team',re:/^WT$|WORLD/},{c:'SPV',n:'Supervisor',re:/^SPV$|SUPERV/},{c:'TAMU',n:'Tamu',re:/TAMU|GUEST/}];
@@ -544,7 +546,10 @@ const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l
 /* ---- state & server ---- */
 const S={pes:new Map(),byHid:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
 const TK=window.PPNC_DEMO?'ppnc-demo-token':'ppnc-token';let token=ls.get(TK,'');
-const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta);
+const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta),canUndo=u=>!!(u&&u.undo);
+const canLv=(u,p)=>canCheck(u)&&(u.admin||(u.lv||[]).includes(lvOf(p.level)||'TAMU'));
+/* nama tampil: Kapital Di Depan */
+const tc=s=>String(s||'').toLowerCase().replace(/(^|[\s\-'.(\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 /* satu ID Herbalife bisa dipakai suami-istri: tiap orang punya k sendiri ("ID", "ID#2", …) */
 const nmk=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
 const pesOf=(hid,nama)=>{const l=S.byHid.get(key(hid))||[];return l.find(p=>nmk(p.nama)===nmk(nama))||l[0]||null};
@@ -644,8 +649,8 @@ function renderCheckin(){qPaint();
       <div><span class="k">Nama</span><div class="nmv">${esc(p.nama)}</div>${cr?`<span class="crewtag" style="--tc:${team(cr.tim).c==='#ffffff'?'#555':team(cr.tim).c};margin-top:6px">Crew · ${esc(roleTxt(cr))}</span>`:''}</div>
       <div class="two"><div><span class="k">Level</span><b>${esc(lvName(p.level))}</b></div><div><span class="k">Upline Presidents Team</span><b>${esc(p.pt||'—')}</b></div></div>
       <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(pk)}">Edit data</button>`:''}</div>
-      ${p.hadir?`<div class="okb">✓ Sudah hadir</div><div class="stamp"><span class="k">Hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(p.oleh):''}</small></span>${can?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
-        :can?`<button class="go mark" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Menyimpan…':'Tandai hadir'}</button>`:'<div class="empty" style="padding:6px">Belum hadir</div>'}
+      ${p.hadir?`<div class="okb">✓ Sudah hadir</div><div class="stamp"><span class="k">${pending.has(pk)?'Mengabsen…':'Hadir pukul'}</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(tc(p.oleh)):''}</small></span>${canUndo(u)&&!pending.has(pk)?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
+        :canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}">Tandai hadir</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?(['PT','MT','GET'].includes(lvOf(p.level))?' · diabsen tim Registrasi TAB':' · diabsen tim Registration'):''}</div>`}
     </div>`}).join('')+(grp.length<all?`<button class="cap" style="margin-top:10px" data-pick="" data-hid="${esc(k)}">Lihat semua (${all} orang dengan ID ini)</button>`:'')+(cp?`<button class="undo" style="margin-top:12px" data-padd="${esc(grp[0].hid)}">+ Pasangan dengan ID ini</button>`:'');
   }else if(q.length>=2){
     const hits=[];for(const x of S.pes.values()){const id=norm(x.hid),n=norm(x.nama);const sc=id.startsWith(q)?1:id.includes(q)?2:n.startsWith(q)?3:n.includes(q)?4:-1;if(sc>=0)hits.push([sc,x])}
@@ -654,7 +659,7 @@ function renderCheckin(){qPaint();
   }
   $('#sugg').innerHTML=sg;$('#detail').innerHTML=det;
   const rec=[...S.pes.values()].filter(x=>x.hadir).sort((a,b)=>b.waktu-a.waktu);
-  $('#recent').innerHTML=rec.length?rec.slice(0,40).map(x=>`<div class="rk"><span class="n">${esc(lvOf(x.level)||'—')}</span><div><b>${esc(x.nama)}</b><small>${esc(x.hid)}${x.oleh?' · oleh '+esc(x.oleh):''}</small></div><div class="tm"><b>${esc(fmtS(x.waktu))}</b><br>${lateTag(x.waktu)}</div></div>`).join('')+(rec.length>40?`<p class="hint" style="margin-top:8px">+${rec.length-40} lainnya</p>`:''):'<p class="hint">Belum ada yang check-in.</p>';
+  $('#recent').innerHTML=rec.length?rec.slice(0,40).map(x=>`<div class="rk"><img class="pn" src="${pinOf(lvOf(x.level)||'TAMU')}" alt="${esc(lvOf(x.level)||'Tamu')}" width="44" height="38" loading="lazy"><div><b>${esc(tc(x.nama))}</b><small>${esc(x.hid)}${x.oleh?' · oleh '+esc(tc(x.oleh)):''}</small></div><div class="tm"><b>${esc(fmtS(x.waktu))}</b><br>${lateTag(x.waktu)}</div></div>`).join('')+(rec.length>40?`<p class="hint" style="margin-top:8px">+${rec.length-40} lainnya</p>`:''):'<p class="hint">Belum ada yang check-in.</p>';
 }
 $('#q').addEventListener('input',()=>{sureUndo='';selK='';renderCheckin()});$('#q').addEventListener('scroll',qPaint);
 /* keypad ID: muncul saat kolom ID disentuh di HP; ABC = keyboard biasa (cari nama / ID langka seperti DA…, D2Y…) */
@@ -844,11 +849,13 @@ $('#fpes').addEventListener('submit',async e=>{e.preventDefault();
 /* ---- clicks in lists ---- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const u=me();
-  if(t.dataset.in&&canCheck(u)){const k=t.dataset.in,p0=S.pes.get(k);if(!p0||pending.has(k))return;pending.add(k);renderCheckin();
-    try{await call('checkin',{hid:p0.hid,nama:p0.nama,k});const p=pesOf(p0.hid,p0.nama);if(p&&p.hadir)toast('✓ '+p.nama+' hadir '+fmtS(p.waktu));
-      const rest=(S.byHid.get(key(p0.hid))||[]).filter(x=>!x.hadir);if(!rest.length||!canCheck(me())){$('#q').value='';selK=''}}catch(x){toast(x.message)}
+  if(t.dataset.in&&canCheck(u)){const k=t.dataset.in,p0=S.pes.get(k);if(!p0||pending.has(k)||p0.hadir)return;
+    // tampil hadir seketika; server menyimpan di belakang, dibatalkan lagi kalau gagal
+    pending.add(k);Object.assign(p0,{hadir:true,waktu:Date.now(),oleh:u.nama});render();
+    try{await call('checkin',{hid:p0.hid,nama:p0.nama,k});const p=pesOf(p0.hid,p0.nama);if(p&&p.hadir)toast('✓ '+tc(p.nama)+' hadir '+fmtS(p.waktu))}
+    catch(x){const p=S.pes.get(k);if(p&&p.oleh===u.nama)Object.assign(p,{hadir:false,waktu:0,oleh:''});toast(x.message)}
     pending.delete(k);render()}
-  else if(t.dataset.undo&&canCheck(u)){const k=t.dataset.undo;if(sureUndo!==k){sureUndo=k;renderCheckin();return}sureUndo='';
+  else if(t.dataset.undo&&canUndo(u)){const k=t.dataset.undo;if(sureUndo!==k){sureUndo=k;renderCheckin();return}sureUndo='';
     const p0=S.pes.get(k);if(!p0)return;try{await act(t,()=>call('undo',{hid:p0.hid,nama:p0.nama,k}),'Check-in dibatalkan')}catch(x){}}
   else if(t.dataset.pick!==undefined){const p=S.pes.get(t.dataset.pick);selK=p?p.k:'';$('#q').value=p?p.hid:(t.dataset.hid||'');sureUndo='';renderCheckin()}
   else if(t.dataset.edit)openSheet(t.dataset.edit);
@@ -969,7 +976,7 @@ function render(){
   renderRem();
 }
 let syncing=false;
-async function sync(){if(syncing||!token||$('#app').hidden||document.visibilityState!=='visible')return;syncing=true;
+async function sync(){if(syncing||pending.size||!token||$('#app').hidden||document.visibilityState!=='visible')return;syncing=true;
   try{const r=await call('sync',{rev:S.rev});if(!r.same)render()}catch(e){}finally{syncing=false}}
 setInterval(sync,6000);
 setInterval(()=>{if(S.me&&!$('#app').hidden&&document.visibilityState==='visible')loadVideo()},120000);
