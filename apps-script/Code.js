@@ -25,7 +25,7 @@ const PPNC_TABLES = {
   crew: { name: 'Crew', keys: ['hid', 'nama', 'tim', 'pic', 'hp', 'pinHash', 'salt'], heads: ['ID Herbalife', 'Nama', 'Tim', 'PIC', 'No HP', 'PIN Hash', 'Salt'], text: [1, 2, 3, 5, 6, 7] },
   rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan', 'Tanggal'], text: [1, 2, 3, 4, 5, 6, 7] },
   config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] },
-  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
+  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan', 'link', 'lampiran'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor', 'Link referensi', 'Lampiran (Drive PPNC Video/Referensi)'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
 };
 
 /* ---------- spreadsheet & tables ---------- */
@@ -425,7 +425,7 @@ PPNC_ACTIONS.videoList = function (b) {
   return out;
 };
 /* ---------- revisi video: tim Creative (+ Prodco/Director) menulis, editor membaca tab Revisi ---------- */
-const ppncRevOut_ = () => ppncRead_('revisi').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), video: String(r.video), dari: String(r.dari), sampai: String(r.sampai), jenis: String(r.jenis), catatan: String(r.catatan), status: String(r.status || 'Baru'), balasan: String(r.balasan || '') })).reverse().slice(0, 100);
+const ppncRevOut_ = () => ppncRead_('revisi').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), video: String(r.video), dari: String(r.dari), sampai: String(r.sampai), jenis: String(r.jenis), catatan: String(r.catatan), status: String(r.status || 'Baru'), balasan: String(r.balasan || ''), link: String(r.link || ''), lampiran: String(r.lampiran || '') })).reverse().slice(0, 100);
 PPNC_ACTIONS.revisiList = function (b) {
   const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
   return { revisi: ppncRevOut_() };
@@ -433,10 +433,14 @@ PPNC_ACTIONS.revisiList = function (b) {
 PPNC_ACTIONS.revisiSave = function (b) {
   const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
   const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':');
-  const o = { id: 'v' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, video: String(x.video || '').slice(0, 120), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || '').slice(0, 200), catatan: String(x.catatan || '').trim().slice(0, 2000), status: 'Baru', balasan: '' };
+  const o = { id: 'v' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, video: String(x.video || '').slice(0, 120), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || '').slice(0, 200), catatan: String(x.catatan || '').trim().slice(0, 2000), status: 'Baru', balasan: '', link: String(x.link || '').trim().slice(0, 500), lampiran: (Array.isArray(x.lampiran) ? x.lampiran : []).map(String).join('\n').slice(0, 2000) };
   if (!o.catatan) throw new Error('Tulis catatan revisinya.');
   [o.dari, o.sampai].forEach(v => { if (v && !/^\d{1,2}:\d{2}$/.test(v)) throw new Error('Tulis waktu seperti 1:05 (menit:detik).'); });
-  return ppncLock_(() => { const t = ppncRead_('revisi'); ppncAppend_('revisi', t.sh, o); return { revisi: ppncRevOut_() }; });
+  return ppncLock_(() => {
+    const t = ppncRead_('revisi'), def = PPNC_TABLES.revisi;
+    if (!t.sh.getRange(1, def.heads.length).getValue()) t.sh.getRange(1, 1, 1, def.heads.length).setValues([def.heads]).setFontWeight('bold'); // tab lama: tambah kolom baru
+    ppncAppend_('revisi', t.sh, o); return { revisi: ppncRevOut_() };
+  });
 };
 PPNC_ACTIONS.revisiDel = function (b) {
   const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
@@ -452,15 +456,16 @@ PPNC_ACTIONS.revisiDel = function (b) {
 PPNC_ACTIONS.videoUploadUrl = function (b) {
   const me = ppncAuth_(b.token);
   if (!ppncCanUpload_(me)) throw new Error('Upload video hanya untuk tim Creative, Director atau Prodco.');
-  const size = Number(b.size), mime = String(b.mime || 'video/mp4'), origin = String(b.origin || '');
+  const ref = b.kind === 'ref', size = Number(b.size), mime = String(b.mime || (ref ? 'application/octet-stream' : 'video/mp4')), origin = String(b.origin || '');
   if (!(size > 0)) throw new Error('Ukuran file tidak valid.');
-  if (size > 5 * 1024 * 1024 * 1024) throw new Error('File terlalu besar (maks 5 GB).');
-  if (!/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
+  if (size > (ref ? 1 : 5) * 1024 * 1024 * 1024) throw new Error(ref ? 'Lampiran terlalu besar (maks 1 GB).' : 'File terlalu besar (maks 5 GB).');
+  if (!ref && !/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
   if (PPNC_ORIGINS.indexOf(origin) < 0) throw new Error('Asal aplikasi tidak dikenal.');
   const d = ppncVideoFolders_();
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
-  const clean = String(b.name || 'video.mp4').replace(/[^\w.\- ]+/g, '').slice(-80) || 'video.mp4';
-  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [d.mentah.getId()], description: 'Diunggah oleh ' + me.nama + ' (' + me.hid + ')' };
+  const clean = String(b.name || (ref ? 'lampiran' : 'video.mp4')).replace(/[^\w.\- ]+/g, '').slice(-80) || (ref ? 'lampiran' : 'video.mp4');
+  const folder = ref ? ppncFolder_('Referensi', d.root) : d.mentah;
+  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [folder.getId()], description: (ref ? 'Referensi revisi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
   const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }

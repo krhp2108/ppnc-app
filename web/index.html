@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=6"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=7"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -349,6 +349,14 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .up.done .pb i{background:var(--g)}.up.err .pb i{background:var(--b)}
 .chips.wrap{flex-wrap:wrap;overflow:visible}.chips.wrap button{min-height:32px;padding:0 12px;font-size:12.5px;border-color:color-mix(in srgb,var(--b) 28%,transparent)}
 #rvCat{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font:16px/1.4 system-ui;color:inherit;resize:vertical}
+.rvt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#rvForm .rvt input,#rvForm .rvin{min-height:36px;height:36px;padding:0 14px;border-radius:99px;font-size:15px}
+#rvForm .rvin{margin-top:8px}
+#rvCat{font-size:15px}
+.rvadd button{background:none;border-style:dashed}
+.rvf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:6px 6px 6px 12px;border:1px solid var(--ln);border-radius:99px;font-size:13px}
+.rvf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvf button{border:0;background:none;color:var(--b);font:700 16px system-ui;padding:0 8px}
+.rv .lp{margin-top:6px;font-size:13px;color:var(--mu);overflow-wrap:anywhere}
 .sisip{margin-top:6px}.sisip small{display:block;margin-bottom:4px}.sisip .chips button{background:none;border-style:dashed}
 #rvForm .go{width:100%;margin-top:4px}
 .rv{padding:12px 0;border-top:1px solid var(--ln)}.rv:first-child{border-top:0;padding-top:0}.rv:last-child{padding-bottom:0}
@@ -369,14 +377,18 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
   <div id="rvWrap" hidden style="display:grid;gap:12px">
     <h2 class="sec">Revisi video</h2>
     <form class="gl" id="rvForm" novalidate>
-      <p class="hint" style="margin:0">Tulis bagian yang perlu diubah. Revisi langsung masuk ke daftar kerja editor.</p>
-      <label for="rvVid">Video</label><select id="rvVid"></select>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="rvDari">Dari menit</label><input id="rvDari" inputmode="decimal" placeholder="mis. 0:45" autocomplete="off"></div><div><label for="rvSampai">Sampai</label><input id="rvSampai" inputmode="decimal" placeholder="mis. 1:10" autocomplete="off"></div></div>
+      <p class="hint" style="margin:0">Untuk video yang sedang tampil: <b id="rvVid">—</b>. Revisi langsung masuk ke daftar kerja editor.</p>
+      <div class="rvt"><div><label for="rvDari">Dari menit</label><input id="rvDari" inputmode="decimal" placeholder="0:45" autocomplete="off"></div><div><label for="rvSampai">Sampai</label><input id="rvSampai" inputmode="decimal" placeholder="1:10" autocomplete="off"></div></div>
       <label>Jenis revisi <small>(boleh lebih dari satu)</small></label>
       <div class="chips wrap" id="rvJenis"></div>
       <label for="rvCat">Catatan revisi</label>
-      <textarea id="rvCat" rows="4" placeholder="mis. Ganti klip opening dengan yang ada bendera. Musik lebih pelan saat testimoni."></textarea>
+      <textarea id="rvCat" rows="3" placeholder="mis. Ganti klip opening dengan yang ada bendera. Musik lebih pelan saat testimoni."></textarea>
       <div class="sisip"><small>Sisipan cepat</small><div class="chips wrap" id="rvSisip"></div></div>
+      <label>Referensi <small>(lagu, foto, elemen)</small></label>
+      <div class="chips wrap rvadd"><button type="button" data-acc="audio/*">+ Lagu</button><button type="button" data-acc="image/*">+ Foto</button><button type="button" data-acc="image/*,video/*,.png,.mov,.mp4,.zip,.ttf,.otf,.pdf">+ Elemen / file</button></div>
+      <input type="file" id="rvFile" multiple hidden>
+      <div id="rvFiles"></div>
+      <input id="rvLink" class="rvin" type="url" inputmode="url" placeholder="Link lagu / referensi (YouTube, Spotify, Drive)" autocomplete="off">
       <div class="err" id="rvErr"></div>
       <button class="go" type="submit" id="rvSend">Kirim revisi</button>
     </form>
@@ -517,7 +529,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-18</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-19</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -782,7 +794,7 @@ function renderVideo(){
       +(vid.canUpload&&old.length?`<details class="vold"><summary>Versi sebelumnya (${old.length}), hanya terlihat oleh Creative, Prodco, Director</summary>${old.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join('')}</details>`:'')
     :'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
   $('#vUpWrap').hidden=!vid.canUpload;$('#rvWrap').hidden=!vid.canUpload;
-  if(vid.canUpload){const sel=$('#rvVid'),cur=sel.value;sel.innerHTML=all.map(v=>`<option>${esc(v.name.replace(/\.[^.]+$/,''))}</option>`).join('')||'<option>Belum ada video</option>';if(cur&&[...sel.options].some(o=>o.text===cur))sel.value=cur;if(!rvData)loadRev()}
+  if(vid.canUpload){$('#rvVid').textContent=hs.length?hs[0].name.replace(/\.[^.]+$/,''):'belum ada video';if(!rvData)loadRev()}
   if(vid.canUpload&&vid.mentah){$('#vN').textContent=vid.mentah.n;$('#vSize').textContent=fmtB(vid.mentah.bytes);
     $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
 }
@@ -791,7 +803,11 @@ const vStage=v=>v.final||/final/i.test(v.name)?3:/(hari|day)\s*1\s*[+&,\-]\s*2|(
 /* ---- revisi video (Creative, Prodco, Director) → tab Revisi di Sheet, dibaca editor ---- */
 const RV_JENIS=['Potong / buang bagian','Ganti klip','Tambah klip','Ubah urutan','Musik','Suara / volume','Teks / judul','Warna / terang','Kecepatan','Durasi','Lainnya'];
 const RV_SISIP=[['Hapus bagian ini','Hapus bagian ini. '],['Ganti klip','Ganti dengan klip: '],['Perpanjang','Perpanjang jadi … detik. '],['Perpendek','Perpendek jadi … detik. '],['Musik pelan','Musik lebih pelan. '],['Musik keras','Musik lebih keras. '],['Tambah teks','Tambah teks: "…" '],['Perbaiki ejaan','Perbaiki ejaan: '],['Pindah ke awal','Pindahkan ke awal. '],['Pindah ke akhir','Pindahkan ke akhir. ']];
-let rvData=null,rvSure='';
+let rvData=null,rvSure='',rvFiles=[];
+const paintRvFiles=()=>{$('#rvFiles').innerHTML=rvFiles.map((f,i)=>`<div class="rvf"><span>${esc(f.name)} · ${esc(fmtB(f.size))}</span><button type="button" data-rvx="${i}" aria-label="Hapus lampiran">×</button></div>`).join('')};
+$('#rvForm .rvadd').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;const fi=$('#rvFile');fi.accept=b.dataset.acc;fi.click()});
+$('#rvFile').addEventListener('change',e=>{rvFiles.push(...e.target.files);e.target.value='';paintRvFiles()});
+$('#rvFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rvx]');if(b){rvFiles.splice(+b.dataset.rvx,1);paintRvFiles()}});
 $('#rvJenis').innerHTML=RV_JENIS.map(j=>`<button type="button" aria-pressed="false">${esc(j)}</button>`).join('');
 $('#rvSisip').innerHTML=RV_SISIP.map(([l,v])=>`<button type="button" data-ins="${esc(v)}">+ ${esc(l)}</button>`).join('');
 $('#rvJenis').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
@@ -799,12 +815,15 @@ $('#rvSisip').addEventListener('click',e=>{const b=e.target.closest('button');if
   t.value=pre+add+t.value.slice(z);t.focus();const k=t.value.indexOf('…',a);if(k>=0&&k<a+add.length)t.setSelectionRange(k,k+1);else t.setSelectionRange(a+add.length,a+add.length)});
 async function loadRev(){try{const r=await call('revisiList');rvData=r.revisi;renderRev()}catch(e){$('#rvList').innerHTML=`<p class="hint">${esc(e.message)}</p>`}}
 function renderRev(){const L=rvData||[],u=me();
-  $('#rvList').innerHTML=L.length?L.map(r=>`<div class="rv"><div class="hd"><span><span class="rst ${esc(r.status)}">${esc(r.status)}</span> <small>${esc(r.video)}${r.dari?' · '+esc(r.dari)+(r.sampai?'–'+esc(r.sampai):''):''}</small></span>${r.status==='Baru'&&u&&(u.admin||r.oleh===u.nama)?`<button class="undo${rvSure===r.id?' sure':''}" data-rvdel="${esc(r.id)}">${rvSure===r.id?'Yakin hapus?':'Hapus'}</button>`:''}</div>${r.jenis?`<small>${esc(r.jenis)}</small>`:''}<p>${esc(r.catatan)}</p><small>${esc(tc(r.oleh))} · ${esc(r.waktu)}</small>${r.balasan?`<div class="bl"><b>Editor:</b> ${esc(r.balasan)}</div>`:''}</div>`).join(''):'<p class="hint">Belum ada revisi.</p>'}
+  $('#rvList').innerHTML=L.length?L.map(r=>`<div class="rv"><div class="hd"><span><span class="rst ${esc(r.status)}">${esc(r.status)}</span> <small>${esc(r.video)}${r.dari?' · '+esc(r.dari)+(r.sampai?'–'+esc(r.sampai):''):''}</small></span>${r.status==='Baru'&&u&&(u.admin||r.oleh===u.nama)?`<button class="undo${rvSure===r.id?' sure':''}" data-rvdel="${esc(r.id)}">${rvSure===r.id?'Yakin hapus?':'Hapus'}</button>`:''}</div>${r.jenis?`<small>${esc(r.jenis)}</small>`:''}<p>${esc(r.catatan)}</p>${r.link?`<div class="lp">🔗 <a href="${esc(/^https?:/i.test(r.link)?r.link:'https://'+r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>`:''}${r.lampiran?`<div class="lp">📎 ${r.lampiran.split('\n').map(n=>esc(n.replace(/^\d{8}-\d{6} [^-]+- /,''))).join(', ')}</div>`:''}<small>${esc(tc(r.oleh))} · ${esc(r.waktu)}</small>${r.balasan?`<div class="bl"><b>Editor:</b> ${esc(r.balasan)}</div>`:''}</div>`).join(''):'<p class="hint">Belum ada revisi.</p>'}
 $('#rvForm').addEventListener('submit',async e=>{e.preventDefault();$('#rvErr').textContent='';
-  const revisi={video:$('#rvVid').value,dari:$('#rvDari').value,sampai:$('#rvSampai').value,jenis:[...document.querySelectorAll('#rvJenis [aria-pressed=true]')].map(b=>b.textContent).join(', '),catatan:$('#rvCat').value};
+  const revisi={video:$('#rvVid').textContent,link:$('#rvLink').value,lampiran:[],dari:$('#rvDari').value,sampai:$('#rvSampai').value,jenis:[...document.querySelectorAll('#rvJenis [aria-pressed=true]')].map(b=>b.textContent).join(', '),catatan:$('#rvCat').value};
   if(!revisi.catatan.trim()){$('#rvErr').textContent='Tulis catatan revisinya.';return}
   const b=$('#rvSend');b.disabled=true;b.textContent='Mengirim…';
-  try{const r=await call('revisiSave',{revisi});rvData=r.revisi;renderRev();$('#rvCat').value='';$('#rvDari').value='';$('#rvSampai').value='';document.querySelectorAll('#rvJenis button').forEach(x=>x.setAttribute('aria-pressed','false'));toast('Revisi terkirim ke editor')}
+  try{for(let i=0;i<rvFiles.length;i++){const f=rvFiles[i];b.textContent=`Mengunggah lampiran ${i+1}/${rvFiles.length}…`;
+      const u=await call('videoUploadUrl',{kind:'ref',name:f.name,size:f.size,mime:f.type||'application/octet-stream',origin:location.origin});
+      if(u.url!=='demo:')await putFile(u.url,f,p=>{b.textContent=`Mengunggah lampiran ${i+1}/${rvFiles.length} · ${Math.round(p*100)}%`});revisi.lampiran.push(u.name)}
+    b.textContent='Mengirim…';const r=await call('revisiSave',{revisi});rvData=r.revisi;renderRev();$('#rvCat').value='';$('#rvDari').value='';$('#rvSampai').value='';$('#rvLink').value='';rvFiles=[];paintRvFiles();document.querySelectorAll('#rvJenis button').forEach(x=>x.setAttribute('aria-pressed','false'));toast('Revisi terkirim ke editor')}
   catch(x){$('#rvErr').textContent=x.message}b.disabled=false;b.textContent='Kirim revisi'});
 $('#rvList').addEventListener('click',async e=>{const b=e.target.closest('[data-rvdel]');if(!b)return;const id=b.dataset.rvdel;if(rvSure!==id){rvSure=id;renderRev();return}rvSure='';
   try{const r=await call('revisiDel',{id});rvData=r.revisi;renderRev()}catch(x){toast(x.message)}});

@@ -146,12 +146,12 @@
       if (up) out.mentah = { n: 46, bytes: 3.4e9, latest: ['Opening crowd.mp4', 'Testimoni peserta Medan.mov', 'Rekognisi panggung.mp4', 'Coffee break candid.mp4'].map((name, i) => ({ name, size: (80 + i * 55) * 1e6, t: t - i * 54e5, by: 'Citra Purnomo' })) };
       return out;
     },
-    videoUploadUrl() { throw new Error('Mode demo: video tidak benar-benar diunggah.'); },
+    videoUploadUrl(b) { if (b.kind === 'ref') return { url: 'demo:', name: 'DEMO ' + b.name }; throw new Error('Mode demo: video tidak benar-benar diunggah.'); },
     revisiList(b, me) { need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.'); return { revisi: (db.revisi || []).slice().reverse() }; },
     revisiSave(b, me) {
       need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.');
       const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':'), d = new Date(), p = n => String(n).padStart(2, '0');
-      const o = { id: 'v' + Date.now().toString(36), waktu: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()), oleh: me.nama, video: String(x.video || ''), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || ''), catatan: String(x.catatan || '').trim(), status: 'Baru', balasan: '' };
+      const o = { id: 'v' + Date.now().toString(36), waktu: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()), oleh: me.nama, video: String(x.video || ''), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || ''), catatan: String(x.catatan || '').trim(), status: 'Baru', balasan: '', link: String(x.link || '').trim(), lampiran: (x.lampiran || []).join('\n') };
       need(o.catatan, 'Tulis catatan revisinya.'); [o.dari, o.sampai].forEach(v => need(!v || /^\d{1,2}:\d{2}$/.test(v), 'Tulis waktu seperti 1:05 (menit:detik).'));
       (db.revisi = db.revisi || []).push(o); save(); return A.revisiList(b, me);
     },

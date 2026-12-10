@@ -14,16 +14,18 @@ Isinya:
   1. `Highlight PPNC Hari 1 (preview).mp4` (malam hari 1),
   2. `Highlight PPNC Hari 1+2 (preview).mp4` (malam hari 2; nama yang berisi "Hari 2", "Hari 1+2", "Hari 1 & 2", atau "Day 1-2" juga dihitung tahap ini),
   3. `Highlight PPNC Final.mp4` (hari 3). Hanya file yang namanya berisi `Final` yang punya tombol **Download**; preview hanya bisa ditonton.
-  Versi lama tidak perlu dihapus dari Drive: aplikasi menyembunyikannya, dan tim Creative, Prodco, Director masih melihat daftarnya di "Versi sebelumnya". Kalau ada dua file di tahap yang sama, yang terbaru yang tampil.
+  Kalau ada dua file di tahap yang sama, yang terbaru yang tampil.
+  **Hapus versi lama supaya Drive tidak penuh** (permintaan pemilik, 10 Des): begitu file tahap baru atau hasil revisi tersimpan di `Hasil/` dan sudah dicek, pindahkan versi yang digantikannya ke Sampah Drive (hapus lewat Drive for Desktop = masuk Sampah, masih bisa dipulihkan 30 hari). Contoh: `Hari 1+2` jadi → hapus `Hari 1`; `Final` jadi → hapus `Hari 1+2`; revisi `Hari 1` jadi → hapus `Hari 1` lama. Aturan ini hanya untuk `Hasil/`; `Mentah/` tetap tidak boleh dihapus.
 
 ## Revisi dari tim Creative
 
-Tim Creative (juga Prodco dan Director) mengirim revisi dari tab Video aplikasi. Revisi masuk ke tab **Revisi** di Google Sheet "PPNC Indonesia" (kolom: ID, Waktu, Dari crew, Video, Mulai, Sampai, Jenis, Catatan revisi, Status, Balasan editor).
+Tim Creative (juga Prodco dan Director) mengirim revisi dari tab Video aplikasi, selalu untuk video yang sedang tampil hari itu. Revisi masuk ke tab **Revisi** di Google Sheet "PPNC Indonesia" (kolom: ID, Waktu, Dari crew, Video, Mulai, Sampai, Jenis, Catatan revisi, Status, Balasan editor, Link referensi, Lampiran). Lampiran (lagu, foto, elemen) ada di Drive `PPNC Video/Referensi/` dengan nama file persis seperti di kolom Lampiran.
 
 Sebelum render ulang, editor membaca semua baris berstatus `Baru`, lalu:
 1. ubah Status menjadi `Dikerjakan` saat mulai;
 2. kerjakan di versi video yang disebut, pada rentang waktu Mulai–Sampai;
-3. setelah render ulang tersimpan di `Hasil/`, ubah Status menjadi `Selesai` dan tulis ringkasan singkat di Balasan editor (mis. "Klip opening diganti, musik -6 dB"). Balasan ini tampil di aplikasi.
+3. render ulang dengan **nama file yang sama tahapnya** (mis. revisi `Hari 1` tetap `Highlight PPNC Hari 1 (preview).mp4`), hapus versi lama ke Sampah, dan pakai versi revisi ini sebagai dasar video hari berikutnya (revisi Hari 1 ikut masuk ke `Hari 1+2`);
+4. setelah tersimpan di `Hasil/`, ubah Status menjadi `Selesai` dan tulis ringkasan singkat di Balasan editor (mis. "Klip opening diganti, musik -6 dB"). Balasan ini tampil di aplikasi.
 Kalau revisi tidak bisa dikerjakan, tetap tulis alasannya di Balasan editor dan biarkan Status `Dikerjakan` supaya tim Creative bisa membalas dengan revisi baru.
 
 Jika Drive for Desktop disetel *streaming*, salin dulu cuplikan yang dipakai ke folder kerja lokal (misalnya `~/ppnc-edit/`), supaya proses render tidak menunggu unduhan satu per satu.
