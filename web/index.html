@@ -92,13 +92,13 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 </section>
 
 <style>
-header.top{position:sticky;top:0;z-index:11;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
+header.top{position:fixed;top:0;left:0;right:0;z-index:11;background-color:#b30d28;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
 header.top .hwm{font:800 26px/1 Sora,system-ui;letter-spacing:-.04em;color:#fff;flex:none}
 header.top small{color:rgba(255,255,255,.8)}
 header.top .hd{flex:1;line-height:1.15}@media(max-width:520px){header.top .hd small{display:none}}header.top b{font:700 16px Sora,system-ui;display:block}
 #setBtn{width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;padding:0}
 #setBtn svg{width:20px;height:20px}
-main{display:grid;gap:12px;padding:14px 14px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:auto;animation:up .35s ease}
+main{display:grid;gap:12px;padding:calc(var(--hh,64px) + 14px) 14px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:auto;animation:up .35s ease}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
 nav.tabbar{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:11;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 10px 30px rgba(70,5,15,.18),inset 0 1px 0 rgba(255,255,255,.5)}
 nav.tabbar button{flex:1;border:0;background:none;opacity:.78;padding:8px 0 7px;border-radius:999px;font:600 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;transition:.2s}
@@ -462,7 +462,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-6</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-7</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -560,6 +560,8 @@ $('#logout').addEventListener('click',()=>{closeSettings(false);const t=token;en
 
 /* ---- settings ---- */
 try{localStorage.removeItem('ppnc-theme')}catch(e){}
+/* header tetap di atas (fixed, warna dasar solid) supaya iOS tidak memberi blur di area status bar */
+{const h=document.querySelector('header.top'),fit=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(h)}
 /* tampilan terkunci seperti aplikasi: tanpa zoom cubit / ketuk dua kali */
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
