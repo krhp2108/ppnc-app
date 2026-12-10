@@ -478,6 +478,9 @@ function ppncQuota_() {
 PPNC_ACTIONS.driveInfo = function (b) {
   const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
   try { CacheService.getScriptCache().remove('purge'); ppncPurgeTrash_(ppncVideoFolders_()); } catch (e) { /* tetap tampilkan kuota */ }
+  // permintaan pemilik 10 Des 2026: kosongkan seluruh Sampah Drive SEKALI tanpa menekan tombol
+  const sp = PropertiesService.getScriptProperties();
+  if (!sp.getProperty('trash_emptied_once')) { try { Drive.Files.emptyTrash(); sp.setProperty('trash_emptied_once', new Date().toISOString()); } catch (e) { /* coba lagi lain kali */ } }
   return { quota: ppncQuota_() };
 };
 PPNC_ACTIONS.driveEmptyTrash = function (b) {

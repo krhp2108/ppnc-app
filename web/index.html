@@ -361,7 +361,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .rvf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:6px 6px 6px 12px;border:1px solid var(--ln);border-radius:99px;font-size:13px}
 .rvf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvf button{border:0;background:none;color:var(--b);font:700 16px system-ui;padding:0 8px}
 .rv .lp{margin-top:6px;font-size:13px;color:var(--mu);overflow-wrap:anywhere}
-#rvForm .go{width:100%;margin-top:4px}
+#rvForm .go{display:block;flex:none;width:auto;min-height:40px;margin:4px 0 0 auto;padding:0 22px;border-radius:99px;font-size:14px;box-shadow:0 6px 14px var(--sh)}
 .rv{padding:12px 0;border-top:1px solid var(--ln)}.rv:first-child{border-top:0;padding-top:0}.rv:last-child{padding-bottom:0}
 .rv .hd{display:flex;justify-content:space-between;gap:8px;align-items:center}.rv p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rst{display:inline-block;padding:2px 9px;border-radius:99px;font:700 11px system-ui;color:#fff;background:var(--b)}.rst.Dikerjakan{background:#d99a00}.rst.Selesai{background:#14935a}
@@ -387,7 +387,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       <label for="rvCat">Catatan revisi</label>
       <textarea id="rvCat" rows="3" placeholder="mis. Ganti klip opening dengan yang ada bendera. Musik lebih pelan saat testimoni."></textarea>
       <label>Referensi <small>(contoh konsep: video, lagu, foto, elemen)</small></label>
-      <div class="chips wrap rvadd"><label class="rvb">+ Video referensi<input type="file" accept="video/*" multiple></label><label class="rvb">+ Lagu<input type="file" accept="audio/*,.mp3,.m4a,.wav" multiple></label><label class="rvb">+ Foto<input type="file" accept="image/*" multiple></label><label class="rvb">+ Elemen / file<input type="file" multiple></label></div>
+      <div class="chips wrap rvadd"><label class="rvb">+ Tambah referensi<input type="file" multiple></label></div>
       <div id="rvFiles"></div>
       <input id="rvLink" class="rvin" type="url" inputmode="url" placeholder="Link lagu / referensi (YouTube, Spotify, Drive)" autocomplete="off">
       <div class="err" id="rvErr"></div>
@@ -535,7 +535,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-21</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-22</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
