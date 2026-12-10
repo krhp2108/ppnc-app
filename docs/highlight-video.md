@@ -16,7 +16,8 @@ Isinya:
 1. `Mentah/`: unduh tiap cuplikan ke `D:\ppnc-edit\mentah\dayN\` (ganti nama `dayN_HHMMSS.ext`, catat nama asli di `mentah\daftar_file.csv`). **Hapus dari Drive hanya setelah salinan lokal dicek** (ukuran byte sama dan `ffprobe` bisa membacanya).
 2. `Referensi/`: unduh ke `D:\ppnc-edit\referensi\creative\` (nama file sama), pelajari (tulis catatan konsep di `referensi\analisa\`), lalu hapus dari Drive setelah salinan lokal dicek.
 3. `Hasil/`: versi yang sudah digantikan dihapus (lihat di bawah).
-Menghapus lewat Drive for Desktop memindahkan file ke Sampah Drive; kuota baru benar-benar lega setelah Sampah dikosongkan (otomatis 30 hari, atau dikosongkan manual oleh pemilik).
+Tab Sheet `Cuplikan` adalah catatan tetap semua cuplikan (kolom: ID file Drive, Nama file, Ukuran (MB), Waktu upload, Diunggah oleh, Lokasi sekarang). Aplikasi mengisinya otomatis; angka "Cuplikan terkumpul" dihitung dari tab ini, jadi **barisnya jangan pernah dihapus**. Saat memindahkan cuplikan ke D:, pastikan barisnya ada (tambah kalau belum) lalu isi kolom F dengan path lokalnya.
+Menghapus lewat Drive for Desktop memindahkan file ke Sampah Drive. File dari folder PPNC Video di Sampah dihapus permanen otomatis oleh server (paling lama 30 menit, saat Director/Prodco membuka tab Video). Isi Sampah lainnya hanya dikosongkan lewat tombol "Kosongkan Sampah" di tab Video (Director/Prodco).
 - `Hasil/` berisi video jadi. Tab Video aplikasi hanya menampilkan **satu** video, tahap tertinggi yang ada, jadi nama file menentukan tahapnya:
   1. `Highlight PPNC Hari 1 (preview).mp4` (malam hari 1),
   2. `Highlight PPNC Hari 1+2 (preview).mp4` (malam hari 2; nama yang berisi "Hari 2", "Hari 1+2", "Hari 1 & 2", atau "Day 1-2" juga dihitung tahap ini),

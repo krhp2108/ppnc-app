@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=8"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=9"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -351,6 +351,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .chips.wrap{flex-wrap:wrap;overflow:visible}.chips.wrap button{min-height:32px;padding:0 12px;font-size:12.5px;border-color:color-mix(in srgb,var(--b) 28%,transparent)}
 #rvCat{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font:16px/1.4 system-ui;color:inherit;resize:vertical}
 .lwho{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.lwho button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--gl);font:600 15px system-ui}.lwho button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.qbar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,transparent);overflow:hidden}.qbar i{display:block;height:100%;background:var(--grad);border-radius:99px}
 .rvt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #rvForm .rvt input,#rvForm .rvin{min-height:36px;height:36px;padding:0 14px;border-radius:99px;font-size:15px}
 #rvForm .rvin{margin-top:8px}
@@ -404,7 +405,12 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <h2 class="sec">Cuplikan terkumpul</h2>
     <div class="gl">
       <div class="stat2"><div><span class="num" id="vN">0</span><small>video</small></div><div><span class="num" id="vSize">0 MB</span><small>total ukuran</small></div></div>
+      <p class="hint" style="margin:8px 0 0">Tetap tercatat walau file sudah dipindah dari Drive ke laptop editor.</p>
       <div id="vMentah" style="margin-top:12px"></div>
+    </div>
+    <div id="qWrap" hidden>
+      <h2 class="sec">Penyimpanan Google</h2>
+      <div class="gl" id="qBox"><p class="hint" style="margin:0">Memuat…</p></div>
     </div>
   </div>
 </section>
@@ -529,7 +535,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-20</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-21</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -805,8 +811,20 @@ function renderVideo(){
   $('#vUpWrap').hidden=!vid.canUpload;$('#rvWrap').hidden=!vid.canUpload;
   if(vid.canUpload){$('#rvVid').textContent=hs.length?hs[0].name.replace(/\.[^.]+$/,''):'belum ada video';if(!rvData)loadRev()}
   if(vid.canUpload&&vid.mentah){$('#vN').textContent=vid.mentah.n;$('#vSize').textContent=fmtB(vid.mentah.bytes);
-    $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
+    $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.lok&&v.lok!=='Drive'?' · sudah di laptop editor':''}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
+  if(isAdmin(me())){$('#qWrap').hidden=false;if(!qInfo&&!qBusy)loadQuota()}
 }
+/* ---- penyimpanan Google (Director/Prodco): kuota akun dan tombol kosongkan Sampah ---- */
+let qInfo=null,qBusy=false,qSure=false;
+async function loadQuota(){qBusy=true;try{qInfo=(await call('driveInfo')).quota}catch(e){$('#qBox').innerHTML=`<p class="hint" style="margin:0">${esc(e.message)}</p>`;return}finally{qBusy=false}paintQuota()}
+function paintQuota(){const q=qInfo;if(!q)return;const pct=q.limit?Math.min(100,q.usage/q.limit*100):0,other=Math.max(0,q.usage-q.drive);
+  $('#qBox').innerHTML=`<div class="qbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+  <p style="margin:8px 0 2px"><b>${esc(fmtB(q.usage))}</b> dari ${q.limit?esc(fmtB(q.limit)):'tanpa batas'} terpakai (${Math.round(pct)}%)</p>
+  <small class="mu">Drive ${esc(fmtB(q.drive-q.trash))} · Sampah ${q.trash>0?esc(fmtB(q.trash)):'kosong'} · Gmail & Google Foto ${esc(fmtB(other))}</small>
+  ${q.trash>0?`<button class="cap sm" id="qEmpty" style="margin-top:10px">Kosongkan Sampah (${esc(fmtB(q.trash))})</button>`:'<p class="hint" style="margin:8px 0 0">Sampah Drive sudah kosong. File PPNC yang dihapus dikosongkan otomatis.</p>'}`;qSure=false}
+document.addEventListener('click',async e=>{if(e.target.id!=='qEmpty')return;const b=e.target;
+  if(!qSure){qSure=true;b.textContent='Yakin? Semua isi Sampah hilang permanen';return}
+  b.disabled=true;b.textContent='Mengosongkan…';try{qInfo=(await call('driveEmptyTrash')).quota;paintQuota();toast('Sampah Drive dikosongkan')}catch(x){b.disabled=false;b.textContent=x.message}});
 /* tahap video: Final (3) > Hari 1+2 (2) > Hari 1 (1); yang tampil hanya tahap tertinggi */
 const vStage=v=>v.final||/final/i.test(v.name)?3:/(hari|day)\s*1\s*[+&,\-]\s*2|(hari|day)\s*2/i.test(v.name)?2:1;
 /* ---- revisi video (Creative, Prodco, Director) → tab Revisi di Sheet, dibaca editor ---- */

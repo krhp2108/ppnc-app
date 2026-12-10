@@ -25,7 +25,9 @@ const PPNC_TABLES = {
   crew: { name: 'Crew', keys: ['hid', 'nama', 'tim', 'pic', 'hp', 'pinHash', 'salt'], heads: ['ID Herbalife', 'Nama', 'Tim', 'PIC', 'No HP', 'PIN Hash', 'Salt'], text: [1, 2, 3, 5, 6, 7] },
   rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan', 'Tanggal'], text: [1, 2, 3, 4, 5, 6, 7] },
   config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] },
-  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan', 'link', 'lampiran'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor', 'Link referensi', 'Lampiran (Drive PPNC Video/Referensi)'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
+  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan', 'link', 'lampiran'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor', 'Link referensi', 'Lampiran (Drive PPNC Video/Referensi)'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+  // catatan tetap semua cuplikan yang pernah masuk; baris tidak dihapus walau file sudah dipindah dari Drive ke laptop editor
+  cuplikan: { name: 'Cuplikan', keys: ['id', 'nama', 'mb', 'waktu', 'oleh', 'lokasi'], heads: ['ID file Drive', 'Nama file', 'Ukuran (MB)', 'Waktu upload', 'Diunggah oleh', 'Lokasi sekarang'], text: [1, 2, 4, 5, 6] }
 };
 
 /* ---------- spreadsheet & tables ---------- */
@@ -428,10 +430,60 @@ PPNC_ACTIONS.videoList = function (b) {
   });
   const out = { hasil: hasil, canUpload: ppncCanUpload_(me) };
   if (out.canUpload) {
-    const m = ppncFiles_(d.mentah);
-    out.mentah = { n: m.length, bytes: m.reduce((a, x) => a + x.size, 0), latest: m.slice(0, 30).map(x => ({ name: x.name, size: x.size, t: x.t, by: x.by })) };
+    const rows = ppncLogClips_(ppncFiles_(d.mentah));
+    const tOf = w => { const t = Date.parse(String(w).replace(' ', 'T') + '+07:00'); return isNaN(t) ? 0 : t; };
+    const list = rows.map(r => ({ name: String(r.nama), size: Number(r.mb || 0) * 1048576, t: tOf(r.waktu), by: String(r.oleh || ''), lok: String(r.lokasi || '') })).sort((a, b) => b.t - a.t);
+    out.mentah = { n: list.length, bytes: list.reduce((a, x) => a + x.size, 0), latest: list.slice(0, 30) };
   }
+  if (me.admin) { try { ppncPurgeTrash_(d); } catch (e) { /* tidak menghalangi daftar video */ } }
   return out;
+};
+/* catat cuplikan baru di tab Cuplikan (nama file unik karena berawalan waktu upload) */
+function ppncLogClips_(files) {
+  const have = ppncRead_('cuplikan').rows, names = {};
+  have.forEach(r => { names[String(r.nama)] = 1; });
+  const fresh = files.filter(x => !names[x.name]);
+  if (!fresh.length) return have;
+  return ppncLock_(() => {
+    const t = ppncRead_('cuplikan'), seen = {};
+    t.rows.forEach(r => { seen[String(r.nama)] = 1; });
+    const add = fresh.filter(x => !seen[x.name]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
+    if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, PPNC_TABLES.cuplikan.keys.length).setValues(add.map(o => ppncRowVals_('cuplikan', o)));
+    return ppncRead_('cuplikan').rows;
+  });
+}
+/* ---------- penyimpanan Google: file PPNC di Sampah dihapus permanen otomatis; Sampah lain hanya lewat tombol admin ---------- */
+function ppncPpncFolderIds_(d) {
+  const ids = [d.root.getId(), d.mentah.getId(), d.hasil.getId()], r = d.root.getFoldersByName('Referensi');
+  if (r.hasNext()) ids.push(r.next().getId());
+  return ids;
+}
+function ppncPurgeTrash_(d) {
+  const c = CacheService.getScriptCache();
+  if (c.get('purge')) return 0;
+  c.put('purge', '1', 1800);
+  const q = 'trashed = true and (' + ppncPpncFolderIds_(d).map(id => "'" + id + "' in parents").join(' or ') + ')';
+  let n = 0, page;
+  do {
+    const r = Drive.Files.list({ q: q, fields: 'nextPageToken, files(id)', pageSize: 100, pageToken: page });
+    (r.files || []).forEach(f => { try { Drive.Files.remove(f.id); n++; } catch (e) { /* lewati */ } });
+    page = r.nextPageToken;
+  } while (page && n < 500);
+  return n;
+}
+function ppncQuota_() {
+  const q = Drive.About.get({ fields: 'storageQuota' }).storageQuota || {}, num = v => Number(v || 0);
+  return { limit: num(q.limit), usage: num(q.usage), drive: num(q.usageInDrive), trash: num(q.usageInDriveTrash) };
+}
+PPNC_ACTIONS.driveInfo = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  try { CacheService.getScriptCache().remove('purge'); ppncPurgeTrash_(ppncVideoFolders_()); } catch (e) { /* tetap tampilkan kuota */ }
+  return { quota: ppncQuota_() };
+};
+PPNC_ACTIONS.driveEmptyTrash = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  Drive.Files.emptyTrash();
+  return { quota: ppncQuota_() };
 };
 /* ---------- revisi video: tim Creative (+ Prodco/Director) menulis, editor membaca tab Revisi ---------- */
 const ppncRevOut_ = () => ppncRead_('revisi').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), video: String(r.video), dari: String(r.dari), sampai: String(r.sampai), jenis: String(r.jenis), catatan: String(r.catatan), status: String(r.status || 'Baru'), balasan: String(r.balasan || ''), link: String(r.link || ''), lampiran: String(r.lampiran || '') })).reverse().slice(0, 100);
