@@ -6,6 +6,7 @@ Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimp
 
 - `web/` adalah aplikasi crew satu halaman (`index.html`), di-host di GitHub Pages: https://krhp2108.github.io/ppnc-app/. Tab-tabnya: Beranda, Check-in, Rundown, Video, Crew, dan Pengaturan (ikon ⚙️).
 - `apps-script/` adalah server Google Apps Script yang menempel di Google Sheet "PPNC Indonesia". Tab Sheet-nya Peserta, Crew, Rundown, Config. Urutan kolom dibaca berdasarkan posisi, jadi jangan ubah nama tab atau urutan kolom.
+  Satu ID Herbalife bisa dipakai suami-istri: peserta dikenali dari **ID + nama** (`ppncPesFind_`), bukan ID saja. Crew tetap satu per ID.
 - `dev/` berisi server lokal yang menjalankan `Code.js` dengan Sheet dan Drive tiruan (`npm run dev` → http://localhost:8787).
 - `docs/highlight-video.md` adalah panduan membuat video highlight dari cuplikan crew. **Baca dulu sebelum mengedit video.**
 - `docs/opening/` berisi opening interaktif RAJAWALI AI: storyboard final, naskah suara, dan keputusan.

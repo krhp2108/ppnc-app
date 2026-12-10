@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=1"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=2"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -465,7 +465,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-10</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-11</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -517,12 +517,15 @@ const lvOf=l=>{l=String(l||'').toUpperCase().trim();const x=LEVELS.find(L=>L.re.
 const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l||'—')};
 
 /* ---- state & server ---- */
-const S={pes:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
+const S={pes:new Map(),byHid:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
 const TK=window.PPNC_DEMO?'ppnc-demo-token':'ppnc-token';let token=ls.get(TK,'');
 const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta);
-const me=()=>S.me?{...S.me,nama:(S.pes.get(S.me.hid)||{}).nama||S.me.nama}:null;
-function applyData(d){if(!d)return;S.rev=d.rev;
-  S.pes=new Map((d.peserta||[]).map(p=>[key(p.hid),p]));S.crew=new Map((d.crew||[]).map(c=>[key(c.hid),c]));
+/* satu ID Herbalife bisa dipakai suami-istri: tiap orang punya k sendiri ("ID", "ID#2", …) */
+const nmk=s=>String(s??'').trim().replace(/\s+/g,' ').toLowerCase();
+const pesOf=(hid,nama)=>{const l=S.byHid.get(key(hid))||[];return l.find(p=>nmk(p.nama)===nmk(nama))||l[0]||null};
+const me=()=>S.me?{...S.me,nama:(pesOf(S.me.hid,S.me.nama)||{}).nama||S.me.nama}:null;
+function applyData(d){if(!d)return;S.rev=d.rev;const n={};S.byHid=new Map();
+  S.pes=new Map((d.peserta||[]).map(p=>{const h=key(p.hid);n[h]=(n[h]||0)+1;p.k=n[h]>1?h+'#'+n[h]:h;if(!S.byHid.has(h))S.byHid.set(h,[]);S.byHid.get(h).push(p);return[p.k,p]}));S.crew=new Map((d.crew||[]).map(c=>[key(c.hid),c]));
   S.rd=new Map((d.rundown||[]).map(r=>[r.id,r]));S.cfg=d.cfg||{mulai:''};S.loaded=true}
 async function call(action,data={}){
   if(!API)throw new Error('Alamat server belum diatur (config.js).');
@@ -536,7 +539,7 @@ async function call(action,data={}){
 function endSession(msg){token='';vid=null;ls.del(TK);S.me=null;pushOut();showLogin();if(msg)$('#lgErr').textContent=msg}
 
 /* crew = data peserta + tugas crew */
-const cv=(k,c)=>{c=c||S.crew.get(k);if(!c)return null;const p=S.pes.get(key(c.hid));return{...c,nama:(p&&p.nama)||c.nama||c.hid,level:p?p.level:'',hadir:!!(p&&p.hadir),waktu:p?p.waktu:0}};
+const cv=(k,c)=>{c=c||S.crew.get(k);if(!c)return null;const p=pesOf(c.hid,c.nama);return{...c,nama:(p&&p.nama)||c.nama||c.hid,level:p?p.level:'',hadir:!!(p&&p.hadir),waktu:p?p.waktu:0}};
 const crewList=()=>[...S.crew.entries()].map(([k,c])=>[k,cv(k,c)]);
 
 /* ---- toast ---- */
@@ -599,33 +602,34 @@ function renderBeranda(){
 function hl(t,q){t=String(t??'');if(!q)return esc(t);const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
 function lateMin(t){if(!t)return null;const d=new Date(t),m=/^(\d{1,2}):(\d{2})/.exec(startOf(ymd(d)));if(!m)return null;const st=new Date(d);st.setHours(+m[1],+m[2],0,0);return Math.floor((d-st)/60000)}
 function lateTag(t){const m=lateMin(t);if(m===null)return'';return m>0?`<span class="late">Telat ${m>=60?Math.floor(m/60)+' j '+(m%60)+' m':m+' menit'}</span>`:'<span class="late on">Tepat waktu</span>'}
-const pending=new Set();let sureUndo='';
+const pending=new Set();let sureUndo='',selK='';
 function renderCheckin(){
   const u=me(),can=canCheck(u),cp=canPes(u),locked=!can&&!cp;$('#ciLock').hidden=!locked;$('#ciMain').hidden=locked;if(locked)return;$('#lockNote').hidden=can;$('#addPes').hidden=!cp;
-  const raw=$('#q').value.trim(),q=norm(raw),k=key(raw),p=raw?S.pes.get(k):null;
+  const raw=$('#q').value.trim(),q=norm(raw),k=key(raw);let grp=raw?(S.byHid.get(k)||[]):[];
+  if(selK&&grp.some(x=>x.k===selK))grp=grp.filter(x=>x.k===selK);
   const st0=startOf(ymd(new Date()));$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
   let sg='',det='';
   if(!S.pes.size)det='<div class="empty">Belum ada data peserta.</div>';
-  else if(p){
-    const cr=S.crew.get(k);
-    det=`<div class="det">
+  else if(grp.length){
+    const all=(S.byHid.get(k)||[]).length;
+    det=(grp.length>1?`<p class="hint" style="margin:14px 0 0">ID ini dipakai ${grp.length} orang (suami-istri). Check-in masing-masing.</p>`:'')+grp.map(p=>{const pk=p.k,c0=S.crew.get(p.hid),cr=c0&&pesOf(c0.hid,c0.nama)===p?c0:null;return `<div class="det">
       <div><span class="k">Nama</span><div class="nmv">${esc(p.nama)}</div>${cr?`<span class="crewtag" style="--tc:${team(cr.tim).c==='#ffffff'?'#555':team(cr.tim).c};margin-top:6px">Crew · ${esc(roleTxt(cr))}</span>`:''}</div>
       <div class="two"><div><span class="k">Level</span><b>${esc(lvName(p.level))}</b></div><div><span class="k">Upline Presidents Team</span><b>${esc(p.pt||'—')}</b></div></div>
-      <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(k)}">Edit data</button>`:''}</div>
-      ${p.hadir?`<div class="stamp"><span class="k">Sudah hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(p.oleh):''}</small></span>${can?`<button class="undo${sureUndo===k?' sure':''}" data-undo="${esc(k)}">${sureUndo===k?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
-        :can?`<button class="go" data-in="${esc(k)}" ${pending.has(k)?'disabled':''}>${pending.has(k)?'Menyimpan…':'✓ Sudah hadir'}</button>`:'<div class="empty" style="padding:6px">Belum hadir</div>'}
-    </div>`;
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(pk)}">Edit data</button>`:''}</div>
+      ${p.hadir?`<div class="stamp"><span class="k">Sudah hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(p.oleh):''}</small></span>${can?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
+        :can?`<button class="go" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Menyimpan…':'✓ Sudah hadir'}</button>`:'<div class="empty" style="padding:6px">Belum hadir</div>'}
+    </div>`}).join('')+(grp.length<all?`<button class="cap" style="margin-top:10px" data-pick="" data-hid="${esc(k)}">Lihat semua (${all} orang dengan ID ini)</button>`:'')+(cp?`<button class="undo" style="margin-top:12px" data-padd="${esc(grp[0].hid)}">+ Pasangan dengan ID ini</button>`:'');
   }else if(q.length>=2){
     const hits=[];for(const x of S.pes.values()){const id=norm(x.hid),n=norm(x.nama);const sc=id.startsWith(q)?1:id.includes(q)?2:n.startsWith(q)?3:n.includes(q)?4:-1;if(sc>=0)hits.push([sc,x])}
     hits.sort((a,b)=>a[0]-b[0]||String(a[1].nama).localeCompare(b[1].nama));
-    sg=hits.length?hits.slice(0,6).map(([,x])=>`<button class="sg" data-pick="${esc(x.hid)}"><span><b>${hl(x.nama,q)}</b><br><small>${hl(x.hid,q)} · ${esc(lvOf(x.level)||x.level||'')}</small></span><small>${x.hadir?'✓ '+esc(fmtT(x.waktu)):''}</small></button>`).join(''):`<div class="nf" role="alert"><b>${esc(/[0-9]/.test(raw)?'ID '+raw.toUpperCase():'“'+raw+'”')} belum terdaftar di PPNC</b><small>${cp?'Cek lagi penulisan ID-nya. Kalau sudah benar, daftarkan pesertanya di sini.':'Cek lagi penulisan ID-nya. Kalau sudah benar, arahkan peserta ke panitia <b>Help Desk</b>.'}</small>${cp?`<button class="bt" style="margin-top:10px" data-padd="${esc(raw)}">+ Daftarkan peserta</button>`:''}</div>`;
+    sg=hits.length?hits.slice(0,6).map(([,x])=>`<button class="sg" data-pick="${esc(x.k)}"><span><b>${hl(x.nama,q)}</b><br><small>${hl(x.hid,q)} · ${esc(lvOf(x.level)||x.level||'')}</small></span><small>${x.hadir?'✓ '+esc(fmtT(x.waktu)):''}</small></button>`).join(''):`<div class="nf" role="alert"><b>${esc(/[0-9]/.test(raw)?'ID '+raw.toUpperCase():'“'+raw+'”')} belum terdaftar di PPNC</b><small>${cp?'Cek lagi penulisan ID-nya. Kalau sudah benar, daftarkan pesertanya di sini.':'Cek lagi penulisan ID-nya. Kalau sudah benar, arahkan peserta ke panitia <b>Help Desk</b>.'}</small>${cp?`<button class="bt" style="margin-top:10px" data-padd="${esc(raw)}">+ Daftarkan peserta</button>`:''}</div>`;
   }
   $('#sugg').innerHTML=sg;$('#detail').innerHTML=det;
   const rec=[...S.pes.values()].filter(x=>x.hadir).sort((a,b)=>b.waktu-a.waktu);
   $('#recent').innerHTML=rec.length?rec.slice(0,40).map(x=>`<div class="rk"><span class="n">${esc(lvOf(x.level)||'—')}</span><div><b>${esc(x.nama)}</b><small>${esc(x.hid)}${x.oleh?' · oleh '+esc(x.oleh):''}</small></div><div class="tm"><b>${esc(fmtS(x.waktu))}</b><br>${lateTag(x.waktu)}</div></div>`).join('')+(rec.length>40?`<p class="hint" style="margin-top:8px">+${rec.length-40} lainnya</p>`:''):'<p class="hint">Belum ada yang check-in.</p>';
 }
-$('#q').addEventListener('input',()=>{sureUndo='';renderCheckin()});
-$('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const g=$$('#sugg [data-pick]');if(g.length===1){g[0].click();return}const b=$('#detail [data-in]');if(b)b.click()});
+$('#q').addEventListener('input',()=>{sureUndo='';selK='';renderCheckin()});
+$('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const g=$$('#sugg [data-pick]');if(g.length===1){g[0].click();return}const b=$$('#detail [data-in]');if(b.length===1)b[0].click()});
 
 /* ---- rundown ---- */
 const hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
@@ -743,8 +747,9 @@ $('#rPicOpt').addEventListener('change',e=>{const c=e.target;
   $('#rPic').hidden=!$('#picLain').checked;if(c.id==='picLain'&&c.checked)$('#rPic').focus();picTxt()});
 $('#rPic').addEventListener('input',picTxt);
 const picVis=()=>{$('#cPicW').hidden=!team($('#cTim').value).pic};$('#cTim').addEventListener('change',picVis);
-function findPes(fill){const id=$('#cHid').value.trim(),p=id?S.pes.get(key(id)):null,f=$('#cFound');
+function findPes(fill){const id=$('#cHid').value.trim(),l=id?S.byHid.get(key(id))||[]:[],p=l.length?(editKey?pesOf(id,$('#cNama').value):l[0]):null,f=$('#cFound');
   if(!id){f.textContent='';return}
+  if(l.length>1&&fill!==false){f.textContent='ID ini dipakai '+l.length+' peserta ('+l.map(x=>x.nama).join(' & ')+'). Tulis nama yang jadi crew.';f.style.color='var(--mu)';return}
   if(p){if(fill!==false){$('#cNama').value=p.nama||'';$('#cLv').value=lvOf(p.level)}f.textContent='Ditemukan di data peserta.';f.style.color='var(--g)'}
   else{f.textContent='Belum ada di data peserta: isi nama dan level, nanti otomatis ditambahkan ke data peserta.';f.style.color='var(--mu)'}}
 $('#cHid').addEventListener('input',()=>findPes());
@@ -763,8 +768,8 @@ $('#fcrew').addEventListener('submit',async e=>{e.preventDefault();
   try{await act(e.submitter,()=>call('crewSave',{crew,oldHid:editKey}),'Crew disimpan');closeSheet()}catch(x){$('#cErr').textContent=x.message}});
 
 /* ---- tambah & edit peserta (Help Desk, Director, Prodco) ---- */
-let pesKey='';
-function openPes(k,seed){if(!canPes(me()))return;pesKey=k||'';const p=k?S.pes.get(k)||{}:{};
+let pesKey='',pesOld=null;
+function openPes(k,seed){if(!canPes(me()))return;pesKey=k||'';const p=k?S.pes.get(k)||{}:{};pesOld=k?p:null;
   seed=String(seed||'').trim();const isId=/[0-9]/.test(seed);
   $('#pT').textContent=k?'Edit peserta':'Tambah peserta';$('#pHid').value=k?p.hid:(isId?seed.toUpperCase():'');$('#pNama').value=k?p.nama||'':(isId?'':seed);
   $('#pLv').value=lvOf(p.level);$('#pPt').value=p.pt||'';$('#pErr').textContent='';$('#pSheet').hidden=false;
@@ -778,17 +783,18 @@ $('#fpes').addEventListener('submit',async e=>{e.preventDefault();
   const x={hid:key($('#pHid').value),nama:$('#pNama').value.trim(),level:$('#pLv').value,pt:$('#pPt').value.trim()};
   if(!/^[A-Z0-9]{3,20}$/.test(x.hid)){$('#pErr').textContent='ID Herbalife tidak valid.';return}
   if(!x.nama){$('#pErr').textContent='Isi nama.';return}if(!x.level){$('#pErr').textContent='Pilih level.';return}if(!x.pt){$('#pErr').textContent='Isi Upline Presidents Team.';return}
-  try{await act(e.submitter,()=>call('pesertaSave',{peserta:x,oldHid:pesKey}),pesKey?'Data peserta disimpan':'Peserta ditambahkan');closePes();$('#q').value=x.hid;sureUndo='';renderCheckin()}catch(err){$('#pErr').textContent=err.message}});
+  try{await act(e.submitter,()=>call('pesertaSave',{peserta:x,oldHid:pesOld?pesOld.hid:'',oldNama:pesOld?pesOld.nama:'',oldK:pesOld?pesOld.k:''}),pesKey?'Data peserta disimpan':'Peserta ditambahkan');closePes();$('#q').value=x.hid;sureUndo='';selK='';renderCheckin()}catch(err){$('#pErr').textContent=err.message}});
 
 /* ---- clicks in lists ---- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const u=me();
-  if(t.dataset.in&&canCheck(u)){const k=t.dataset.in;if(pending.has(k))return;pending.add(k);renderCheckin();
-    try{await call('checkin',{hid:k});const p=S.pes.get(k);if(p&&p.hadir)toast('✓ '+p.nama+' hadir '+fmtS(p.waktu));$('#q').value=''}catch(x){toast(x.message)}
+  if(t.dataset.in&&canCheck(u)){const k=t.dataset.in,p0=S.pes.get(k);if(!p0||pending.has(k))return;pending.add(k);renderCheckin();
+    try{await call('checkin',{hid:p0.hid,nama:p0.nama,k});const p=pesOf(p0.hid,p0.nama);if(p&&p.hadir)toast('✓ '+p.nama+' hadir '+fmtS(p.waktu));
+      const rest=(S.byHid.get(key(p0.hid))||[]).filter(x=>!x.hadir);if(!rest.length||!canCheck(me())){$('#q').value='';selK=''}}catch(x){toast(x.message)}
     pending.delete(k);render()}
   else if(t.dataset.undo&&canCheck(u)){const k=t.dataset.undo;if(sureUndo!==k){sureUndo=k;renderCheckin();return}sureUndo='';
-    try{await act(t,()=>call('undo',{hid:k}),'Check-in dibatalkan')}catch(x){}}
-  else if(t.dataset.pick){$('#q').value=t.dataset.pick;sureUndo='';renderCheckin()}
+    const p0=S.pes.get(k);if(!p0)return;try{await act(t,()=>call('undo',{hid:p0.hid,nama:p0.nama,k}),'Check-in dibatalkan')}catch(x){}}
+  else if(t.dataset.pick!==undefined){const p=S.pes.get(t.dataset.pick);selK=p?p.k:'';$('#q').value=p?p.hid:(t.dataset.hid||'');sureUndo='';renderCheckin()}
   else if(t.dataset.edit)openSheet(t.dataset.edit);
   else if(t.dataset.pedit!==undefined)openPes(t.dataset.pedit,'');
   else if(t.dataset.padd!==undefined)openPes('',t.dataset.padd);
@@ -839,7 +845,7 @@ $('#doimport').addEventListener('click',async e=>{if(!isAdmin(me()))return;
   const g=(r,f)=>idx[f]===''?'':String(r[+idx[f]]??'').trim();
   const rows=tbl.rows.map(r=>({hid:key(g(r,'hid')),nama:g(r,'nama'),level:lvOf(g(r,'level'))||g(r,'level').toUpperCase(),pt:g(r,'pt'),kota:g(r,'kota')})).filter(x=>x.hid&&x.nama);
   $('#imsg').textContent=`Mengirim ${rows.length} peserta…`;
-  try{const r=await act(e.currentTarget,()=>call('importPeserta',{rows,replace:$('#replace').checked}));$('#imsg').textContent=`Selesai: ${r.n} peserta diimpor.`;$('#stUpSub').textContent=S.pes.size+' peserta tersimpan'}
+  try{const r=await act(e.currentTarget,()=>call('importPeserta',{rows,replace:$('#replace').checked}));$('#imsg').textContent=`Selesai: ${r.n} baris diimpor, ${S.pes.size} peserta tersimpan.`;paintData()}
   catch(x){$('#imsg').textContent='Impor gagal: '+x.message}});
 
 /* ---- push (OneSignal) & pengingat rundown ---- */

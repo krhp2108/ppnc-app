@@ -31,6 +31,8 @@
       [0, 'Citra Purnomo', 'WT', 'Creative', false], [0, 'Irfan Firmansyah', 'SPV', 'Creative', false]
     ].map(c => ({ hid: c[0] || newId(), nama: c[1], level: c[2], tim: c[3], pic: c[4], hp: '08' + Math.floor(1e9 + rnd() * 8e9), pin: true }));
     crew.forEach(c => { used[c.hid] = 1; pes.push({ hid: c.hid, nama: c.nama, level: c.level, pt: pick(PT), kota: pick(KOTA), hadir: false, waktu: 0, oleh: '' }); });
+    // pasangan suami-istri dengan satu ID Herbalife
+    const cid = newId(); pes.push({ hid: cid, nama: 'Budi Santoso', level: 'MT', pt: 'Andreas Halim', kota: 'Surabaya', hadir: false, waktu: 0, oleh: '' }, { hid: cid, nama: 'Ratna Santoso', level: 'MT', pt: 'Andreas Halim', kota: 'Surabaya', hadir: false, waktu: 0, oleh: '' });
     for (let i = 0; i < 300; i++) pes.push({ hid: newId(), nama: pick(DEPAN) + ' ' + pick(BLKG), level: pick(LV), pt: pick(PT), kota: pick(KOTA), hadir: false, waktu: 0, oleh: '' });
     // check-in hari ini: sebagian besar 07:15–08:40, sebagian telat
     const petugas = crew.filter(c => c.tim === 'Registration').map(c => c.nama), base = new Date(); base.setHours(7, 15, 0, 0);
@@ -64,7 +66,14 @@
   const meOf = hid => { const c = db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || c.tim === 'Registration', peserta: admin || c.tim === 'Help Desk' }; };
   const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '' } });
   const need = (ok, msg) => { if (!ok) throw new Error(msg); };
-  const findP = hid => db.pes.find(p => p.hid === K(hid));
+  const N = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
+  const findP = (hid, nama, k) => { // sama dengan ppncPesFind_ di Code.js
+    const list = db.pes.filter(p => p.hid === K(hid)), n = N(nama), i = Math.max(0, (Number(String(k || '').split('#')[1]) || 1) - 1);
+    if (!n) return list[i] || list[0] || null;
+    if (list[i] && N(list[i].nama) === n) return list[i];
+    return list.find(p => N(p.nama) === n) || null;
+  };
+  const crewP = c => findP(c.hid, c.nama) || findP(c.hid);
 
   const A = {
     login(b) { need(meOf(b.hid), 'ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); db.as = K(b.hid); sessionStorage.setItem(ASK, db.as); return { token: 'demo' }; },
@@ -72,16 +81,18 @@
     logout() { return { ok: true }; },
     boot() { return { me: meOf(db.as), data: data(), push: null }; },
     sync(b) { return Number(b.rev) === db.rev ? { same: true, rev: db.rev, me: meOf(db.as) } : { me: meOf(db.as), data: data() }; },
-    checkin(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid); need(p, 'ID tidak ditemukan di data peserta.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { data: data() }; },
-    undo(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid); need(p, 'ID tidak ditemukan.'); Object.assign(p, { hadir: false, waktu: 0, oleh: '' }); save(); return { data: data() }; },
+    checkin(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { data: data() }; },
+    undo(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); Object.assign(p, { hadir: false, waktu: 0, oleh: '' }); save(); return { data: data() }; },
     pesertaSave(b, me) {
       need(me.peserta, 'Hanya tim Help Desk, Director atau Prodco');
       const x = b.peserta || {}, hid = K(x.hid), old = K(b.oldHid), nama = String(x.nama || '').trim(), level = K(x.level);
       need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(nama, 'Isi nama.'); need(LEVELS.includes(level), 'Pilih level.'); need(String(x.pt || '').trim(), 'Isi Upline Presidents Team.');
-      const prev = old ? findP(old) : null;
+      const prev = old ? findP(old, b.oldNama, b.oldK) : null;
       need(!old || prev, 'Peserta tidak ditemukan.');
-      need(hid === old || !findP(hid), 'ID ' + hid + ' sudah terdaftar di PPNC.');
-      need(!(prev && hid !== old && db.crew.some(c => c.hid === old)), 'Peserta ini crew: ubah ID-nya lewat menu Crew.');
+      need(!db.pes.some(p => p !== prev && p.hid === hid && N(p.nama) === N(nama)), nama + ' dengan ID ' + hid + ' sudah terdaftar di PPNC.');
+      const cr = prev ? db.crew.find(c => c.hid === old && crewP(c) === prev) : null;
+      need(!(cr && hid !== old), 'Peserta ini crew: ubah ID-nya lewat menu Crew.');
+      if (cr) cr.nama = nama;
       const o = { hid, nama, level, pt: String(x.pt || '').trim(), kota: prev ? prev.kota : '' };
       if (prev) Object.assign(prev, o); else db.pes.push(Object.assign(o, { hadir: false, waktu: 0, oleh: '' }));
       save(); return { data: data() };
@@ -91,7 +102,8 @@
       const x = b.crew || {}, hid = K(x.hid), old = K(b.oldHid);
       need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(String(x.nama || '').trim(), 'Isi nama.'); need(LEVELS.includes(K(x.level)), 'Pilih level.');
       need(hid === old || !db.crew.some(c => c.hid === hid), 'ID ini sudah terdaftar sebagai crew.');
-      const p = findP(hid); if (p) { p.nama = x.nama.trim(); p.level = K(x.level); } else db.pes.push({ hid, nama: x.nama.trim(), level: K(x.level), pt: '', kota: '', hadir: false, waktu: 0, oleh: '' });
+      const prevC = db.crew.find(c => c.hid === old), same = db.pes.filter(q => q.hid === hid);
+      const p = findP(hid, x.nama) || (prevC && hid === old ? crewP(prevC) : null) || (same.length === 1 ? same[0] : null); if (p) { p.nama = x.nama.trim(); p.level = K(x.level); } else db.pes.push({ hid, nama: x.nama.trim(), level: K(x.level), pt: '', kota: '', hadir: false, waktu: 0, oleh: '' });
       const row = { hid, nama: x.nama.trim(), tim: x.tim, pic: ADMIN.includes(x.tim) || !!x.pic, hp: String(x.hp || ''), pin: !x.resetPin && !!old };
       const i = db.crew.findIndex(c => c.hid === old); if (i >= 0) db.crew[i] = row; else db.crew.push(row);
       save(); return { data: data() };
@@ -101,12 +113,17 @@
       need(me.admin, 'Hanya Director atau Prodco');
       const rows = (b.rows || []).map(r => ({ hid: K(r.hid), nama: String(r.nama || '').trim(), level: K(r.level), pt: String(r.pt || '').trim(), kota: String(r.kota || '').trim() })).filter(r => r.hid && r.nama);
       need(rows.length, 'Tidak ada baris yang bisa diimpor.');
-      if (b.replace) db.pes = db.pes.filter(p => db.crew.some(c => c.hid === p.hid));
-      rows.forEach(r => { const p = findP(r.hid); if (p) Object.assign(p, { nama: r.nama, level: r.level || p.level, pt: r.pt || p.pt, kota: r.kota || p.kota }); else db.pes.push(Object.assign({ hadir: false, waktu: 0, oleh: '' }, r)); });
+      if (b.replace) { const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)); }
+      const cnt = {}; rows.forEach(r => { cnt[r.hid] = (cnt[r.hid] || 0) + 1; });
+      rows.forEach(r => {
+        let p = db.pes.find(q => q.hid === r.hid && N(q.nama) === N(r.nama));
+        if (!p && cnt[r.hid] === 1) { const ex = db.pes.filter(q => q.hid === r.hid); if (ex.length === 1) p = ex[0]; }
+        if (p) Object.assign(p, { nama: r.nama, level: r.level || p.level, pt: r.pt || p.pt, kota: r.kota || p.kota }); else db.pes.push(Object.assign({ hadir: false, waktu: 0, oleh: '' }, r));
+      });
       save(); return { n: rows.length, data: data() };
     },
     resetCheckin(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.pes.forEach(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
-    resetPeserta(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.pes = db.pes.filter(p => db.crew.some(c => c.hid === p.hid)).map(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
+    resetPeserta(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)).map(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
     cfgSet() { return { data: data() }; },
     rdSave(b, me) {
       need(me.admin, 'Hanya Director atau Prodco');
