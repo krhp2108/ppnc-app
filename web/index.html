@@ -462,7 +462,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-5</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-6</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -528,9 +528,9 @@ async function call(action,data={}){
   if(j.error==='SESI'){endSession('Sesi berakhir. Silakan masuk lagi.');throw new Error('Sesi berakhir.')}
   if(j.error)throw new Error(j.error);
   if(j.me)S.me=j.me;if(j.data)applyData(j.data);
-  if(action==='boot'){S.push=j.push||null;setTimeout(pushInit,0)}
+  if(action==='boot'){S.push=j.push||null;setTimeout(pushInit,0);setTimeout(warmVideo,0)}
   return j}
-function endSession(msg){token='';ls.del(TK);S.me=null;pushOut();showLogin();if(msg)$('#lgErr').textContent=msg}
+function endSession(msg){token='';vid=null;ls.del(TK);S.me=null;pushOut();showLogin();if(msg)$('#lgErr').textContent=msg}
 
 /* crew = data peserta + tugas crew */
 const cv=(k,c)=>{c=c||S.crew.get(k);if(!c)return null;const p=S.pes.get(key(c.hid));return{...c,nama:(p&&p.nama)||c.nama||c.hid,level:p?p.level:'',hadir:!!(p&&p.hadir),waktu:p?p.waktu:0}};
@@ -676,7 +676,10 @@ $('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:
 let vid=null;
 const fmtB=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':n>=1048576?Math.round(n/1048576)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const fmtD=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-async function loadVideo(){try{vid=await call('videoList');renderVideo()}catch(e){$('#vHasil').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+/* daftar video dimuat di latar belakang sejak aplikasi dibuka, disimpan di HP, lalu diperbarui diam-diam */
+const vidKey=()=>'ppnc-vid-'+((S.me&&S.me.hid)||'');let vidBusy=null;
+function loadVideo(){if(vidBusy)return vidBusy;vidBusy=(async()=>{try{vid=await call('videoList');ls.set(vidKey(),vid);if(view==='video')renderVideo()}catch(e){if(!vid&&view==='video')$('#vHasil').innerHTML=`<div class="empty">${esc(e.message)}</div>`}finally{vidBusy=null}})();return vidBusy}
+function warmVideo(){if(!vid)vid=ls.get(vidKey(),null);loadVideo()}
 function renderVideo(){
   if(!vid)return;
   const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
@@ -901,6 +904,7 @@ let syncing=false;
 async function sync(){if(syncing||!token||$('#app').hidden||document.visibilityState!=='visible')return;syncing=true;
   try{const r=await call('sync',{rev:S.rev});if(!r.same)render()}catch(e){}finally{syncing=false}}
 setInterval(sync,6000);
+setInterval(()=>{if(S.me&&!$('#app').hidden&&document.visibilityState==='visible')loadVideo()},120000);
 document.addEventListener('visibilitychange',sync);
 
 /* ---- versi baru: muat ulang tanpa memasang ulang ke Layar Utama ---- */
