@@ -370,6 +370,11 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 #sheet{position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto}
 .sh{width:100%;max-width:640px;margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom));background:var(--bg);animation:up .25s ease}
 .sh h3{font-size:20px;font-weight:800}
+.msel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 14px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:var(--tx);font:16px system-ui;text-align:left}
+.msel[aria-expanded=true]{border-color:var(--b);box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 22%,transparent)}.msel[aria-expanded=true] svg{transform:rotate(180deg)}
+.msel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msel span.ph{color:var(--mu)}.msel svg{flex:none;color:var(--mu);transition:transform .2s}
+.mopt{margin-top:6px;border:1px solid var(--gb);border-radius:14px;background:var(--gl);padding:4px 14px}
+.mopt .chk{margin:0;padding:11px 0;border-top:1px solid var(--ln)}.mopt .chk:first-child{border-top:0}
 .shb{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .shb .bt{flex:1;margin:0;width:auto}
 </style>
@@ -379,7 +384,10 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <label for="rTgl">Tanggal</label><input id="rTgl" type="date" required min="2026-01-01">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="rMulai">Mulai</label><input id="rMulai" type="time" required></div><div><label for="rSelesai">Selesai</label><input id="rSelesai" type="time"></div></div>
     <label for="rAcara">Acara</label><input id="rAcara" required placeholder="mis. Sesi 1 · Kepemimpinan">
-    <label for="rPicSel">Pengisi / PIC</label><select id="rPicSel"></select><input id="rPic" placeholder="ketik nama pengisi, mis. pembicara tamu" hidden style="margin-top:8px">
+    <label for="rPicBtn">Pengisi / PIC</label>
+    <button type="button" class="msel" id="rPicBtn" aria-expanded="false" aria-controls="rPicOpt"><span id="rPicTxt"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="mopt" id="rPicOpt" hidden></div>
+    <input id="rPic" placeholder="ketik nama pengisi, mis. pembicara tamu" hidden style="margin-top:8px">
     <label for="rNote">Catatan untuk crew</label><input id="rNote" placeholder="opsional">
     <div class="err" id="rErr"></div>
     <div class="shb"><button type="button" class="ib" id="rCancel">Batal</button><button type="button" class="ib r" id="rDel" hidden>Hapus</button><button type="submit" class="bt">Simpan</button></div>
@@ -453,7 +461,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-3</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-4</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -653,7 +661,7 @@ $('#rCancel').addEventListener('click',closeRd);
 $('#rdSheet').addEventListener('click',e=>{if(e.target.id==='rdSheet')closeRd()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rdSheet').hidden)closeRd()});
 $('#rDel').addEventListener('click',async e=>{if(!rdSure){rdSure=true;$('#rDel').textContent='Yakin hapus?';return}try{await act(e.target,()=>call('rdDel',{id:rdKey}),'Acara dihapus');closeRd()}catch(x){$('#rErr').textContent=x.message}});
-$('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:rdKey,tanggal:$('#rTgl').value,mulai:$('#rMulai').value,selesai:$('#rSelesai').value,acara:$('#rAcara').value.trim(),pic:$('#rPicSel').value==='__lain'?$('#rPic').value.trim():$('#rPicSel').value,note:$('#rNote').value.trim()};
+$('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:rdKey,tanggal:$('#rTgl').value,mulai:$('#rMulai').value,selesai:$('#rSelesai').value,acara:$('#rAcara').value.trim(),pic:picVal(),note:$('#rNote').value.trim()};
   if(!item.tanggal){$('#rErr').textContent='Pilih tanggal acara.';return}
   if(!item.mulai||!item.acara){$('#rErr').textContent='Isi jam mulai dan nama acara.';return}
   if(item.selesai&&hm(item.selesai)<=hm(item.mulai)){$('#rErr').textContent='Jam selesai harus setelah jam mulai.';return}
@@ -709,10 +717,19 @@ function renderCrew(){
 $('#cq').addEventListener('input',renderCrew);
 let editKey='',delSure=false;
 $('#cTim').innerHTML=TEAMS.map(t=>`<option>${t.n}</option>`).join('');
-function fillPic(v){const crew=crewList().map(e=>e[1]).sort((a,b)=>String(a.nama).localeCompare(b.nama)),opt=t=>`<option value="${esc(t)}">${esc(t)}</option>`;
-  $('#rPicSel').innerHTML='<option value="">— pilih —</option>'+opt('Semua crew')+'<optgroup label="Tim">'+TEAMS.map(t=>opt('Tim '+t.n)).join('')+'</optgroup><optgroup label="Crew">'+crew.map(c=>opt(c.nama)).join('')+'</optgroup><option value="__lain">Lainnya (ketik sendiri)…</option>';
-  const has=v&&[...$('#rPicSel').options].some(o=>o.value===v);$('#rPicSel').value=!v?'':has?v:'__lain';$('#rPic').value=has?'':(v||'');$('#rPic').hidden=$('#rPicSel').value!=='__lain'}
-$('#rPicSel').addEventListener('change',()=>{const l=$('#rPicSel').value==='__lain';$('#rPic').hidden=!l;if(l)$('#rPic').focus()});
+/* Pengisi / PIC: pilih lebih dari satu (disimpan sebagai teks dipisah koma) */
+const PICS=['Semua crew','Prodco','Director',...TEAMS.filter(t=>!t.lead).map(t=>'Tim '+t.n)];
+function picVal(){const a=[...document.querySelectorAll('#rPicOpt input[data-pv]:checked')].map(c=>c.dataset.pv);if($('#picLain').checked&&$('#rPic').value.trim())a.push($('#rPic').value.trim());return a.join(', ')}
+function picTxt(){const v=picVal();$('#rPicTxt').textContent=v||'— pilih —';$('#rPicTxt').className=v?'':'ph'}
+function fillPic(v){const parts=String(v||'').split(/\s*,\s*/).filter(Boolean),known=parts.filter(x=>PICS.includes(x)),other=parts.filter(x=>!PICS.includes(x)).join(', ');
+  $('#rPicOpt').innerHTML=PICS.map(t=>`<label class="chk"><input type="checkbox" data-pv="${esc(t)}"${known.includes(t)?' checked':''}> ${esc(t)}</label>`).join('')+`<label class="chk"><input type="checkbox" id="picLain"${other?' checked':''}> Lainnya (ketik sendiri)</label>`;
+  $('#rPic').value=other;$('#rPic').hidden=!other;$('#rPicOpt').hidden=true;$('#rPicBtn').setAttribute('aria-expanded','false');picTxt()}
+$('#rPicBtn').addEventListener('click',()=>{const o=$('#rPicOpt');o.hidden=!o.hidden;$('#rPicBtn').setAttribute('aria-expanded',String(!o.hidden))});
+$('#rPicOpt').addEventListener('change',e=>{const c=e.target;
+  if(c.dataset.pv==='Semua crew'&&c.checked)document.querySelectorAll('#rPicOpt input').forEach(x=>{if(x!==c)x.checked=false});
+  else if(c.checked)$('#rPicOpt input[data-pv="Semua crew"]').checked=false;
+  $('#rPic').hidden=!$('#picLain').checked;if(c.id==='picLain'&&c.checked)$('#rPic').focus();picTxt()});
+$('#rPic').addEventListener('input',picTxt);
 const picVis=()=>{$('#cPicW').hidden=!team($('#cTim').value).pic};$('#cTim').addEventListener('change',picVis);
 function findPes(fill){const id=$('#cHid').value.trim(),p=id?S.pes.get(key(id)):null,f=$('#cFound');
   if(!id){f.textContent='';return}
