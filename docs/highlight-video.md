@@ -12,11 +12,11 @@ Isinya:
 - `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. Jangan diganti namanya atau dipindah di Drive.
 - `Referensi/` berisi lampiran revisi dari tim Creative (video contoh konsep, lagu, foto, elemen).
 
-**Kosongkan Drive supaya tidak penuh** (keputusan pemilik, 10 Des 2026): Drive hanya tempat transit. Yang tetap tinggal di Drive hanya video Final (dan preview yang sedang tampil sampai digantikan).
-1. `Mentah/`: unduh tiap cuplikan ke `D:\ppnc-edit\mentah\dayN\` (ganti nama `dayN_HHMMSS.ext`, catat nama asli di `mentah\daftar_file.csv`). **Hapus dari Drive hanya setelah salinan lokal dicek** (ukuran byte sama dan `ffprobe` bisa membacanya).
-2. `Referensi/`: unduh ke `D:\ppnc-edit\referensi\creative\` (nama file sama), pelajari (tulis catatan konsep di `referensi\analisa\`), lalu hapus dari Drive setelah salinan lokal dicek.
-3. `Hasil/`: versi yang sudah digantikan dihapus (lihat di bawah).
-Tab Sheet `Cuplikan` adalah catatan tetap semua cuplikan (kolom: ID file Drive, Nama file, Ukuran (MB), Waktu upload, Diunggah oleh, Lokasi sekarang). Aplikasi mengisinya otomatis; angka "Cuplikan terkumpul" dihitung dari tab ini, jadi **barisnya jangan pernah dihapus**. Saat memindahkan cuplikan ke D:, pastikan barisnya ada (tambah kalau belum) lalu isi kolom F dengan path lokalnya.
+**Semua bahan tinggal di Drive sampai video Final di-ACC** (keputusan pemilik, 10 Des 2026, setelah kuota Google dilegakan):
+- Cuplikan (`Mentah/`) dan referensi (`Referensi/`) **tidak disalin ke D: dan tidak dihapus** selama acara. Editor membacanya langsung dari `G:\My Drive\PPNC Video\` (Drive for Desktop mengunduh saat dibuka). File kerja/proxy sementara boleh di `D:\ppnc-edit\work\`.
+- `Hasil/`: versi yang sudah digantikan tetap dihapus (lihat di bawah).
+- Setelah video Final jadi dan semua revisi berstatus Selesai, tim Creative menekan **ACC video final** di tab Video. Server lalu menghapus permanen semua cuplikan, semua referensi, dan versi Hasil selain Final. Yang tersisa hanya video Final.
+Tab Sheet `Cuplikan` adalah catatan tetap semua cuplikan (kolom: ID file Drive, Nama file, Ukuran (MB), Waktu upload, Diunggah oleh, Lokasi sekarang). Aplikasi mengisinya otomatis; angka "Cuplikan terkumpul" dihitung dari tab ini, jadi **barisnya jangan pernah dihapus**.
 Menghapus lewat Drive for Desktop memindahkan file ke Sampah Drive. File dari folder PPNC Video di Sampah dihapus permanen otomatis oleh server (paling lama 30 menit, saat Director/Prodco membuka tab Video). Isi Sampah lainnya hanya dikosongkan lewat tombol "Kosongkan Sampah" di tab Video (Director/Prodco).
 - `Hasil/` berisi video jadi. Tab Video aplikasi hanya menampilkan **satu** video, tahap tertinggi yang ada, jadi nama file menentukan tahapnya:
   1. `Highlight PPNC Hari 1 (preview).mp4` (malam hari 1),

@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=9"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=10"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -351,6 +351,8 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .chips.wrap{flex-wrap:wrap;overflow:visible}.chips.wrap button{min-height:32px;padding:0 12px;font-size:12.5px;border-color:color-mix(in srgb,var(--b) 28%,transparent)}
 #rvCat{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font:16px/1.4 system-ui;color:inherit;resize:vertical}
 .lwho{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.lwho button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--gl);font:600 15px system-ui}.lwho button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.accd{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,#16a34a 15%,transparent);color:#15803d;font:700 12px system-ui}
+#vAcc{margin-left:8px}
 .qbar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,transparent);overflow:hidden}.qbar i{display:block;height:100%;background:var(--grad);border-radius:99px}
 .rvt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #rvForm .rvt input,#rvForm .rvin{min-height:36px;height:36px;padding:0 14px;border-radius:99px;font-size:15px}
@@ -535,7 +537,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-22a</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-23</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -804,7 +806,8 @@ function renderVideo(){
   if(!vid)return;
   const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
     const all=[...vid.hasil].sort((a,b)=>vStage(b)-vStage(a)||b.t-a.t),hs=all.slice(0,1),old=all.slice(1),anyFin=hs.some(v=>v.final);
-  $('#vHasil').innerHTML=hs.length?hs.map(v=>`<div class="vrow vh"><div><span class="vtag${v.final?' fin':''}">${v.final?'Final':'Preview'}</span><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div><iframe src="${esc(v.preview||'about:blank')}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen title="${esc(v.name)}"></iframe>${v.url?`<div class="act"><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a></div>`:''}</div>`).join('')
+  $('#vHasil').innerHTML=hs.length?hs.map(v=>`<div class="vrow vh"><div><span class="vtag${v.final?' fin':''}">${v.final?'Final':'Preview'}</span><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small>${v.final&&vid.acc?`<span class="accd">✓ Di-ACC ${esc(tc(vid.acc.oleh))} · ${esc(vid.acc.waktu)}</span>`:''}</div><iframe src="${esc(v.preview||'about:blank')}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen title="${esc(v.name)}"></iframe>${v.url?`<div class="act"><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a>${v.final&&vid.canUpload&&!vid.acc?'<button class="cap sm" id="vAcc" type="button">ACC video final</button>':''}</div>`:''}</div>`).join('')
+      +(hs.some(v=>v.final)&&vid.canUpload&&!vid.acc?'<p class="hint" style="margin-top:8px">ACC kalau video final sudah oke dan semua revisi selesai. Setelah ACC, semua cuplikan dan referensi dihapus permanen dari Drive; yang tersisa hanya video Final.</p>':'')
       +(!anyFin?'<p class="hint" style="margin-top:10px">Video ini masih preview, jadi hanya bisa ditonton. Tombol download muncul begitu video highlight final selesai di hari ketiga.</p>':'')
       +(vid.canUpload&&old.length?`<details class="vold"><summary>Versi sebelumnya (${old.length}), hanya terlihat oleh Creative, Prodco, Director</summary>${old.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join('')}</details>`:'')
     :'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
@@ -814,6 +817,10 @@ function renderVideo(){
     $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.lok&&v.lok!=='Drive'?' · sudah di laptop editor':''}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
   if(isAdmin(me())){$('#qWrap').hidden=false;if(!qInfo&&!qBusy)loadQuota()}
 }
+let accSure=false;
+document.addEventListener('click',async e=>{if(e.target.id!=='vAcc')return;const b=e.target;
+  if(!accSure){accSure=true;b.textContent='Yakin? Bahan dihapus permanen';setTimeout(()=>{accSure=false;if(b.isConnected&&!b.disabled)b.textContent='ACC video final'},5000);return}
+  b.disabled=true;b.textContent='Memproses…';try{const r=await call('videoAcc');vid.acc=r.acc;renderVideo();qInfo=null;toast('Video final di-ACC · '+r.n+' file bahan dihapus')}catch(x){b.disabled=false;accSure=false;b.textContent='ACC video final';toast(x.message)}});
 /* ---- penyimpanan Google (Director/Prodco): kuota akun dan tombol kosongkan Sampah ---- */
 let qInfo=null,qBusy=false,qSure=false;
 async function loadQuota(){qBusy=true;try{qInfo=(await call('driveInfo')).quota}catch(e){$('#qBox').innerHTML=`<p class="hint" style="margin:0">${esc(e.message)}</p>`;return}finally{qBusy=false}paintQuota()}

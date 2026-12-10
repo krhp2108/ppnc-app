@@ -428,7 +428,7 @@ PPNC_ACTIONS.videoList = function (b) {
     const fin = /final/i.test(x.name), dl = fin;
     return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
-  const out = { hasil: hasil, canUpload: ppncCanUpload_(me) };
+  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_() };
   if (out.canUpload) {
     const rows = ppncLogClips_(ppncFiles_(d.mentah));
     const tOf = w => { const t = Date.parse(String(w).replace(' ', 'T') + '+07:00'); return isNaN(t) ? 0 : t; };
@@ -437,6 +437,29 @@ PPNC_ACTIONS.videoList = function (b) {
   }
   if (me.admin) { try { ppncPurgeTrash_(d); } catch (e) { /* tidak menghalangi daftar video */ } }
   return out;
+};
+/* ---------- ACC video final: tim Creative menyetujui, lalu semua bahan dihapus permanen (hanya video Final yang tersisa) ---------- */
+function ppncAcc_() { const r = ppncRead_('config').rows.find(x => x.key === 'acc'); try { return r ? JSON.parse(String(r.value)) : null; } catch (e) { return null; } }
+function ppncAllFiles_(folder) { const out = [], it = folder.getFiles(); while (it.hasNext()) out.push(it.next()); return out; }
+PPNC_ACTIONS.videoAcc = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('ACC video hanya untuk tim Creative, Director atau Prodco.');
+  const d = ppncVideoFolders_(), fin = ppncFiles_(d.hasil).filter(x => /final/i.test(x.name));
+  if (!fin.length) throw new Error('Video Final belum ada.');
+  const open = ppncRead_('revisi').rows.filter(r => String(r.status || 'Baru') !== 'Selesai');
+  if (open.length) throw new Error('Masih ada ' + open.length + ' revisi yang belum selesai. ACC setelah semua revisi selesai.');
+  return ppncLock_(() => {
+    if (ppncAcc_()) return { acc: ppncAcc_(), n: 0 };
+    const acc = { oleh: me.nama, waktu: Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), file: fin[0].name };
+    const t = ppncRead_('config'); ppncAppend_('config', t.sh, { key: 'acc', value: JSON.stringify(acc) });
+    // hapus permanen: semua cuplikan (Mentah), semua referensi, dan versi Hasil selain Final
+    const ref = d.root.getFoldersByName('Referensi'), files = ppncAllFiles_(d.mentah).concat(ref.hasNext() ? ppncAllFiles_(ref.next()) : [], ppncAllFiles_(d.hasil).filter(f => !/final/i.test(f.getName())));
+    let n = 0;
+    files.forEach(f => { try { Drive.Files.remove(f.getId()); n++; } catch (e) { try { f.setTrashed(true); n++; } catch (e2) { /* lewati */ } } });
+    const ct = ppncRead_('cuplikan'); ct.rows.forEach(r => { if (String(r.lokasi) === 'Drive') ppncWriteRow_('cuplikan', ct.sh, r._row, Object.assign(r, { lokasi: 'Dihapus setelah ACC ' + acc.waktu })); });
+    acc.n = n;
+    ppncWriteRow_('config', t.sh, ppncRead_('config').rows.find(x => x.key === 'acc')._row, { key: 'acc', value: JSON.stringify(acc) });
+    return { acc: acc, n: n };
+  });
 };
 /* catat cuplikan baru di tab Cuplikan (nama file unik karena berawalan waktu upload) */
 function ppncLogClips_(files) {
