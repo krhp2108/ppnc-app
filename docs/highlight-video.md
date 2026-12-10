@@ -10,7 +10,7 @@ Di laptop lab, pasang **Google Drive for Desktop** dengan akun Google pemilik Sh
 
 Isinya:
 - `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. **Hanya dibaca, jangan dihapus, dipindah, atau diganti namanya.**
-- `Hasil/` berisi video jadi. Semua video di sini otomatis tampil di tab Video aplikasi, dengan tombol download untuk semua crew.
+- `Hasil/` berisi video jadi. Semua video di sini otomatis tampil di tab Video aplikasi. Crew biasa hanya bisa **menonton** preview; tombol **Download** untuk semua crew hanya muncul di file yang namanya mengandung `Final` (mis. `Highlight PPNC Final.mp4`, dibuat di hari ketiga). Preview harian: beri nama tanpa kata Final, mis. `Highlight PPNC Hari 1 (preview).mp4`.
 
 Jika Drive for Desktop disetel *streaming*, salin dulu cuplikan yang dipakai ke folder kerja lokal (misalnya `~/ppnc-edit/`), supaya proses render tidak menunggu unduhan satu per satu.
 

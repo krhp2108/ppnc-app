@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=1"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -185,6 +186,9 @@ input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.25em}
 .undo.sure{color:var(--b);border-color:var(--b)}
 mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-radius:3px}
 .lock{font-size:13px;color:var(--mu);padding:10px 14px}
+.locked{text-align:center;padding:34px 22px;display:grid;justify-items:center;gap:8px}
+.locked .lk{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--b) 12%,transparent);color:var(--b);margin-bottom:4px}
+.locked h3{font-size:20px;font-weight:800}.locked p{margin:0;font-size:14px;line-height:1.45}
 .crewtag{display:inline-block;margin-right:4px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:var(--tc)}
 #q{font:700 20px Sora,system-ui;letter-spacing:.04em;padding:12px 14px;text-transform:uppercase}
 #q::placeholder{text-transform:none;letter-spacing:0}
@@ -210,6 +214,13 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
 
 </style>
 <section id="v-checkin" style="display:grid;gap:12px" hidden>
+  <div class="gl locked" id="ciLock" hidden>
+    <span class="lk"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <h3>Check-in terkunci</h3>
+    <p>Menu ini hanya untuk tim <b>Registration</b>, <b>Help Desk</b>, <b>Director</b> dan <b>Prodco</b>.</p>
+    <p class="hint">Jumlah peserta yang sudah hadir tetap bisa dilihat di Beranda.</p>
+  </div>
+  <div id="ciMain" style="display:grid;gap:12px">
   <div class="gl ci">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl">Check-in peserta</span><button class="cap" id="addPes" hidden>+ Tambah peserta</button></div>
     <label for="q">ID Peserta</label>
@@ -218,9 +229,11 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
     <div id="detail"></div>
     <p class="hint" id="startInfo" style="margin-top:10px"></p>
   </div>
-  <div class="gl lock" id="lockNote" hidden>Kamu bisa melihat data peserta. Tombol “Sudah hadir” hanya untuk tim Registration, Director dan Prodco.</div>
+  <div class="gl lock" id="lockNote" hidden>Kamu bisa mencari, menambah, dan mengedit data peserta. Tombol “Sudah hadir” hanya untuk tim Registration, Director dan Prodco.</div>
   <h2 class="sec">Riwayat check-in</h2>
+  <p class="hint" style="margin:-6px 4px 0">Peserta yang sudah hadir, terbaru di atas.</p>
   <div class="gl" id="recent"></div>
+  </div>
 </section>
 
 <style>
@@ -283,6 +296,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 <section id="v-rundown" style="display:grid;gap:12px" hidden>
   <div class="gl now" id="rdNow"></div>
   <div class="tools" style="justify-content:space-between;align-items:center"><h2 class="sec" style="margin:0">Rundown acara</h2><button class="cap" id="addRd" hidden>+ Tambah acara</button></div>
+  <div class="chips" id="rdDays"></div>
   <div class="tl" id="rdList"></div>
 </section>
 
@@ -304,6 +318,12 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .up .pb{height:6px;border-radius:9px;background:var(--ln);overflow:hidden}
 .up .pb i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
 .up.done .pb i{background:var(--g)}.up.err .pb i{background:var(--b)}
+.vrow.vh{grid-template-columns:minmax(0,1fr)}.vrow.vh .act{display:flex;gap:8px;flex-wrap:wrap}.vrow.vh .act>*{flex:1;justify-content:center}
+.dl.ghost{background:var(--gl);color:var(--b);border:1px solid color-mix(in srgb,var(--b) 35%,transparent)}
+.vtag{display:inline-block;font:700 10px system-ui;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;margin-bottom:3px;background:color-mix(in srgb,var(--mu) 18%,transparent);color:var(--mu)}
+.vtag.fin{background:var(--grad);color:#fff}
+#vPlay{position:fixed;inset:0;z-index:40;background:rgba(10,2,4,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#vPlay iframe{width:min(100%,900px);aspect-ratio:4/3;border:0;border-radius:14px;background:#000}
 .stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat2 .num{font-size:24px;font-weight:700;display:block}
 </style>
@@ -325,6 +345,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
   </div>
 </section>
 
+<div id="vPlay" hidden role="dialog" aria-modal="true" aria-label="Putar video"><iframe id="vFrame" allow="autoplay; fullscreen" allowfullscreen title="Video highlight"></iframe><button type="button" class="ib" id="vClose" style="min-width:140px">Tutup</button></div>
 <section id="v-crew" style="display:grid;gap:12px" hidden>
   <div class="tools"><input id="cq" type="search" placeholder="Cari crew…" aria-label="Cari crew"><button class="cap" id="addCrew" hidden>+ Tambah crew</button></div>
   <div id="crewlist"></div>
@@ -351,9 +372,10 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 <div id="rdSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rdT" style="position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto">
   <form class="sh" id="frd">
     <h3 id="rdT">Tambah acara</h3>
+    <label for="rTgl">Tanggal</label><input id="rTgl" type="date" required min="2026-01-01">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="rMulai">Mulai</label><input id="rMulai" type="time" required></div><div><label for="rSelesai">Selesai</label><input id="rSelesai" type="time"></div></div>
     <label for="rAcara">Acara</label><input id="rAcara" required placeholder="mis. Sesi 1 · Kepemimpinan">
-    <label for="rPic">Pengisi / PIC</label><input id="rPic" placeholder="mis. MC, pembicara, atau tim">
+    <label for="rPic">Pengisi / PIC</label><input id="rPic" list="rPicList" placeholder="pilih tim atau ketik nama pembicara"><datalist id="rPicList"></datalist>
     <label for="rNote">Catatan untuk crew</label><input id="rNote" placeholder="opsional">
     <div class="err" id="rErr"></div>
     <div class="shb"><button type="button" class="ib" id="rCancel">Batal</button><button type="button" class="ib r" id="rDel" hidden>Hapus</button><button type="submit" class="bt">Simpan</button></div>
@@ -425,18 +447,18 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <div id="stAdmin" hidden>
       <h4 class="sec" style="margin:18px 4px 8px">Kelola acara</h4>
       <div class="gl stlist">
-        <button type="button" class="strow" data-panel="stUp"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span class="stx"><b>Upload data peserta</b><small id="stUpSub">SQL atau CSV dari phpMyAdmin</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button type="button" class="strow" data-panel="stJam"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="stx"><b>Jam mulai acara</b><small id="stJamSub">Belum diatur</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button type="button" class="strow" data-panel="stEks"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg></span><span class="stx"><b>Ekspor & reset</b><small id="stEksSub">Salin daftar hadir, reset check-in</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="strow" data-panel="stData"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span class="stx"><b>Data peserta</b><small id="stUpSub">Upload, ekspor, reset</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.09-4</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-1</p>
    </div>
-   <div id="stUp" class="stp" hidden>
+   <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
-    <h3>Upload data peserta</h3>
-    <p class="hint" style="margin:4px 0 12px">Dari phpMyAdmin: pilih tabel → Export → SQL atau CSV. Crew dipilih dari data peserta ini lewat tombol “Tambah crew”.</p>
+    <h3>Data peserta</h3>
+    <p class="hint" style="margin:4px 0 0" id="stDataSub"></p>
+    <h4 class="sec" style="margin:18px 4px 8px">Upload</h4>
+    <p class="hint" style="margin:0 4px 10px">Dari phpMyAdmin: pilih tabel → Export → SQL atau CSV. Crew dipilih dari data peserta ini lewat tombol “Tambah crew”.</p>
     <div class="gl adm">
       <div class="drop"><input id="file" type="file" accept=".sql,.csv,.txt" aria-label="File SQL atau CSV"></div>
       <div id="mapbox" hidden>
@@ -447,19 +469,14 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
       <div class="msg" id="imsg"></div>
     </div>
-   </div>
-   <div id="stJam" class="stp" hidden>
-    <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
-    <h3>Jam mulai acara</h3>
-    <p class="hint" style="margin:4px 0 12px">Peserta yang check-in setelah jam ini ditandai telat.</p>
-    <div class="gl"><label for="mulai" style="margin-top:0">Jam mulai</label><input id="mulai" type="time"></div>
-   </div>
-   <div id="stEks" class="stp" hidden>
-    <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
-    <h3>Ekspor & reset</h3>
-    <div class="gl stlist" style="margin-top:12px">
+    <h4 class="sec" style="margin:18px 4px 8px">Ekspor</h4>
+    <div class="gl stlist">
       <button type="button" class="strow" id="copyIn"><span class="stx"><b>Salin peserta hadir (CSV)</b><small>Tempel ke Excel atau Google Sheets</small></span></button>
-      <button type="button" class="strow" id="resetCi" style="color:var(--b)"><span class="stx"><b>Reset semua check-in</b><small>Semua peserta kembali “belum hadir”</small></span></button>
+    </div>
+    <h4 class="sec" style="margin:18px 4px 8px">Reset</h4>
+    <div class="gl stlist">
+      <button type="button" class="strow" id="resetCi" style="color:var(--b)"><span class="stx"><b>Reset semua check-in</b><small>Semua peserta kembali “belum hadir”. Data peserta tetap ada.</small></span></button>
+      <button type="button" class="strow" id="resetPes" style="color:var(--b)"><span class="stx"><b>Hapus semua data peserta</b><small>Untuk acara baru. Data crew tetap ada.</small></span></button>
     </div>
     <div class="msg" id="dmsg" style="margin-top:8px"></div>
    </div>
@@ -487,7 +504,7 @@ const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l
 
 /* ---- state & server ---- */
 const S={pes:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
-let token=ls.get('ppnc-token','');
+const TK=window.PPNC_DEMO?'ppnc-demo-token':'ppnc-token';let token=ls.get(TK,'');
 const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta);
 const me=()=>S.me?{...S.me,nama:(S.pes.get(S.me.hid)||{}).nama||S.me.nama}:null;
 function applyData(d){if(!d)return;S.rev=d.rev;
@@ -502,7 +519,7 @@ async function call(action,data={}){
   if(j.me)S.me=j.me;if(j.data)applyData(j.data);
   if(action==='boot'){S.push=j.push||null;setTimeout(pushInit,0)}
   return j}
-function endSession(msg){token='';ls.del('ppnc-token');S.me=null;pushOut();showLogin();if(msg)$('#lgErr').textContent=msg}
+function endSession(msg){token='';ls.del(TK);S.me=null;pushOut();showLogin();if(msg)$('#lgErr').textContent=msg}
 
 /* crew = data peserta + tugas crew */
 const cv=(k,c)=>{c=c||S.crew.get(k);if(!c)return null;const p=S.pes.get(key(c.hid));return{...c,nama:(p&&p.nama)||c.nama||c.hid,level:p?p.level:'',hadir:!!(p&&p.hadir),waktu:p?p.waktu:0}};
@@ -525,7 +542,7 @@ $('#flogin').addEventListener('submit',async e=>{e.preventDefault();const err=$(
   try{let r;
     if(creating){if($('#lpin2').value.trim()!==pin){err.textContent='PIN tidak sama.';return}r=await call('setPin',{hid,pin})}
     else{r=await call('login',{hid,pin});if(r.needPin){creating=true;$('#pin2wrap').hidden=false;$('#lgTitle').textContent='Buat PIN baru';$('#lpinL').textContent='PIN baru (4–6 angka)';err.textContent='Ini login pertamamu. Ulangi PIN untuk menyimpannya.';return}}
-    token=r.token;ls.set('ppnc-token',token);await call('boot');e.target.reset();resetLoginUI();showApp()}
+    token=r.token;ls.set(TK,token);await call('boot');e.target.reset();resetLoginUI();showApp()}
   catch(x){err.textContent=x.message}
   finally{b.disabled=false;if(b.textContent==='Memeriksa…')b.textContent=creating?'Simpan PIN & masuk':label}});
 $('#logout').addEventListener('click',()=>{closeSettings(false);const t=token;endSession('');if(t)fetch(API,{method:'POST',body:JSON.stringify({action:'logout',token:t})}).catch(()=>{})});
@@ -535,9 +552,10 @@ try{localStorage.removeItem('ppnc-theme')}catch(e){}
 function openSettings(){const u=me();if(!u)return;
   $('#stAv').textContent=String(u.nama||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   $('#stNama').textContent=u.nama;$('#stRole').textContent=roleTxt(u)+' · '+u.hid;
-  $('#stAdmin').hidden=!isAdmin(u);$('#stJamSub').textContent=S.cfg.mulai?'Mulai pukul '+S.cfg.mulai:'Belum diatur';$('#stUpSub').textContent=S.pes.size?S.pes.size+' peserta tersimpan':'SQL atau CSV dari phpMyAdmin';
+  $('#stAdmin').hidden=!isAdmin(u);paintData();
   paintPush();stPanel('stMain');$('#settings').hidden=false}
-function stPanel(id){['stMain','stUp','stJam','stEks'].forEach(p=>$('#'+p).hidden=p!==id);if(id==='stJam')$('#mulai').value=S.cfg.mulai||'';$('#settings').scrollTop=0}
+function paintData(){const n=S.pes.size,h=[...S.pes.values()].filter(p=>p.hadir).length;$('#stUpSub').textContent=n?n+' peserta · upload, ekspor, reset':'Upload, ekspor, reset';$('#stDataSub').textContent=n?n+' peserta tersimpan, '+h+' sudah hadir.':'Belum ada data peserta.'}
+function stPanel(id){['stMain','stData'].forEach(p=>$('#'+p).hidden=p!==id);if(id==='stData')paintData();$('#settings').scrollTop=0}
 $$('[data-panel]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.panel!=='stMain'&&!isAdmin(me()))return;if(b.dataset.panel==='stMain')openSettings();else stPanel(b.dataset.panel)}));
 const closeSettings=()=>{$('#settings').hidden=true};
 $('#setBtn').addEventListener('click',openSettings);
@@ -560,13 +578,13 @@ function renderBeranda(){
 
 /* ---- check-in ---- */
 function hl(t,q){t=String(t??'');if(!q)return esc(t);const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
-function lateMin(t){const m=/^(\d{1,2}):(\d{2})/.exec(S.cfg.mulai||'');if(!t||!m)return null;const d=new Date(t),st=new Date(d);st.setHours(+m[1],+m[2],0,0);return Math.floor((d-st)/60000)}
+function lateMin(t){if(!t)return null;const d=new Date(t),m=/^(\d{1,2}):(\d{2})/.exec(startOf(ymd(d)));if(!m)return null;const st=new Date(d);st.setHours(+m[1],+m[2],0,0);return Math.floor((d-st)/60000)}
 function lateTag(t){const m=lateMin(t);if(m===null)return'';return m>0?`<span class="late">Telat ${m>=60?Math.floor(m/60)+' j '+(m%60)+' m':m+' menit'}</span>`:'<span class="late on">Tepat waktu</span>'}
 const pending=new Set();let sureUndo='';
 function renderCheckin(){
-  const u=me(),can=canCheck(u),cp=canPes(u);$('#lockNote').hidden=can;$('#addPes').hidden=!cp;
+  const u=me(),can=canCheck(u),cp=canPes(u),locked=!can&&!cp;$('#ciLock').hidden=!locked;$('#ciMain').hidden=locked;if(locked)return;$('#lockNote').hidden=can;$('#addPes').hidden=!cp;
   const raw=$('#q').value.trim(),q=norm(raw),k=key(raw),p=raw?S.pes.get(k):null;
-  $('#startInfo').textContent=S.cfg.mulai?`Acara mulai pukul ${S.cfg.mulai}. Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Atur jam mulai acara di Pengaturan supaya keterlambatan terhitung.':'');
+  const st0=startOf(ymd(new Date()));$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
   let sg='',det='';
   if(!S.pes.size)det='<div class="empty">Belum ada data peserta.</div>';
   else if(p){
@@ -592,24 +610,40 @@ $('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefaul
 
 /* ---- rundown ---- */
 const hm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
-const rdItems=()=>[...S.rd.values()].filter(x=>x.mulai).sort((a,b)=>hm(a.mulai)-hm(b.mulai));
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const tglTxt=(t,long)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||'');if(!m)return'';const d=new Date(+m[1],+m[2]-1,+m[3]);return (long?HARI[d.getDay()]:HARI[d.getDay()].slice(0,3))+', '+d.getDate()+' '+BLN[d.getMonth()]};
+/* acara tanpa tanggal (data lama) dianggap berlaku setiap hari */
+const rdItems=(day=ymd(new Date()))=>[...S.rd.values()].filter(x=>x.mulai&&(!x.tanggal||x.tanggal===day)).sort((a,b)=>hm(a.mulai)-hm(b.mulai));
+const rdDays=()=>[...new Set([...S.rd.values()].map(x=>x.tanggal).filter(Boolean))].sort();
+/* jam acara mulai (untuk tanda telat): sesi pertama hari itu; kalau sesi pertama registrasi, dihitung dari jam selesainya */
+function startOf(day){const it=rdItems(day);if(!it.length)return'';const f=it[0];return /regist/i.test(f.acara)&&f.selesai?f.selesai:f.mulai}
+let rdDay='';
 function renderRundown(){
-  const adm=isAdmin(me()),it=rdItems(),d=new Date(),now=d.getHours()*60+d.getMinutes();
+  const adm=isAdmin(me()),d=new Date(),today=ymd(d),now=d.getHours()*60+d.getMinutes(),days=rdDays();
+  if(!rdDay||(!days.includes(rdDay)&&rdDay!==today))rdDay=days.includes(today)?today:(days.find(x=>x>today)||days[0]||today);
   $('#addRd').hidden=!adm;
-  const end=(x,i)=>hm(x.selesai)??(it[i+1]?hm(it[i+1].mulai):hm(x.mulai)+30);
-  const ci=it.findIndex((x,i)=>now>=hm(x.mulai)&&now<end(x,i)),ni=it.findIndex(x=>hm(x.mulai)>now);
+  $('#rdDays').innerHTML=days.length>1||(days.length&&days[0]!==today)?days.map(x=>`<button aria-pressed="${x===rdDay}" data-rdday="${x}">${esc(tglTxt(x))}${x===today?' · Hari ini':''}</button>`).join(''):'';
+  const it=rdItems(today),end=(x,i,a)=>hm(x.selesai)??(a[i+1]?hm(a[i+1].mulai):hm(x.mulai)+30);
+  const ci=it.findIndex((x,i)=>now>=hm(x.mulai)&&now<end(x,i,it)),ni=it.findIndex(x=>hm(x.mulai)>now);
   const nx=ni>=0?it[ni]:null,cu=ci>=0?it[ci]:null;
-  $('#rdNow').innerHTML=!it.length?'<span class="hl">Rundown</span><h1>Belum ada rundown</h1><p class="hint">'+(adm?'Tambahkan acara dengan tombol di bawah.':'Director akan mengisi rundown.')+'</p>'
-    :cu?`<span class="hl">Sedang berlangsung</span><h1>${esc(cu.acara)}</h1><span class="tm">${esc(cu.mulai)}${cu.selesai?'–'+esc(cu.selesai):''}</span>${cu.pic?` <small>· ${esc(cu.pic)}</small>`:''}${nx?`<div class="nx"><small>Berikutnya ${esc(nx.mulai)}</small><br><b>${esc(nx.acara)}</b></div>`:''}`
-    :nx?`<span class="hl">Berikutnya</span><h1>${esc(nx.acara)}</h1><span class="tm">${esc(nx.mulai)}${nx.selesai?'–'+esc(nx.selesai):''}</span>${nx.pic?` <small>· ${esc(nx.pic)}</small>`:''}<p class="hint" style="margin-top:8px">Mulai dalam ${(()=>{const m=hm(nx.mulai)-now;return m>=60?Math.floor(m/60)+' jam '+(m%60)+' menit':m+' menit'})()}</p>`
-    :`<span class="hl">Rundown</span><h1>Acara hari ini sudah selesai</h1>`;
-  $('#rdList').innerHTML=it.map((x,i)=>{const past=i!==ci&&end(x,i)<=now,cur=i===ci;
-    return `<div class="ti${cur?' cur':''}${past?' past':''}"><div class="h">${esc(x.mulai)}${x.selesai?`<small>${esc(x.selesai)}</small>`:''}</div><div class="ln"></div><div class="gl bx"><div class="row"><div>${cur?'<span class="badge-now">Sekarang</span>':''}<b>${esc(x.acara)}</b>${x.pic?`<div class="meta">${esc(x.pic)}</div>`:''}</div>${adm?`<button class="ed" data-rd="${esc(x.id)}">Edit</button>`:''}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}</div></div>`}).join('');
+  const nd=days.find(x=>x>today),nf=nd?rdItems(nd)[0]:null;
+  const nextDay=nf?`<div class="nx"><small>Berikutnya ${esc(tglTxt(nd,1))} · ${esc(nf.mulai)}</small><br><b>${esc(nf.acara)}</b></div>`:'';
+  $('#rdNow').innerHTML=!S.rd.size?'<span class="hl">Rundown</span><h1>Belum ada rundown</h1><p class="hint">'+(adm?'Tambahkan acara dengan tombol di bawah.':'Director akan mengisi rundown.')+'</p>'
+    :cu?`<span class="hl">Sedang berlangsung</span><h1>${esc(cu.acara)}</h1><span class="tm">${esc(cu.mulai)}${cu.selesai?'–'+esc(cu.selesai):''}</span>${cu.pic?` <small>· ${esc(cu.pic)}</small>`:''}${nx?`<div class="nx"><small>Berikutnya ${esc(nx.mulai)}</small><br><b>${esc(nx.acara)}</b></div>`:nextDay}`
+    :nx?`<span class="hl">Berikutnya hari ini</span><h1>${esc(nx.acara)}</h1><span class="tm">${esc(nx.mulai)}${nx.selesai?'–'+esc(nx.selesai):''}</span>${nx.pic?` <small>· ${esc(nx.pic)}</small>`:''}<p class="hint" style="margin-top:8px">Mulai dalam ${(()=>{const m=hm(nx.mulai)-now;return m>=60?Math.floor(m/60)+' jam '+(m%60)+' menit':m+' menit'})()}</p>`
+    :it.length?`<span class="hl">Rundown</span><h1>Acara hari ini sudah selesai</h1>${nextDay}`
+    :nf?`<span class="hl">Acara berikutnya</span><h1>${esc(nf.acara)}</h1><span class="tm">${esc(tglTxt(nd,1))} · ${esc(nf.mulai)}${nf.selesai?'–'+esc(nf.selesai):''}</span>${nf.pic?` <small>· ${esc(nf.pic)}</small>`:''}`
+    :'<span class="hl">Rundown</span><h1>Tidak ada acara hari ini</h1>';
+  const list=rdItems(rdDay),live=rdDay===today,lci=live?ci:-1;
+  $('#rdList').innerHTML=list.length?list.map((x,i)=>{const past=live?(i!==lci&&end(x,i,list)<=now):rdDay<today,cur=live&&list[i]===cu;
+    return `<div class="ti${cur?' cur':''}${past?' past':''}"><div class="h">${esc(x.mulai)}${x.selesai?`<small>${esc(x.selesai)}</small>`:''}</div><div class="ln"></div><div class="gl bx"><div class="row"><div>${cur?'<span class="badge-now">Sekarang</span>':''}<b>${esc(x.acara)}</b>${x.pic?`<div class="meta">${esc(x.pic)}</div>`:''}${!x.tanggal&&adm?'<div class="meta" style="color:var(--b)">Belum ada tanggal: ketuk Edit untuk mengisi</div>':''}</div>${adm?`<button class="ed" data-rd="${esc(x.id)}">Edit</button>`:''}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}</div></div>`}).join('')
+    :'<div class="empty">Belum ada acara di tanggal ini.</div>';
 }
 setInterval(()=>{if(view==='rundown'&&!$('#app').hidden)renderRundown()},30000);
 let rdKey='',rdSure=false;
 function openRd(id){if(!isAdmin(me()))return;rdKey=id||'';rdSure=false;const x=id?S.rd.get(id):{};
-  $('#rdT').textContent=id?'Edit acara':'Tambah acara';$('#rMulai').value=x.mulai||'';$('#rSelesai').value=x.selesai||'';$('#rAcara').value=x.acara||'';$('#rPic').value=x.pic||'';$('#rNote').value=x.note||'';
+  $('#rdT').textContent=id?'Edit acara':'Tambah acara';$('#rTgl').value=x.tanggal||rdDay||ymd(new Date());$('#rMulai').value=x.mulai||'';$('#rSelesai').value=x.selesai||'';$('#rAcara').value=x.acara||'';$('#rPic').value=x.pic||'';$('#rNote').value=x.note||'';
   $('#rDel').hidden=!id;$('#rDel').textContent='Hapus';$('#rErr').textContent='';$('#rdSheet').hidden=false}
 const closeRd=()=>{$('#rdSheet').hidden=true};
 $('#addRd').addEventListener('click',()=>openRd(''));
@@ -617,10 +651,11 @@ $('#rCancel').addEventListener('click',closeRd);
 $('#rdSheet').addEventListener('click',e=>{if(e.target.id==='rdSheet')closeRd()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rdSheet').hidden)closeRd()});
 $('#rDel').addEventListener('click',async e=>{if(!rdSure){rdSure=true;$('#rDel').textContent='Yakin hapus?';return}try{await act(e.target,()=>call('rdDel',{id:rdKey}),'Acara dihapus');closeRd()}catch(x){$('#rErr').textContent=x.message}});
-$('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:rdKey,mulai:$('#rMulai').value,selesai:$('#rSelesai').value,acara:$('#rAcara').value.trim(),pic:$('#rPic').value.trim(),note:$('#rNote').value.trim()};
+$('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:rdKey,tanggal:$('#rTgl').value,mulai:$('#rMulai').value,selesai:$('#rSelesai').value,acara:$('#rAcara').value.trim(),pic:$('#rPic').value.trim(),note:$('#rNote').value.trim()};
+  if(!item.tanggal){$('#rErr').textContent='Pilih tanggal acara.';return}
   if(!item.mulai||!item.acara){$('#rErr').textContent='Isi jam mulai dan nama acara.';return}
   if(item.selesai&&hm(item.selesai)<=hm(item.mulai)){$('#rErr').textContent='Jam selesai harus setelah jam mulai.';return}
-  try{await act(e.submitter,()=>call('rdSave',{item}),'Rundown disimpan');closeRd()}catch(x){$('#rErr').textContent=x.message}});
+  try{await act(e.submitter,()=>call('rdSave',{item}),'Rundown disimpan');rdDay=item.tanggal;closeRd();renderRundown()}catch(x){$('#rErr').textContent=x.message}});
 
 
 /* ---- video: upload cuplikan (Creative, Director, Prodco) & download highlight (semua crew) ---- */
@@ -631,12 +666,18 @@ async function loadVideo(){try{vid=await call('videoList');renderVideo()}catch(e
 function renderVideo(){
   if(!vid)return;
   const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
-  $('#vHasil').innerHTML=vid.hasil.length?vid.hasil.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a></div>`).join(''):'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
+  const PL='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const hs=[...vid.hasil].sort((a,b)=>(b.final?1:0)-(a.final?1:0)||b.t-a.t),anyFin=hs.some(v=>v.final);
+  $('#vHasil').innerHTML=hs.length?hs.map(v=>`<div class="vrow vh"><div><span class="vtag${v.final?' fin':''}">${v.final?'Final':'Preview'}</span><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div><div class="act"><button class="dl ghost" data-vplay="${esc(v.preview||'')}">${PL}Tonton</button>${v.url?`<a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a>`:''}</div></div>`).join('')
+      +(!anyFin&&!vid.canUpload?'<p class="hint" style="margin-top:10px">Video ini masih preview, jadi hanya bisa ditonton. Tombol download muncul begitu video highlight final selesai di hari ketiga.</p>':'')
+    :'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
   $('#vUpWrap').hidden=!vid.canUpload;
   if(vid.canUpload&&vid.mentah){$('#vN').textContent=vid.mentah.n;$('#vSize').textContent=fmtB(vid.mentah.bytes);
     $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
 }
 function putFile(url,file,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Upload gagal ('+x.status+')'));x.onerror=()=>no(new Error('Koneksi terputus'));x.send(file)})}
+const closePlay=()=>{$('#vPlay').hidden=true;$('#vFrame').src='about:blank'};
+$('#vClose').addEventListener('click',closePlay);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vPlay').hidden)closePlay()});
 let uploading=0;
 $('#vFile').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
@@ -669,6 +710,7 @@ function renderCrew(){
 $('#cq').addEventListener('input',renderCrew);
 let editKey='',delSure=false;
 $('#cTim').innerHTML=TEAMS.map(t=>`<option>${t.n}</option>`).join('');
+$('#rPicList').innerHTML=['Semua crew',...TEAMS.map(t=>'Tim '+t.n),'MC'].map(t=>`<option value="${t}">`).join('');
 const picVis=()=>{$('#cPicW').hidden=!team($('#cTim').value).pic};$('#cTim').addEventListener('change',picVis);
 function findPes(fill){const id=$('#cHid').value.trim(),p=id?S.pes.get(key(id)):null,f=$('#cFound');
   if(!id){f.textContent='';return}
@@ -720,15 +762,19 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.pedit!==undefined)openPes(t.dataset.pedit,'');
   else if(t.dataset.padd!==undefined)openPes('',t.dataset.padd);
   else if(t.dataset.rd)openRd(t.dataset.rd);
+  else if(t.dataset.rdday){rdDay=t.dataset.rdday;renderRundown()}
+  else if(t.dataset.vplay){$('#vFrame').src=t.dataset.vplay;$('#vPlay').hidden=false}
 });
 
 /* ---- admin: jam mulai, ekspor, reset ---- */
-$('#mulai').addEventListener('change',async e=>{if(!isAdmin(me()))return;try{await act(null,()=>call('cfgSet',{mulai:e.target.value}),'Jam mulai disimpan');$('#stJamSub').textContent=S.cfg.mulai?'Mulai pukul '+S.cfg.mulai:'Belum diatur'}catch(x){}});
 const toCSV=a=>['ID Herbalife,Nama,Level,President Team,Kota,Jam hadir,Telat (menit),Petugas',...a.map(p=>[p.hid,p.nama,p.level,p.pt,p.kota,fmtS(p.waktu),Math.max(0,lateMin(p.waktu)||0),p.oleh].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\n');
 $('#copyIn').addEventListener('click',async()=>{const a=[...S.pes.values()].filter(p=>p.hadir).sort((x,y)=>x.waktu-y.waktu);try{await navigator.clipboard.writeText(toCSV(a));$('#dmsg').textContent=a.length+' peserta hadir disalin. Tempel ke Excel atau Google Sheets.'}catch(e){$('#dmsg').textContent='Browser menolak menyalin.'}});
 let resetSure=false;
 $('#resetCi').addEventListener('click',async e=>{const b=e.currentTarget,lbl=b.querySelector('b');if(!resetSure){resetSure=true;lbl.textContent='Yakin? Ketuk lagi untuk reset';return}resetSure=false;lbl.textContent='Reset semua check-in';
-  try{await act(b,()=>call('resetCheckin'),'Semua check-in direset');$('#dmsg').textContent=''}catch(x){$('#dmsg').textContent=x.message}});
+  try{await act(b,()=>call('resetCheckin'),'Semua check-in direset');$('#dmsg').textContent='';paintData()}catch(x){$('#dmsg').textContent=x.message}});
+let resetPesSure=false;
+$('#resetPes').addEventListener('click',async e=>{const b=e.currentTarget,lbl=b.querySelector('b');if(!resetPesSure){resetPesSure=true;lbl.textContent='Yakin? Ketuk lagi untuk menghapus';return}resetPesSure=false;lbl.textContent='Hapus semua data peserta';
+  try{await act(b,()=>call('resetPeserta'),'Data peserta dihapus');$('#dmsg').textContent='';paintData()}catch(x){$('#dmsg').textContent=x.message}});
 
 /* ---- import: phpMyAdmin SQL / CSV ---- */
 function parseSQL(txt){const tables={};const ct=/CREATE TABLE\s+(?:IF NOT EXISTS\s+)?`?(\w+)`?\s*\(([\s\S]*?)\n\)/gi;let m;
@@ -832,7 +878,7 @@ document.addEventListener('visibilitychange',sync);
 /* ---- versi baru: muat ulang tanpa memasang ulang ke Layar Utama ---- */
 const verOf=s=>(/Versi (\d{4}\.\d{2}\.\d{2}-\d+)/.exec(s)||[])[1]||'';
 const myVer=verOf($('#appVer').textContent);let verAt=0;
-async function checkVer(){if(Date.now()-verAt<60000||document.visibilityState!=='visible')return;verAt=Date.now();
+async function checkVer(){if(window.PPNC_DEMO||Date.now()-verAt<60000||document.visibilityState!=='visible')return;verAt=Date.now();
   try{const r=await fetch(location.pathname+'?cek='+Date.now(),{cache:'no-store'});const v=verOf(await r.text());
     if(v&&v!==myVer){toast('Versi baru '+v+' dimuat…');setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(v)),900)}}catch(e){}}
 document.addEventListener('visibilitychange',checkVer);setTimeout(checkVer,4000);

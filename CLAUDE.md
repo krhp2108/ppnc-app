@@ -27,7 +27,10 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Registration: check-in peserta.
 - Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.
-- Semua crew: melihat data dan mendownload video highlight.
+- Check-in terkunci untuk tim selain Registration, Help Desk, Prodco, Director.
+- Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
+
+Mode demo dengan data dummy: buka `index.html?demo` (`web/demo.js`, server tiruan di browser, tidak menyentuh Sheet asli).
 
 Pengecekan hak akses ada di server (`Code.js`), bukan hanya di tampilan.
 

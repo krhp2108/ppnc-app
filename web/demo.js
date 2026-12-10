@@ -1,0 +1,160 @@
+/* PPNC · mode DEMO (buka index.html?demo).
+   Server tiruan di dalam browser dengan data dummy. Tidak menyentuh Google Sheet asli:
+   data disimpan di sessionStorage tab ini dan hilang saat tab ditutup. */
+(function () {
+  window.PPNC_DEMO = true;
+  window.PPNC_API = 'https://demo.ppnc.invalid/api';
+  const DBK = 'ppnc-demo-db', ASK = 'ppnc-demo-as';
+  try { localStorage.setItem('ppnc-demo-token', JSON.stringify('demo')); } catch (e) { }
+
+  const p2 = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  const dayN = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+
+  function build() {
+    let seed = 20261214;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+    const DEPAN = ['Budi', 'Siti', 'Andi', 'Dewi', 'Rizky', 'Putri', 'Agus', 'Rina', 'Fajar', 'Nur', 'Hendra', 'Lestari', 'Yusuf', 'Maya', 'Bayu', 'Indah', 'Doni', 'Ayu', 'Eko', 'Wulan', 'Joko', 'Sri', 'Taufik', 'Mega', 'Arif', 'Ratna', 'Gilang', 'Fitri', 'Hadi', 'Nadia', 'Irfan', 'Sari', 'Rudi', 'Yanti', 'Dimas', 'Citra', 'Bambang', 'Lina', 'Wahyu', 'Tika'];
+    const BLKG = ['Santoso', 'Wijaya', 'Saputra', 'Lestari', 'Pratama', 'Hidayat', 'Kusuma', 'Siregar', 'Nasution', 'Halim', 'Gunawan', 'Setiawan', 'Rahman', 'Purnomo', 'Simanjuntak', 'Tanjung', 'Wibowo', 'Utami', 'Hutapea', 'Sinaga', 'Permana', 'Susanto', 'Lubis', 'Firmansyah'];
+    const LV = ['SPV', 'SPV', 'SPV', 'SPV', 'SPV', 'WT', 'WT', 'WT', 'GET', 'GET', 'MT', 'PT'];
+    const PT = ['Andreas Halim', 'Yohana Wijaya', 'Rudy Tanjung', 'Maria Kusuma', 'Steven Gunawan', 'Lili Hartono'];
+    const KOTA = ['Jakarta', 'Bandung', 'Surabaya', 'Medan', 'Makassar', 'Semarang', 'Denpasar', 'Palembang', 'Yogyakarta', 'Balikpapan', 'Pekanbaru', 'Manado'];
+    const used = {}, pes = [];
+    const newId = () => { let id; do { id = pick(['D', 'X', 'R', '9']) + String(1000000 + Math.floor(rnd() * 8999999)); } while (used[id]); used[id] = 1; return id; };
+    const crew = [
+      ['D2587237', 'Kenny Robert', 'WT', 'Director', true], [0, 'Yohana Wijaya', 'MT', 'Prodco', true],
+      [0, 'Siti Rahman', 'GET', 'Registration', true], [0, 'Andi Pratama', 'SPV', 'Registration', false], [0, 'Dewi Lestari', 'SPV', 'Registration', false], [0, 'Fajar Siregar', 'SPV', 'Registration', false],
+      [0, 'Maya Kusuma', 'WT', 'Help Desk', false], [0, 'Rizky Hidayat', 'SPV', 'Help Desk', false],
+      [0, 'Bayu Nasution', 'WT', 'Security', true], [0, 'Eko Wibowo', 'SPV', 'Security', false], [0, 'Hendra Lubis', 'SPV', 'Security', false],
+      [0, 'Putri Halim', 'GET', 'Usher', true], [0, 'Indah Utami', 'SPV', 'Usher', false], [0, 'Wulan Permana', 'SPV', 'Usher', false], [0, 'Nadia Sinaga', 'SPV', 'Usher', false],
+      [0, 'Dimas Setiawan', 'SPV', 'Multimedia', false], [0, 'Gilang Saputra', 'SPV', 'Multimedia', false],
+      [0, 'Citra Purnomo', 'WT', 'Creative', false], [0, 'Irfan Firmansyah', 'SPV', 'Creative', false]
+    ].map(c => ({ hid: c[0] || newId(), nama: c[1], level: c[2], tim: c[3], pic: c[4], hp: '08' + Math.floor(1e9 + rnd() * 8e9), pin: true }));
+    crew.forEach(c => { used[c.hid] = 1; pes.push({ hid: c.hid, nama: c.nama, level: c.level, pt: pick(PT), kota: pick(KOTA), hadir: false, waktu: 0, oleh: '' }); });
+    for (let i = 0; i < 300; i++) pes.push({ hid: newId(), nama: pick(DEPAN) + ' ' + pick(BLKG), level: pick(LV), pt: pick(PT), kota: pick(KOTA), hadir: false, waktu: 0, oleh: '' });
+    // check-in hari ini: sebagian besar 07:15–08:40, sebagian telat
+    const petugas = crew.filter(c => c.tim === 'Registration').map(c => c.nama), base = new Date(); base.setHours(7, 15, 0, 0);
+    const lim = Math.min(Date.now(), base.getTime() + 115 * 60000);
+    if (lim > base.getTime()) pes.forEach((p, i) => {
+      if (crew.some(c => c.hid === p.hid) ? rnd() < .95 : rnd() < .62) { p.hadir = true; p.waktu = base.getTime() + Math.floor(Math.pow(rnd(), 1.7) * (lim - base.getTime())); p.oleh = pick(petugas); }
+    });
+    const RD = [
+      ['07:30', '08:30', 'Open Registrasi', 'Tim Registration', 'Meja registrasi di lobby'], ['08:30', '09:00', 'Opening & Doa', 'MC', ''],
+      ['09:00', '10:30', 'Sesi 1 · Membangun Nutrition Club', 'Andreas Halim', ''], ['10:30', '10:45', 'Coffee break', 'Tim Usher', 'Arahkan peserta ke foyer'],
+      ['10:45', '12:00', 'Sesi 2 · Kepemimpinan', 'Yohana Wijaya', ''], ['12:00', '13:00', 'Ishoma', 'Semua crew', ''],
+      ['13:00', '15:00', 'Sesi 3 · Rekognisi', 'MC', 'Siapkan musik & lighting rekognisi'], ['15:00', '16:00', 'Sharing President Team', 'Rudy Tanjung', ''],
+      ['16:00', '17:00', 'Penutup hari ini', 'MC', '']
+    ];
+    const rundown = [];
+    [0, 1, 2].forEach(n => RD.forEach((r, i) => {
+      const last = n === 2 && i === RD.length - 1;
+      rundown.push({ id: 'r' + n + i, tanggal: dayN(n), mulai: r[0], selesai: r[1], acara: last ? 'Closing & Video Highlight' : (n && i === 0 ? 'Registrasi ulang' : r[2]), pic: last ? 'Tim Creative' : r[3], note: r[4] });
+    }));
+    return { rev: 1, pes, crew, rundown, as: 'D2587237' };
+  }
+
+  let db;
+  try { db = JSON.parse(sessionStorage.getItem(DBK)); } catch (e) { }
+  if (!db || !db.pes) { db = build(); try { sessionStorage.setItem(DBK, JSON.stringify(db)); } catch (e) { } }
+  const save = () => { db.rev++; try { sessionStorage.setItem(DBK, JSON.stringify(db)); } catch (e) { } };
+  try { const as = sessionStorage.getItem(ASK); if (as) db.as = as; } catch (e) { }
+
+  const K = v => String(v == null ? '' : v).trim().toUpperCase();
+  const ADMIN = ['Prodco', 'Director'], LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV'];
+  const meOf = hid => { const c = db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || c.tim === 'Registration', peserta: admin || c.tim === 'Help Desk' }; };
+  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '' } });
+  const need = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const findP = hid => db.pes.find(p => p.hid === K(hid));
+
+  const A = {
+    login(b) { need(meOf(b.hid), 'ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); db.as = K(b.hid); sessionStorage.setItem(ASK, db.as); return { token: 'demo' }; },
+    setPin(b) { return A.login(b); },
+    logout() { return { ok: true }; },
+    boot() { return { me: meOf(db.as), data: data(), push: null }; },
+    sync(b) { return Number(b.rev) === db.rev ? { same: true, rev: db.rev, me: meOf(db.as) } : { me: meOf(db.as), data: data() }; },
+    checkin(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid); need(p, 'ID tidak ditemukan di data peserta.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { data: data() }; },
+    undo(b, me) { need(me.check, 'Hanya tim Registration, Director atau Prodco'); const p = findP(b.hid); need(p, 'ID tidak ditemukan.'); Object.assign(p, { hadir: false, waktu: 0, oleh: '' }); save(); return { data: data() }; },
+    pesertaSave(b, me) {
+      need(me.peserta, 'Hanya tim Help Desk, Director atau Prodco');
+      const x = b.peserta || {}, hid = K(x.hid), old = K(b.oldHid), nama = String(x.nama || '').trim(), level = K(x.level);
+      need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(nama, 'Isi nama.'); need(LEVELS.includes(level), 'Pilih level.');
+      const prev = old ? findP(old) : null;
+      need(!old || prev, 'Peserta tidak ditemukan.');
+      need(hid === old || !findP(hid), 'ID ' + hid + ' sudah terdaftar di PPNC.');
+      need(!(prev && hid !== old && db.crew.some(c => c.hid === old)), 'Peserta ini crew: ubah ID-nya lewat menu Crew.');
+      const o = { hid, nama, level, pt: String(x.pt || '').trim(), kota: String(x.kota || '').trim() };
+      if (prev) Object.assign(prev, o); else db.pes.push(Object.assign(o, { hadir: false, waktu: 0, oleh: '' }));
+      save(); return { data: data() };
+    },
+    crewSave(b, me) {
+      need(me.admin, 'Hanya Director atau Prodco');
+      const x = b.crew || {}, hid = K(x.hid), old = K(b.oldHid);
+      need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(String(x.nama || '').trim(), 'Isi nama.'); need(LEVELS.includes(K(x.level)), 'Pilih level.');
+      need(hid === old || !db.crew.some(c => c.hid === hid), 'ID ini sudah terdaftar sebagai crew.');
+      const p = findP(hid); if (p) { p.nama = x.nama.trim(); p.level = K(x.level); } else db.pes.push({ hid, nama: x.nama.trim(), level: K(x.level), pt: '', kota: '', hadir: false, waktu: 0, oleh: '' });
+      const row = { hid, nama: x.nama.trim(), tim: x.tim, pic: ADMIN.includes(x.tim) || !!x.pic, hp: String(x.hp || ''), pin: !x.resetPin && !!old };
+      const i = db.crew.findIndex(c => c.hid === old); if (i >= 0) db.crew[i] = row; else db.crew.push(row);
+      save(); return { data: data() };
+    },
+    crewDel(b, me) { need(me.admin, 'Hanya Director atau Prodco'); need(K(b.hid) !== me.hid, 'Tidak bisa menghapus dirimu sendiri.'); db.crew = db.crew.filter(c => c.hid !== K(b.hid)); save(); return { data: data() }; },
+    importPeserta(b, me) {
+      need(me.admin, 'Hanya Director atau Prodco');
+      const rows = (b.rows || []).map(r => ({ hid: K(r.hid), nama: String(r.nama || '').trim(), level: K(r.level), pt: String(r.pt || '').trim(), kota: String(r.kota || '').trim() })).filter(r => r.hid && r.nama);
+      need(rows.length, 'Tidak ada baris yang bisa diimpor.');
+      if (b.replace) db.pes = db.pes.filter(p => db.crew.some(c => c.hid === p.hid));
+      rows.forEach(r => { const p = findP(r.hid); if (p) Object.assign(p, { nama: r.nama, level: r.level || p.level, pt: r.pt || p.pt, kota: r.kota || p.kota }); else db.pes.push(Object.assign({ hadir: false, waktu: 0, oleh: '' }, r)); });
+      save(); return { n: rows.length, data: data() };
+    },
+    resetCheckin(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.pes.forEach(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
+    resetPeserta(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.pes = db.pes.filter(p => db.crew.some(c => c.hid === p.hid)).map(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
+    cfgSet() { return { data: data() }; },
+    rdSave(b, me) {
+      need(me.admin, 'Hanya Director atau Prodco');
+      const x = b.item || {}, o = { id: x.id || ('r' + Date.now().toString(36)), tanggal: x.tanggal, mulai: x.mulai, selesai: x.selesai || '', acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim() };
+      need(/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal || ''), 'Pilih tanggal acara.'); need(o.mulai && o.acara, 'Isi jam mulai dan nama acara.');
+      const i = db.rundown.findIndex(r => r.id === o.id); if (i >= 0) db.rundown[i] = o; else db.rundown.push(o);
+      save(); return { data: data() };
+    },
+    rdDel(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.rundown = db.rundown.filter(r => r.id !== b.id); save(); return { data: data() }; },
+    videoList(b, me) {
+      const up = me.admin || me.tim === 'Creative', t = Date.now();
+      const hasil = [
+        { id: 'p1', name: 'Highlight PPNC Hari 1 (preview).mp4', size: 412e6, t: t - 36e5 * 14, final: false },
+        { id: 'f1', name: 'Highlight PPNC Final.mp4', size: 1.21e9, t: t - 36e5, final: true }
+      ].map(v => Object.assign(v, { url: v.final || up ? '#demo-download' : '', preview: 'about:blank' }));
+      const out = { hasil, canUpload: up };
+      if (up) out.mentah = { n: 46, bytes: 3.4e9, latest: ['Opening crowd.mp4', 'Testimoni peserta Medan.mov', 'Rekognisi panggung.mp4', 'Coffee break candid.mp4'].map((name, i) => ({ name, size: (80 + i * 55) * 1e6, t: t - i * 54e5, by: 'Citra Purnomo' })) };
+      return out;
+    },
+    videoUploadUrl() { throw new Error('Mode demo: video tidak benar-benar diunggah.'); }
+  };
+
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, opt) => {
+    if (url !== window.PPNC_API) return realFetch(url, opt);
+    await new Promise(r => setTimeout(r, 180));
+    let out;
+    try {
+      const b = JSON.parse((opt && opt.body) || '{}'), fn = A[b.action];
+      if (!fn) throw new Error('Aksi tidak dikenal');
+      const open = ['login', 'setPin', 'logout'].includes(b.action), me = meOf(db.as);
+      if (!open && !me) out = { error: 'SESI'};
+      else out = fn(b, me) || {};
+    } catch (e) { out = { error: e.message }; }
+    return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
+  };
+
+  // pita DEMO + pilih sudut pandang tim
+  addEventListener('DOMContentLoaded', () => {
+    const bar = document.createElement('div');
+    bar.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:99px;background:#1b1b1b;color:#fff;font:600 12px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 24px)');
+    const roles = [['Director', 'Director'], ['Prodco', 'Prodco'], ['Registration', 'Registration'], ['Help Desk', 'Help Desk'], ['Usher', 'Usher (tanpa akses check-in)'], ['Creative', 'Creative']];
+    bar.innerHTML = '<span style="color:#ff6b7a;font-weight:800;letter-spacing:.08em">DEMO</span><select aria-label="Lihat sebagai" style="min-height:30px;width:auto;padding:0 8px;border-radius:99px;border:0;font:600 12px system-ui;background:#fff;color:#141414">' +
+      roles.map(r => { const c = db.crew.find(x => x.tim === r[0]); return c ? `<option value="${c.hid}"${c.hid === db.as ? ' selected' : ''}>Lihat sebagai ${r[1]}</option>` : ''; }).join('') + '</select>' +
+      '<button type="button" style="min-height:30px;padding:0 10px;border-radius:99px;border:0;background:#333;color:#fff;font:600 12px system-ui">Reset</button>';
+    bar.querySelector('select').addEventListener('change', e => { sessionStorage.setItem(ASK, e.target.value); localStorage.setItem('ppnc-demo-token', JSON.stringify('demo')); location.reload(); });
+    bar.querySelector('button').addEventListener('click', () => { sessionStorage.removeItem(DBK); sessionStorage.removeItem(ASK); location.reload(); });
+    setTimeout(() => document.body.appendChild(bar), 2300);
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#demo-download"]'); if (a) { e.preventDefault(); alert('Mode demo: di aplikasi asli tombol ini mendownload video dari Google Drive.'); } }, true);
+  });
+})();

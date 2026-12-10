@@ -15,7 +15,7 @@ const PPNC_DIRECTOR = { hid: 'D2587237', nama: 'Kenny Robert', level: 'WT' };
 const PPNC_TABLES = {
   peserta: { name: 'Peserta', keys: ['hid', 'nama', 'level', 'pt', 'kota', 'hadir', 'waktu', 'jam', 'oleh'], heads: ['ID Herbalife', 'Nama', 'Level', 'President Team', 'Kota', 'Hadir', 'Waktu (ms)', 'Jam Hadir', 'Petugas'], text: [1, 2, 3, 4, 5, 8, 9] },
   crew: { name: 'Crew', keys: ['hid', 'nama', 'tim', 'pic', 'hp', 'pinHash', 'salt'], heads: ['ID Herbalife', 'Nama', 'Tim', 'PIC', 'No HP', 'PIN Hash', 'Salt'], text: [1, 2, 3, 5, 6, 7] },
-  rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan'], text: [1, 2, 3, 4, 5, 6] },
+  rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan', 'Tanggal'], text: [1, 2, 3, 4, 5, 6, 7] },
   config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] }
 };
 
@@ -46,7 +46,7 @@ function ppncRead_(t) {
   vals.forEach((r, i) => {
     if (r.every(v => v === '' || v === null)) return;
     const o = { _row: i + 2 };
-    def.keys.forEach((k, j) => { o[k] = ppncCell_(r[j]); });
+    def.keys.forEach((k, j) => { o[k] = k === 'tanggal' && r[j] instanceof Date ? Utilities.formatDate(r[j], Session.getScriptTimeZone(), 'yyyy-MM-dd') : ppncCell_(r[j]); });
     rows.push(o);
   });
   return { sh: sh, rows: rows };
@@ -134,7 +134,7 @@ function ppncData_() {
     rev: ppncRev_(),
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
-    rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note) })),
+    rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
     cfg: { mulai: cfg.mulai || '' }
   };
 }
@@ -282,6 +282,16 @@ const PPNC_ACTIONS = {
     });
   },
 
+  resetPeserta(b) {
+    const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+    return ppncLock_(() => { // crew tetap ada di data peserta
+      const crewIds = {}; ppncRead_('crew').rows.forEach(c => { crewIds[ppncKey_(c.hid)] = 1; });
+      ppncWriteAll_('peserta', ppncRead_('peserta').rows.filter(r => crewIds[ppncKey_(r.hid)]).map(r => Object.assign(r, { hadir: false, waktu: '', jam: '', oleh: '' })));
+      ppncBump_();
+      return { data: ppncData_() };
+    });
+  },
+
   resetCheckin(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     return ppncLock_(() => {
@@ -306,11 +316,15 @@ const PPNC_ACTIONS = {
   rdSave(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     const x = b.item || {}, hm = /^\d{2}:\d{2}$/;
-    const o = { id: String(x.id || ('r' + Date.now().toString(36))), mulai: String(x.mulai || ''), selesai: String(x.selesai || ''), acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim() };
+    const o = { id: String(x.id || ('r' + Date.now().toString(36))), mulai: String(x.mulai || ''), selesai: String(x.selesai || ''), acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim(), tanggal: String(x.tanggal || '') };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) throw new Error('Pilih tanggal acara.');
     if (!hm.test(o.mulai) || !o.acara) throw new Error('Isi jam mulai dan nama acara.');
     if (o.selesai && (!hm.test(o.selesai) || o.selesai <= o.mulai)) throw new Error('Jam selesai harus setelah jam mulai.');
     return ppncLock_(() => {
       const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === o.id);
+      // kolom Tanggal ditambahkan belakangan: pastikan judul ada dan isinya teks (bukan tanggal otomatis Sheets)
+      if (!t.sh.getRange(1, 7).getValue()) t.sh.getRange(1, 7).setValue('Tanggal').setFontWeight('bold');
+      t.sh.getRange(1, 7, t.sh.getMaxRows(), 1).setNumberFormat('@');
       if (r) ppncWriteRow_('rundown', t.sh, r._row, o); else ppncAppend_('rundown', t.sh, o);
       ppncBump_();
       return { data: ppncData_() };
@@ -357,7 +371,9 @@ PPNC_ACTIONS.videoList = function (b) {
   const me = ppncAuth_(b.token), d = ppncVideoFolders_();
   const hasil = ppncFiles_(d.hasil, 50).map(x => {
     try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
-    return { id: x.id, name: x.name, size: x.size, t: x.t, url: 'https://drive.google.com/uc?export=download&id=' + x.id, view: 'https://drive.google.com/file/d/' + x.id + '/view' };
+    // preview hanya bisa ditonton; tombol download untuk semua crew baru muncul di video final (nama file berisi "Final")
+    const fin = /final/i.test(x.name), dl = fin || ppncCanUpload_(me);
+    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
   const out = { hasil: hasil, canUpload: ppncCanUpload_(me) };
   if (out.canUpload) {
@@ -439,10 +455,10 @@ const ppncHmTxt_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + Stri
 function ppncJobRundown() {
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('ONESIGNAL_APP_ID') || !p.getProperty('ONESIGNAL_KEY')) return;
-  const tz = Session.getScriptTimeZone(), now = new Date(), day = Utilities.formatDate(now, tz, 'yyyyMMdd');
+  const tz = Session.getScriptTimeZone(), now = new Date(), day = Utilities.formatDate(now, tz, 'yyyyMMdd'), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
   const hh = Utilities.formatDate(now, tz, 'HH:mm').split(':'), nowMin = +hh[0] * 60 + +hh[1];
   p.getKeys().forEach(k => { if (/^rem_/.test(k) && k.indexOf('rem_' + day + '_') !== 0) p.deleteProperty(k); });
-  ppncDue_(ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
+  ppncDue_(ppncRead_('rundown').rows.filter(r => !r.tanggal || String(r.tanggal) === ymd).map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
     const k = 'rem_' + day + '_' + d.x.id + '_' + d.end;
     if (p.getProperty(k)) return;
     p.setProperty(k, '1');
