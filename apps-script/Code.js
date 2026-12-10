@@ -210,12 +210,13 @@ const PPNC_ACTIONS = {
     if (!/^[A-Z0-9]{3,20}$/.test(hid)) throw new Error('ID Herbalife tidak valid.');
     if (!nama) throw new Error('Isi nama.');
     if (PPNC_LEVELS.indexOf(level) < 0) throw new Error('Pilih level.');
+    if (!String(x.pt || '').trim()) throw new Error('Isi Upline Presidents Team.');
     return ppncLock_(() => {
       const t = ppncRead_('peserta'), prev = old ? t.rows.find(r => ppncKey_(r.hid) === old) : null;
       if (old && !prev) throw new Error('Peserta tidak ditemukan, muat ulang aplikasi.');
       if (hid !== old && t.rows.some(r => ppncKey_(r.hid) === hid)) throw new Error('ID ' + hid + ' sudah terdaftar di PPNC.');
       if (prev && hid !== old && ppncRead_('crew').rows.some(c => ppncKey_(c.hid) === old)) throw new Error('Peserta ini crew: ubah ID-nya lewat menu Crew.');
-      const o = { hid: hid, nama: nama, level: level, pt: String(x.pt || '').trim(), kota: String(x.kota || '').trim() };
+      const o = { hid: hid, nama: nama, level: level, pt: String(x.pt || '').trim(), kota: prev ? prev.kota : '' };
       if (prev) ppncWriteRow_('peserta', t.sh, prev._row, Object.assign(prev, o));
       else ppncAppend_('peserta', t.sh, Object.assign(o, { hadir: false, waktu: '', jam: '', oleh: '' }));
       ppncBump_();

@@ -77,12 +77,12 @@
     pesertaSave(b, me) {
       need(me.peserta, 'Hanya tim Help Desk, Director atau Prodco');
       const x = b.peserta || {}, hid = K(x.hid), old = K(b.oldHid), nama = String(x.nama || '').trim(), level = K(x.level);
-      need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(nama, 'Isi nama.'); need(LEVELS.includes(level), 'Pilih level.');
+      need(/^[A-Z0-9]{3,20}$/.test(hid), 'ID Herbalife tidak valid.'); need(nama, 'Isi nama.'); need(LEVELS.includes(level), 'Pilih level.'); need(String(x.pt || '').trim(), 'Isi Upline Presidents Team.');
       const prev = old ? findP(old) : null;
       need(!old || prev, 'Peserta tidak ditemukan.');
       need(hid === old || !findP(hid), 'ID ' + hid + ' sudah terdaftar di PPNC.');
       need(!(prev && hid !== old && db.crew.some(c => c.hid === old)), 'Peserta ini crew: ubah ID-nya lewat menu Crew.');
-      const o = { hid, nama, level, pt: String(x.pt || '').trim(), kota: String(x.kota || '').trim() };
+      const o = { hid, nama, level, pt: String(x.pt || '').trim(), kota: prev ? prev.kota : '' };
       if (prev) Object.assign(prev, o); else db.pes.push(Object.assign(o, { hadir: false, waktu: 0, oleh: '' }));
       save(); return { data: data() };
     },
