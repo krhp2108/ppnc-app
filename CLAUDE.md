@@ -10,6 +10,7 @@ Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimp
 - `dev/` berisi server lokal yang menjalankan `Code.js` dengan Sheet dan Drive tiruan (`npm run dev` → http://localhost:8787).
 - `docs/highlight-video.md` adalah panduan membuat video highlight dari cuplikan crew. **Baca dulu sebelum mengedit video.**
 - `docs/opening/` berisi opening interaktif RAJAWALI AI: storyboard final, naskah suara, dan keputusan.
+- `docs/rundown-canvas.md` menjelaskan sinkron rundown antara kanvas desain A4 di claude.ai dan tab Rundown (`dev/rundown-canvas.py`). Kalau pemilik minta "sinkronkan rundown", ikuti langkahnya.
 - `docs/STATUS.md` berisi progres terakhir dan langkah berikutnya. **Baca ini dulu di awal sesi baru.**
 
 ## Deploy
@@ -30,6 +31,8 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.
 - Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
+- Check-in baru dibuka saat acara registrasi atau open gate hari itu mulai menurut Rundown (tanpa itu: acara pertama selain briefing/prepare crew); hari tanpa rundown tertutup (`ppncCkOpen_` dan `ckOpen()`). Tanda telat dihitung dari jam selesai registrasi/open gate itu (`startOf()`).
+- Rundown ditambah, diubah, atau dihapus Prodco/Director → push ke HP semua crew (kecuali pengubahnya).
 - Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
 
 Level peserta: PT, MT, GET (Global Expansion Team; "GT" di data dibaca GET), WT, SPV, Tamu (juga untuk level kosong/tak dikenal). Gambar pin di `web/pins/*.webp`.

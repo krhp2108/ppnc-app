@@ -1,6 +1,19 @@
 # Panduan video highlight PPNC
 
-Tujuan: video highlight **2–3 menit** yang diputar di hari terakhir acara. Isinya cuplikan terbaik selama 3 hari PPNC, dari bahan yang diunggah tim Creative lewat aplikasi.
+Tujuan: satu video highlight **paling lama 3:00** (usahakan pas sekitar 3 menit, jangan lebih) yang diputar di hari terakhir acara, dari bahan yang diunggah tim Creative lewat aplikasi.
+
+## Aturan pemilik (11 Des 2026, menggantikan aturan lama yang bertentangan)
+
+1. **Empat bagian, porsi sama rata** (masing-masing sekitar 40–45 detik, ditambah judul dan kartu akhir, total ≤ 3:00):
+   1. **H-1 PPNC (preparing)**: persiapan sehari sebelum acara (meeting crew, persiapan venue/goodie bag). Dibuka dengan judul **H-1 PPNC** dan teks kecil **PREPARING**. Hanya bagian ini yang diberi judul seperti itu.
+   2. **Hari 1**, 3. **Hari 2**, 4. **Hari 3**: masing-masing dibuka dengan teks **THIS IS THE DAY** (tanpa "Hari 1/2/3").
+   Jangan ada bagian yang terlalu panjang dibanding yang lain. Ambil intinya saja; sedikit cuplikan bukan alasan untuk membuat video panjang.
+2. **Cuplikan potret dijadikan 4:3 dengan di-zoom (crop)**, bukan diputar dan bukan latar blur. Atur posisi crop atas-bawah per potongan supaya wajah tetap masuk.
+3. **Tidak ada scene atau angle yang berulang.** Kalau ada beberapa cuplikan dengan angle/scene yang hampir sama, pakai satu saja yang paling bagus.
+4. **Jangan mulai mengedit sebelum tim Creative mengunggah referensi** (video atau lagu) lewat kartu *Upload referensi* di tab Video. Selama referensi belum ada, aplikasi sendiri menampilkan "Tim Creative belum upload video referensi" di kartu Video highlight.
+5. **Referensi berlaku untuk semua bagian** (H-1, hari 1, 2, 3). Analisa setiap referensi disimpan di `D:\ppnc-edit\referensi\analisa\creative-<nama file>.md` dan dipakai untuk semua video berikutnya. Tim Creative juga bisa menulis **catatan referensi** di kartu yang sama (tab Sheet `Catatan Referensi`), misalnya lagu mana untuk hari berapa; rangkumannya disimpan di `creative-catatan.md` dan diikuti saat mengedit. **Dari video referensi hanya diambil gaya editnya dan/atau lagunya**, sesuai yang disebut tim Creative di catatan revisi atau catatan referensi; adegan dari video referensi tidak pernah dimasukkan. Kalau tidak disebut, yang diambil gayanya saja.
+6. Video yang tampil di aplikasi diputar langsung dari file aslinya, 1440×1080, tanpa pilihan kualitas.
+7. **Check-in dibuka sesuai Rundown**: baru bisa saat sesi registrasi hari itu mulai (mis. Open Registrasi 07:30), atau sesi pertama hari itu kalau tidak ada sesi registrasi. Hari tanpa rundown: check-in tertutup.
 
 ## Letak file
 
@@ -9,7 +22,7 @@ Di laptop lab, pasang **Google Drive for Desktop** dengan akun Google pemilik Sh
 - Windows: `G:\My Drive\PPNC Video\`
 
 Isinya:
-- `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. Jangan diganti namanya atau dipindah di Drive.
+- `Mentah/` berisi cuplikan dari crew. Nama filenya nama asli dari HP (mis. `IMG_1234.MOV`, bisa kembar); waktu upload dan uploader tercatat di deskripsi file Drive dan tab Sheet `Cuplikan`. Urutkan cuplikan berdasarkan waktu rekam di metadata (`creation_time`). Jangan diganti namanya atau dipindah di Drive.
 - `Referensi/` berisi lampiran revisi dari tim Creative (video contoh konsep, lagu, foto, elemen).
 
 **Semua bahan tinggal di Drive sampai video Final di-ACC** (keputusan pemilik, 10 Des 2026, setelah kuota Google dilegakan):
@@ -18,12 +31,13 @@ Isinya:
 - Setelah video Final jadi dan semua revisi berstatus Selesai, tim Creative menekan **ACC video final** di tab Video. Server lalu menghapus permanen semua cuplikan, semua referensi, dan versi Hasil selain Final. Yang tersisa hanya video Final.
 Tab Sheet `Cuplikan` adalah catatan tetap semua cuplikan (kolom: ID file Drive, Nama file, Ukuran (MB), Waktu upload, Diunggah oleh, Lokasi sekarang). Aplikasi mengisinya otomatis; angka "Cuplikan terkumpul" dihitung dari tab ini, jadi **barisnya jangan pernah dihapus**.
 Menghapus lewat Drive for Desktop memindahkan file ke Sampah Drive. File dari folder PPNC Video di Sampah dihapus permanen otomatis oleh server (paling lama 30 menit, saat Director/Prodco membuka tab Video). Isi Sampah lainnya hanya dikosongkan lewat tombol "Kosongkan Sampah" di tab Video (Director/Prodco).
-- `Hasil/` berisi video jadi. Tab Video aplikasi hanya menampilkan **satu** video, tahap tertinggi yang ada, jadi nama file menentukan tahapnya:
-  1. `Highlight PPNC Hari 1 (preview).mp4` (malam hari 1),
-  2. `Highlight PPNC Hari 1+2 (preview).mp4` (malam hari 2; nama yang berisi "Hari 2", "Hari 1+2", "Hari 1 & 2", atau "Day 1-2" juga dihitung tahap ini),
-  3. `Highlight PPNC Final.mp4` (hari 3). Hanya file yang namanya berisi `Final` yang punya tombol **Download**; preview hanya bisa ditonton.
+- `Hasil/` berisi video jadi. Tab Video aplikasi hanya menampilkan **satu** video, tahap tertinggi yang ada (lalu yang terbaru). Preview bersifat kumulatif:
+  1. `Highlight PPNC H-1 (preview).mp4` (setelah H-1/preparing),
+  2. `Highlight PPNC H-1 + Hari 1 (preview).mp4` (malam hari 1),
+  3. `Highlight PPNC H-1 + Hari 1-2 (preview).mp4` (malam hari 2; nama berisi "Hari 1-2"/"Hari 2" dihitung tahap lebih tinggi),
+  4. `Highlight PPNC Final.mp4` (hari 3, keempat bagian). Hanya file yang namanya berisi `Final` yang punya tombol **Download**; preview hanya bisa ditonton.
   Kalau ada dua file di tahap yang sama, yang terbaru yang tampil.
-  **Hapus versi lama supaya Drive tidak penuh** (permintaan pemilik, 10 Des): begitu file tahap baru atau hasil revisi tersimpan di `Hasil/` dan sudah dicek, pindahkan versi yang digantikannya ke Sampah Drive (hapus lewat Drive for Desktop = masuk Sampah, masih bisa dipulihkan 30 hari). Contoh: `Hari 1+2` jadi → hapus `Hari 1`; `Final` jadi → hapus `Hari 1+2`; revisi `Hari 1` jadi → hapus `Hari 1` lama. Aturan ini hanya untuk `Hasil/`; `Mentah/` tetap tidak boleh dihapus.
+  **Hapus versi lama supaya Drive tidak penuh** (permintaan pemilik, 10 Des): begitu file tahap baru atau hasil revisi tersimpan di `Hasil/` dan sudah dicek, pindahkan versi yang digantikannya ke Sampah Drive (hapus lewat Drive for Desktop = masuk Sampah, masih bisa dipulihkan 30 hari). Contoh: `H-1 + Hari 1` jadi → hapus `H-1`; `Final` jadi → hapus preview terakhir; revisi jadi → hapus versi sebelum revisi. Aturan ini hanya untuk `Hasil/`; `Mentah/` tetap tidak boleh dihapus.
 
 ## Revisi dari tim Creative
 
@@ -43,7 +57,7 @@ Jika Drive for Desktop disetel *streaming*, salin dulu cuplikan yang dipakai ke 
 - **Versi layar acara (utama):** 4:3, 1440×1080, H.264 High, 30 fps, AAC 48 kHz stereo, `-movflags +faststart`. Layar di venue berukuran 4:3.
 - **Versi media sosial (opsional):** 16:9 1920×1080, dan/atau 9:16 1080×1920 untuk Story/Reels.
 - Nama file: `Highlight PPNC Hari 1.mp4`, …, `Highlight PPNC Full.mp4`. Untuk revisi, tambahkan ` v2`, ` v3` di akhir nama. Jangan menimpa versi sebelumnya.
-- Cuplikan vertikal dari HP: letakkan di tengah dengan latar belakang versi blur dari klip yang sama. Jangan dipotong sampai wajah terpotong.
+- Cuplikan vertikal dari HP: di-zoom (crop) memenuhi 4:3, posisi crop diatur supaya wajah masuk. Tidak memakai latar blur dan tidak diputar.
 
 ## Cara kerja yang disarankan
 
@@ -70,7 +84,7 @@ Gaya yang dipilih pemilik (9 Des 2026) adalah **gabungan dua referensi**. Analis
   - Flash atau light leak hanya di transisi besar dan puncak acara.
   - Aksen merah PPNC.
 - **Pembuka:** 3–5 testimoni cepat, lalu judul **PPNC UNSTOPPABLE** dengan flash.
-- **Tengah:** alur emosi (datang, sesi, interaksi, penghargaan, puncak). **Tanpa label hari** (tidak ada teks DAY 1/2/3).
+- **Tengah:** alur emosi (datang, sesi, interaksi, penghargaan, puncak). Tidak ada teks DAY 1/2/3; pembuka tiap hari memakai **THIS IS THE DAY**, bagian H-1 memakai **H-1 PPNC · PREPARING** (aturan 11 Des).
 - **Penutup:** foto massal melambai, lalu kartu **PPNC INDONESIA · UNSTOPPABLE INDONESIA**.
 - **Klip dengan suara:** boleh 3–6 detik. Klip lain 0,7–2 detik.
 - **Grafis merek pihak lain:** jangan meniru grafis merek dari referensi (misalnya motion graphic NCU atau logo Herbalife). Buat grafis PPNC sendiri.

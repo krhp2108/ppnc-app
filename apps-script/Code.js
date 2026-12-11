@@ -27,6 +27,8 @@ const PPNC_TABLES = {
   config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] },
   revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan', 'link', 'lampiran'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor', 'Link referensi', 'Lampiran (Drive PPNC Video/Referensi)'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
   // catatan tetap semua cuplikan yang pernah masuk; baris tidak dihapus walau file sudah dipindah dari Drive ke laptop editor
+  // catatan referensi dari tim Creative (mis. lagu mana untuk hari berapa); dibaca editor untuk analisa
+  refnote: { name: 'Catatan Referensi', keys: ['id', 'waktu', 'oleh', 'catatan'], heads: ['ID', 'Waktu', 'Dari crew', 'Catatan referensi'], text: [1, 2, 3, 4] },
   cuplikan: { name: 'Cuplikan', keys: ['id', 'nama', 'mb', 'waktu', 'oleh', 'lokasi'], heads: ['ID file Drive', 'Nama file', 'Ukuran (MB)', 'Waktu upload', 'Diunggah oleh', 'Lokasi sekarang'], text: [1, 2, 4, 5, 6] }
 };
 
@@ -143,6 +145,16 @@ function ppncLimit_(hid) {
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
 const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
+/** Check-in dibuka saat registrasi / open gate hari itu dimulai (dari Rundown); tanpa itu, saat acara pertama selain briefing crew. Tanpa rundown hari itu: tertutup. */
+function ppncCkOpen_() {
+  const tz = Session.getScriptTimeZone(), now = new Date(), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), hh = Utilities.formatDate(now, tz, 'HH:mm');
+  const rows = ppncRead_('rundown').rows.filter(r => /^\d{1,2}:\d{2}/.test(String(r.mulai)));
+  const at = day => { const it = rows.filter(r => !r.tanggal || String(r.tanggal) === day).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai)); if (!it.length) return null; const g = it.find(r => /regist|open gate/i.test(String(r.acara))) || it.find(r => !/briefing|prepar/i.test(String(r.acara))) || it[0]; return String(g.mulai).slice(0, 5); };
+  const t = at(ymd); if (t !== null && ppncHm_(hh) >= ppncHm_(t)) return { open: true };
+  if (t !== null) return { open: false, msg: 'Check-in belum dibuka. Dibuka hari ini pukul ' + t + ' sesuai Rundown.' };
+  const next = rows.map(r => String(r.tanggal)).filter(d => d > ymd).sort()[0];
+  return { open: false, msg: next ? 'Check-in belum dibuka. Dibuka ' + next.split('-').reverse().join('/') + ' pukul ' + at(next) + ' sesuai Rundown.' : 'Check-in belum dibuka. Belum ada Rundown untuk hari ini.' };
+}
 const ppncNeedLv_ = (me, p) => { if (me.lv.indexOf(ppncLvOf_(p.level)) < 0) throw new Error(({ 'Registrasi TAB': 'Registrasi TAB hanya mengabsen PT, MT, dan GET.', 'Help Desk': 'Help Desk hanya mengabsen Tamu.' })[me.tim] || 'Registration hanya mengabsen SPV dan WT. PT, MT, GET diabsen Registrasi TAB; Tamu oleh Help Desk.'); };
 const ppncNeedPeserta_ = me => { if (!me.peserta) throw new Error('Hanya tim Help Desk, Director atau Prodco'); };
 function ppncLock_(fn) {
@@ -219,6 +231,7 @@ const PPNC_ACTIONS = {
 
   checkin(b) {
     const me = ppncAuth_(b.token); ppncNeedCheck_(me);
+    const ck = ppncCkOpen_(); if (!ck.open) throw new Error(ck.msg);
     return ppncLock_(() => {
       const t = ppncRead_('peserta'), p = ppncPesFind_(t.rows, b.hid, b.nama, b.k);
       if (!p) throw new Error('Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.');
@@ -373,24 +386,28 @@ const PPNC_ACTIONS = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) throw new Error('Pilih tanggal acara.');
     if (!hm.test(o.mulai) || !o.acara) throw new Error('Isi jam mulai dan nama acara.');
     if (o.selesai && (!hm.test(o.selesai) || o.selesai <= o.mulai)) throw new Error('Jam selesai harus setelah jam mulai.');
-    return ppncLock_(() => {
-      const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === o.id);
+    const res = ppncLock_(() => {
+      const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === o.id), old = r ? Object.assign({}, r) : null;
       // kolom Tanggal ditambahkan belakangan: pastikan judul ada dan isinya teks (bukan tanggal otomatis Sheets)
       if (!t.sh.getRange(1, 7).getValue()) t.sh.getRange(1, 7).setValue('Tanggal').setFontWeight('bold');
       t.sh.getRange(1, 7, t.sh.getMaxRows(), 1).setNumberFormat('@');
       if (r) ppncWriteRow_('rundown', t.sh, r._row, o); else ppncAppend_('rundown', t.sh, o);
       ppncBump_();
-      return { data: ppncData_() };
+      return { data: ppncData_(), old: old };
     });
+    ppncRdNotify_(me, res.old ? 'edit' : 'add', o, res.old);
+    return { data: res.data };
   },
 
   rdDel(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
-    return ppncLock_(() => {
+    const res = ppncLock_(() => {
       const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === String(b.id));
       if (r) { t.sh.deleteRow(r._row); ppncBump_(); }
-      return { data: ppncData_() };
+      return { data: ppncData_(), old: r || null };
     });
+    if (res.old) ppncRdNotify_(me, 'del', res.old, null);
+    return { data: res.data };
   }
 };
 
@@ -426,9 +443,15 @@ PPNC_ACTIONS.videoList = function (b) {
     try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
     // preview hanya bisa ditonton; tombol download untuk semua crew baru muncul di video final (nama file berisi "Final")
     const fin = /final/i.test(x.name), dl = fin;
-    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
+    // diputar langsung dari file aslinya (1080p, tanpa pilihan kualitas dan tanpa layar hitam pemutar Drive)
+    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', src: 'https://drive.usercontent.google.com/download?id=' + x.id + '&export=download&confirm=t', poster: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w1440', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
-  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_() };
+  const rf = d.root.getFoldersByName('Referensi'), refs = [];
+  if (rf.hasNext()) { const it = rf.next().getFiles(); while (it.hasNext() && refs.length < 300) { const f = it.next(); refs.push({ name: f.getName(), size: f.getSize(), t: f.getDateCreated().getTime(), by: String(f.getDescription() || '').replace(/^Referensi( revisi)? dari /, '').replace(/\s*\(.*$/, '') }); } }
+  refs.sort((a, b) => b.t - a.t);
+  // cuplikan sudah ada tapi belum ada referensi: editor menunggu, aplikasi memberi tahu semua crew
+  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_(), waitRef: !refs.length && d.mentah.getFiles().hasNext() };
+  if (out.canUpload) out.ref = { n: refs.length, latest: refs.slice(0, 30), notes: ppncRefNotes_() };
   if (out.canUpload) {
     const rows = ppncLogClips_(ppncFiles_(d.mentah));
     const tOf = w => { const t = Date.parse(String(w).replace(' ', 'T') + '+07:00'); return isNaN(t) ? 0 : t; };
@@ -463,14 +486,15 @@ PPNC_ACTIONS.videoAcc = function (b) {
 };
 /* catat cuplikan baru di tab Cuplikan (nama file unik karena berawalan waktu upload) */
 function ppncLogClips_(files) {
-  const have = ppncRead_('cuplikan').rows, names = {};
-  have.forEach(r => { names[String(r.nama)] = 1; });
-  const fresh = files.filter(x => !names[x.name]);
+  // kunci = ID file Drive (nama asli dari HP bisa kembar); baris lama tanpa ID dicocokkan dengan nama
+  const have = ppncRead_('cuplikan').rows, keys = {}, kOf = x => x.id ? 'i' + x.id : 'n' + x.name;
+  have.forEach(r => { keys[r.id ? 'i' + r.id : 'n' + r.nama] = 1; keys['n' + r.nama + '|' + r.mb] = 1; });
+  const fresh = files.filter(x => !keys[kOf(x)]);
   if (!fresh.length) return have;
   return ppncLock_(() => {
     const t = ppncRead_('cuplikan'), seen = {};
-    t.rows.forEach(r => { seen[String(r.nama)] = 1; });
-    const add = fresh.filter(x => !seen[x.name]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
+    t.rows.forEach(r => { seen[r.id ? 'i' + r.id : 'n' + r.nama] = 1; });
+    const add = fresh.filter(x => !seen[kOf(x)]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
     if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, PPNC_TABLES.cuplikan.keys.length).setValues(add.map(o => ppncRowVals_('cuplikan', o)));
     return ppncRead_('cuplikan').rows;
   });
@@ -529,6 +553,21 @@ PPNC_ACTIONS.revisiSave = function (b) {
     ppncAppend_('revisi', t.sh, o); return { revisi: ppncRevOut_() };
   });
 };
+const ppncRefNotes_ = () => ppncRead_('refnote').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), catatan: String(r.catatan) })).reverse().slice(0, 100);
+PPNC_ACTIONS.refNoteSave = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Catatan referensi hanya untuk tim Creative, Director atau Prodco.');
+  const c = String(b.catatan || '').trim().slice(0, 2000); if (!c) throw new Error('Tulis catatannya dulu.');
+  return ppncLock_(() => { const t = ppncRead_('refnote'); ppncAppend_('refnote', t.sh, { id: 'n' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, catatan: c }); return { notes: ppncRefNotes_() }; });
+};
+PPNC_ACTIONS.refNoteDel = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Catatan referensi hanya untuk tim Creative, Director atau Prodco.');
+  return ppncLock_(() => {
+    const t = ppncRead_('refnote'), r = t.rows.find(y => String(y.id) === String(b.id));
+    if (!r) throw new Error('Catatan tidak ditemukan.');
+    if (String(r.oleh) !== me.nama && !me.admin) throw new Error('Hanya penulisnya yang bisa menghapus catatan ini.');
+    t.sh.deleteRow(r._row); return { notes: ppncRefNotes_() };
+  });
+};
 PPNC_ACTIONS.revisiDel = function (b) {
   const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
   return ppncLock_(() => {
@@ -552,7 +591,8 @@ PPNC_ACTIONS.videoUploadUrl = function (b) {
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
   const clean = String(b.name || (ref ? 'lampiran' : 'video.mp4')).replace(/[^\w.\- ]+/g, '').slice(-80) || (ref ? 'lampiran' : 'video.mp4');
   const folder = ref ? ppncFolder_('Referensi', d.root) : d.mentah;
-  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [folder.getId()], description: (ref ? 'Referensi revisi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
+  // cuplikan memakai nama asli dari HP (mis. IMG_1234.MOV); referensi tetap diberi cap waktu + nama pengirim
+  const meta = { name: ref ? stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean : clean, parents: [folder.getId()], description: (ref ? 'Referensi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
   const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }
@@ -595,6 +635,31 @@ function ppncPush_(hids, msg, title) {
     });
     return r.getResponseCode() + ' ' + r.getContentText();
   } catch (e) { return 'ERROR ' + e; }
+}
+/* push ke semua crew saat Prodco/Director menambah, mengubah, atau menghapus rundown (tidak ke HP pengubahnya sendiri) */
+function ppncRdWhen_(x) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x.tanggal || '')), H = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  return (d ? H[d.getDay()] + ' ' + (+m[3]) + ' ' + B[+m[2] - 1] + ', ' : '') + String(x.mulai || '') + (x.selesai ? '–' + x.selesai : '');
+}
+function ppncRdNotify_(me, kind, o, old) {
+  try {
+    const crew = ppncRead_('crew').rows, mine = crew.filter(c => ppncKey_(c.hid) === me.hid).length === 1;
+    const to = crew.map(c => c.hid).filter(h => !(mine && ppncKey_(h) === me.hid));
+    let title, msg;
+    if (kind === 'add') { title = 'Rundown baru'; msg = o.acara + ' · ' + ppncRdWhen_(o); }
+    else if (kind === 'del') { title = 'Rundown dihapus'; msg = o.acara + ' · ' + ppncRdWhen_(o) + ' dibatalkan'; }
+    else {
+      const ch = [];
+      if (String(old.acara) !== o.acara) ch.push('nama: ' + old.acara + ' → ' + o.acara);
+      if (String(old.tanggal) !== o.tanggal || String(old.mulai) !== o.mulai || String(old.selesai) !== o.selesai) ch.push('waktu: ' + ppncRdWhen_(old) + ' → ' + (String(old.tanggal) === o.tanggal ? o.mulai + (o.selesai ? '–' + o.selesai : '') : ppncRdWhen_(o)));
+      if (String(old.pic) !== o.pic) ch.push('PIC: ' + (o.pic || '-'));
+      if (String(old.note) !== o.note) ch.push('catatan diperbarui');
+      if (!ch.length) return;
+      title = 'Rundown diubah'; msg = o.acara + ' · ' + ch.join('; ');
+    }
+    console.log(ppncPush_(to, msg, title));
+  } catch (e) { /* push gagal tidak menggagalkan simpan */ }
 }
 const ppncHm_ = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
 /** Sesi rundown yang sedang berjalan dan selesai dalam PPNC_REMIND_MIN menit. Tanpa jam selesai = sampai sesi berikutnya mulai. */
