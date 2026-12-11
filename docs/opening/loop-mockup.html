@@ -136,8 +136,9 @@ function proj(u,z,h){ // u: -UW..UW , z: 0 dekat .. 1 jauh
 }
 const fog=z=>Math.min(1,Math.pow(1-z,1.3)*1.15)*Math.min(1,(1-z)*5); // memudar ke cakrawala
 let ps=[];
-function addP(y){ps.push({x:Math.random()*W,y:y??H+10,v:(.2+Math.random()*.5),s:.6+Math.random()*2.2,c:Math.random()<.5?'255,61,90':Math.random()<.7?'46,224,122':'255,255,255',ph:Math.random()*6});}
-for(let i=0;i<60;i++)addP(Math.random()*H);
+let __ps=987654321;const __pr=()=>{__ps|=0;__ps=__ps+0x6D2B79F5|0;let t=Math.imul(__ps^__ps>>>15,1|__ps);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};function addP(y){ps.push({x:__pr()*W,y:y??H+10,v:(.2+__pr()*.5),s:.6+__pr()*2.2,c:__pr()<.5?'255,61,90':__pr()<.7?'46,224,122':'255,255,255',ph:__pr()*6});}
+for(let i=0;i<60;i++)addP(__pr()*H);
+for(const p of ps){const SP=H+20,tr=p.v*DPR*250*30,k=Math.max(1,Math.round(tr/SP));p.v=k*SP/(DPR*250*30);p.y0=p.y;}
 function frame(ms){
   const t=FROZEN!==null?FROZEN:ms/1000; gx.clearRect(0,0,W,H);
   gx.globalCompositeOperation='lighter'; gx.lineWidth=1.1*DPR;
@@ -161,10 +162,10 @@ function frame(ms){
   gx.globalCompositeOperation='source-over';
   // fade horizon into black
   // dust / bokeh
-  dx.clearRect(0,0,W,H); if(ps.length<60)addP();
-  for(const p of ps){p.y-=p.v*DPR;const a=.2+.5*Math.max(0,Math.sin(t*1.3+p.ph));
+  dx.clearRect(0,0,W,H); 
+  {const SP=H+20;for(const p of ps){p.y=((p.y0+10-p.v*DPR*250*t)%SP+SP)%SP-10;const a=.2+.5*Math.max(0,Math.sin(t*1.256637061436+p.ph));
     dx.fillStyle=`rgba(${p.c},${a})`;dx.beginPath();dx.arc(p.x+Math.sin(p.y/90+p.ph)*8,p.y,p.s*DPR,0,7);dx.fill();}
-  ps=ps.filter(p=>p.y>-10);
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
