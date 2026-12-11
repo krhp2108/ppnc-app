@@ -373,24 +373,28 @@ const PPNC_ACTIONS = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) throw new Error('Pilih tanggal acara.');
     if (!hm.test(o.mulai) || !o.acara) throw new Error('Isi jam mulai dan nama acara.');
     if (o.selesai && (!hm.test(o.selesai) || o.selesai <= o.mulai)) throw new Error('Jam selesai harus setelah jam mulai.');
-    return ppncLock_(() => {
-      const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === o.id);
+    const res = ppncLock_(() => {
+      const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === o.id), old = r ? Object.assign({}, r) : null;
       // kolom Tanggal ditambahkan belakangan: pastikan judul ada dan isinya teks (bukan tanggal otomatis Sheets)
       if (!t.sh.getRange(1, 7).getValue()) t.sh.getRange(1, 7).setValue('Tanggal').setFontWeight('bold');
       t.sh.getRange(1, 7, t.sh.getMaxRows(), 1).setNumberFormat('@');
       if (r) ppncWriteRow_('rundown', t.sh, r._row, o); else ppncAppend_('rundown', t.sh, o);
       ppncBump_();
-      return { data: ppncData_() };
+      return { data: ppncData_(), old: old };
     });
+    ppncRdNotify_(me, res.old ? 'edit' : 'add', o, res.old);
+    return { data: res.data };
   },
 
   rdDel(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
-    return ppncLock_(() => {
+    const res = ppncLock_(() => {
       const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === String(b.id));
       if (r) { t.sh.deleteRow(r._row); ppncBump_(); }
-      return { data: ppncData_() };
+      return { data: ppncData_(), old: r || null };
     });
+    if (res.old) ppncRdNotify_(me, 'del', res.old, null);
+    return { data: res.data };
   }
 };
 
@@ -595,6 +599,31 @@ function ppncPush_(hids, msg, title) {
     });
     return r.getResponseCode() + ' ' + r.getContentText();
   } catch (e) { return 'ERROR ' + e; }
+}
+/* push ke semua crew saat Prodco/Director menambah, mengubah, atau menghapus rundown (tidak ke HP pengubahnya sendiri) */
+function ppncRdWhen_(x) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x.tanggal || '')), H = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  return (d ? H[d.getDay()] + ' ' + (+m[3]) + ' ' + B[+m[2] - 1] + ', ' : '') + String(x.mulai || '') + (x.selesai ? '–' + x.selesai : '');
+}
+function ppncRdNotify_(me, kind, o, old) {
+  try {
+    const crew = ppncRead_('crew').rows, mine = crew.filter(c => ppncKey_(c.hid) === me.hid).length === 1;
+    const to = crew.map(c => c.hid).filter(h => !(mine && ppncKey_(h) === me.hid));
+    let title, msg;
+    if (kind === 'add') { title = 'Rundown baru'; msg = o.acara + ' · ' + ppncRdWhen_(o); }
+    else if (kind === 'del') { title = 'Rundown dihapus'; msg = o.acara + ' · ' + ppncRdWhen_(o) + ' dibatalkan'; }
+    else {
+      const ch = [];
+      if (String(old.acara) !== o.acara) ch.push('nama: ' + old.acara + ' → ' + o.acara);
+      if (String(old.tanggal) !== o.tanggal || String(old.mulai) !== o.mulai || String(old.selesai) !== o.selesai) ch.push('waktu: ' + ppncRdWhen_(old) + ' → ' + (String(old.tanggal) === o.tanggal ? o.mulai + (o.selesai ? '–' + o.selesai : '') : ppncRdWhen_(o)));
+      if (String(old.pic) !== o.pic) ch.push('PIC: ' + (o.pic || '-'));
+      if (String(old.note) !== o.note) ch.push('catatan diperbarui');
+      if (!ch.length) return;
+      title = 'Rundown diubah'; msg = o.acara + ' · ' + ch.join('; ');
+    }
+    console.log(ppncPush_(to, msg + ' (oleh ' + me.nama + ')', title));
+  } catch (e) { /* push gagal tidak menggagalkan simpan */ }
 }
 const ppncHm_ = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
 /** Sesi rundown yang sedang berjalan dan selesai dalam PPNC_REMIND_MIN menit. Tanpa jam selesai = sampai sesi berikutnya mulai. */
