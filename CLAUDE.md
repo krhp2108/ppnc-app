@@ -30,6 +30,7 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.
 - Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
+- Check-in baru dibuka saat sesi registrasi hari itu mulai menurut Rundown (sesi pertama kalau tidak ada sesi registrasi); hari tanpa rundown tertutup (`ppncCkOpen_` dan `ckOpen()`).
 - Rundown ditambah, diubah, atau dihapus Prodco/Director → push ke HP semua crew (kecuali pengubahnya).
 - Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
 
