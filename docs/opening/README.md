@@ -113,7 +113,7 @@ Layar tunggu PPNC Unstoppable. Hanya huruf PPNC yang 3D; cincin, komet, sorot ca
 
 Desainnya ada di `loop-mockup.html` (sumber adegan 3D: `loop-src/scene.js`, dibundel dengan Three.js supaya jalan offline), dan sudah tertanam di `Rajawali AI.html`.
 
-Video terpisah (tidak masuk git karena ukurannya; dikirim lewat chat): `PPNC Intro 3D UHD.mp4` (11 dtk, dengan suara) lalu `PPNC Loop UHD.mp4` (30 dtk, tanpa suara, diputar berulang). Frame terakhir intro sama dengan frame pertama loop.
+Video terpisah (tidak masuk git karena ukurannya; dikirim lewat chat): `PPNC Intro 3D UHD 60fps.mp4` (11 dtk, dengan suara) lalu `PPNC Loop UHD 60fps.mp4` (30 dtk, tanpa suara, diputar berulang). Keduanya 2880×2160, 60 fps (11 Des; versi 30 fps terasa patah-patah di layar). Ada juga versi ringan 1440×1080 60 fps (`PPNC Intro 3D 1080p 60fps.mp4`, `PPNC Loop 1080p 60fps.mp4`) untuk pemutar yang berat memutar 4K. Frame terakhir intro sama dengan frame pertama loop. Partikel debu di video 60 fps memakai seed tetap dan bergerak berdasarkan waktu dengan periode 30 dtk, jadi sambungan loop mulus dan render bisa dibagi ke beberapa proses tanpa berkedip.
 
 - Hari 1 dan hari 2: muncul otomatis setelah video opening selesai, lalu tetap tampil sampai ditutup.
 - Hari 3: tidak muncul otomatis.
