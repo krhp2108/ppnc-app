@@ -95,6 +95,21 @@ dd.vo{font-style:italic;color:#f1dde1}
 .steps b{display:block;font:800 4cqw/1.15 Montserrat;color:#fff}.steps span{font:500 2.9cqw/1.3 Inter;color:#e7cfd4}
 .steps .ar{text-align:center;font:800 5cqw/1 Montserrat;color:var(--red2)}
 .steps p{margin:2cqw 0 0;text-align:center;font:500 3cqw/1.3 Inter;color:#e7cfd4}
+/* semua isi bingkai disusun di tengah secara vertikal */
+.fr .stk{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4cqw;padding:8cqw 5cqw}
+.fr .stk>*{position:static!important;margin:0;flex:none;transform:none}
+.fr .stk>.ey,.fr .stk>.hd,.fr .stk>.sb,.fr .stk>.foot{width:100%}
+.fr .stk>.hd+.sb{margin-top:-1.5cqw}
+.fr .stk>.ph{width:56cqw;position:relative!important;inset:auto}
+.fr .stk>.chips,.fr .stk>.tbl,.fr .stk>.map,.fr .stk>.cards,.fr .stk>.steps,.fr .stk>.pic,.fr .stk>.ban,.fr .stk>.toast{width:100%}
+.fr .stk>.chips{padding:0 3cqw}.fr .stk>.steps{padding:0 5cqw}
+.fr .stk>.stamp{transform:rotate(-6deg);margin-top:2cqw}
+.fr .stk>.app{margin:2cqw 0}
+.fr .stk>.toast{width:84%;margin-bottom:-14cqw;z-index:2}
+.vo-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vo-list li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.vo-list b{color:var(--red);font-family:Montserrat;font-variant-numeric:tabular-nums}
+.vo-list span{font-size:15.5px}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
 footer{color:var(--mute);font-size:14px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.sc{grid-template-columns:150px minmax(0,1fr);gap:14px}.sc h3{font-size:18px}}
@@ -122,13 +137,19 @@ footer{color:var(--mute);font-size:14px}
   <div class="cols">
     <div class="box"><h3>Alur cerita</h3><ul><li>Pembuka: layar splash aplikasi, logo PPNC dan “Pelatihan Pemimpin Nutrition Club”.</li><li>Bagian 1: struktur crew dan chain of command.</li><li>Jembatan: “Alur crew sudah baru, sekarang cara kerjanya.”</li><li>Bagian 2: aplikasi, tiap fitur dibuka dengan masalah lama.</li><li>Penutup: tujuan perubahan crew dan tujuan aplikasi.</li></ul></div>
     <div class="box"><h3>Gaya visual</h3><ul><li>Latar gelap merah anggur, aksen merah aplikasi saja.</li><li>Bagian struktur crew memakai bagan chain of command dan ID card asli PPNC: kartu hitam untuk Prodco, Director, dan PIC; kartu putih untuk anggota.</li><li>Adegan “dulu” memakai titik abu-abu dan cap merah; adegan “sekarang” memakai aplikasi asli di dalam HP.</li></ul></div>
-    <div class="box"><h3>Gerak dan suara</h3><ul><li>Pergantian adegan: geser halus ke atas, sekitar 0,4 detik.</li><li>Kartu dan poin muncul satu per satu.</li><li>Musik instrumental yang semangat tapi tenang, ditambah klik, whoosh, dan bunyi notifikasi.</li><li>Narasi di tiap adegan bersifat opsional; tanpa narasi pun teks layar sudah cukup.</li></ul></div>
+    <div class="box"><h3>Gerak dan suara</h3><ul><li>Pergantian adegan: geser halus ke atas, sekitar 0,4 detik.</li><li>Kartu dan poin muncul satu per satu.</li><li>Musik instrumental yang semangat tapi tenang, ditambah klik, whoosh, dan bunyi notifikasi.</li><li>Voice over dibuat di ElevenLabs dari naskah di bagian bawah halaman. Durasi tiap adegan otomatis menyesuaikan panjang narasinya.</li></ul></div>
     <div class="box"><h3>Yang sengaja tidak ditampilkan</h3><ul><li>Intro dan loop 3D PPNC: disimpan sebagai kejutan di venue.</li><li>Cerita masalah di PPNC sebelumnya: yang tampil hanya alasannya secara umum (satu garis komando, hindari perdebatan).</li></ul></div>
   </div>
   <nav class="scroll" id="toc" style="margin-top:26px" aria-label="Bagian"></nav>
 </section>
 
 <main class="band" style="padding-top:0" id="sb"></main>
+
+<section class="band" id="naskah">
+  <h2>Naskah voice over untuk ElevenLabs</h2>
+  <p style="color:var(--mute);max-width:70ch">Urutan sesuai adegan. Tiap baris bisa dibuat sebagai satu klip, lalu ditempel di awal adegannya. Kalau dibuat sekaligus, beri jeda sekitar satu detik di antara baris.</p>
+  <ol class="vo-list" id="voList"></ol>
+</section>
 
 <section class="band">
   <h2>Hak akses yang ditampilkan di adegan hak akses</h2>
@@ -164,7 +185,7 @@ const C={Prodco:'#ffffff',Director:'#0049ad',Security:'#b50a12',Usher:'#4aa05d',
 const k=(t,sub,b,c)=>`<div class="k ${b?'b':'w'}" style="--c:${c||C[t]||'#888'}">${t}<small>${sub}</small></div>`;
 const S=[
  {act:'Pembuka',id:'pembuka',sum:'Layar splash aplikasi'},
- {d:6,f:{cover:'img/splash.jpg'},h:'Logo PPNC',txt:'<q>PPNC · Indonesia · Pelatihan Pemimpin Nutrition Club</q>',vis:'Layar splash aplikasi crew: latar merah, wordmark PPNC putih besar, “Indonesia”, dan “Pelatihan Pemimpin Nutrition Club”. Bilah muat putih kecil berjalan di bawahnya.',mov:'Wordmark PPNC melayang naik pelan dan sedikit membesar; teks bawah memudar masuk.',snd:'Satu hentakan bass lembut, lalu musik utama mulai pelan.',note:'Bukan intro 3D: intro dan loop PPNC disimpan untuk kejutan di venue.'},
+ {d:6,f:{cover:'img/splash.jpg'},h:'Logo PPNC',txt:'<q>PPNC · Indonesia · Pelatihan Pemimpin Nutrition Club</q>',vo:'PPNC Indonesia. Pelatihan Pemimpin Nutrition Club.',vis:'Layar splash aplikasi crew: latar merah, wordmark PPNC putih besar, “Indonesia”, dan “Pelatihan Pemimpin Nutrition Club”. Bilah muat putih kecil berjalan di bawahnya.',mov:'Wordmark PPNC melayang naik pelan dan sedikit membesar; teks bawah memudar masuk.',snd:'Satu hentakan bass lembut, lalu musik utama mulai pelan.',note:'Bukan intro 3D: intro dan loop PPNC disimpan untuk kejutan di venue.'},
  {d:7,f:{ey:'PPNC 2026',hd:'Cara baru <em>kita bertugas</em>',chips:[['1 · Struktur crew dan chain of command'],['2 · Aplikasi crew PPNC']],top:56},h:'Dua pembaruan',txt:'<q>Cara baru kita bertugas</q> + dua kartu: <q>Struktur crew dan chain of command</q>, <q>Aplikasi crew PPNC</q>.',vo:'Tahun ini ada dua pembaruan untuk crew PPNC: cara kita tersusun, dan cara kita bekerja.',vis:'Latar merah splash bergeser jadi gelap; dua kartu bernomor muncul.',mov:'Judul naik, kartu 1 lalu kartu 2 masuk dari bawah.',snd:'Whoosh naik.'},
 
  {act:'Bagian 1 · Struktur crew',id:'struktur',sum:'Nama tim baru, chain of command, ID card hitam dan putih, siapa di tiap tim'},
@@ -223,11 +244,11 @@ const frame=f=>{
   if(f.ey)h+=`<div class="ey">${f.ey}</div>`;
   if(f.hd)h+=`<div class="hd">${f.hd}</div>`;
   if(f.sb)h+=`<div class="sb">${f.sb}</div>`;
+  if(f.toast)h+=`<div class="toast" style="top:36cqw"><b>${f.toast[0]}</b>${f.toast[1]}</div>`;
   if(f.img)h+=`<div class="ph"><img src="img/${f.img}.jpg" alt="" loading="lazy">${(f.hl?`<div class="hl" style="left:${f.hl[0]}%;top:${f.hl[1]}%;width:${f.hl[2]}%;height:${f.hl[3]}%"></div>`:'')}</div>`;
   if(f.app)h+=`<div class="app">PPNC</div>`;
   if(f.chips)h+=`<div class="chips${f.old?' old':''}" style="top:${f.top||46}cqw">${f.chips.map(c=>`<div>${c[0]}</div>`).join('')}</div>`;
   if(f.stamp)h+=`<div class="stamp">${f.stamp}</div>`;
-  if(f.toast)h+=`<div class="toast" style="top:36cqw"><b>${f.toast[0]}</b>${f.toast[1]}</div>`;
   if(f.tbl)h+=`<div class="tbl">${f.tbl.map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('')}</div>`;
   if(f.map)h+=`<div class="map">${f.map.map(r=>`<div><s>${r[0]}</s><i>→</i><b>${r[1]}</b></div>`).join('')}</div>`;
   if(f.foot)h+=`<div class="foot">${f.foot}</div>`;
@@ -235,21 +256,24 @@ const frame=f=>{
   if(f.cards)h+=`<div class="cards" style="--w:${f.w||40}cqw${f.cards.length>3&&f.w<30?';top:40cqw':''}">${f.cards.map(c=>`<figure><img src="img/kartu/${c[0]}.jpg" alt="" loading="lazy"><figcaption>${c[1]}${c[2]?`<small>${c[2]}</small>`:''}</figcaption></figure>`).join('')}</div>`;
   if(f.ban)h+=`<div class="ban">${f.ban[0]}<small>${f.ban[1]}</small></div>`;
   if(f.steps)h+=`<div class="steps">${f.steps.map(s=>`<div class="st"><img src="img/kartu/${s[0]}.jpg" alt=""><div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('<div class="ar">↑</div>')}<p>Multimedia, Help Desk, Creative: langsung ke Director</p></div>`;
-  return `<div class="fr" aria-hidden="true">${h}</div>`;
+  return `<div class="fr" aria-hidden="true"><div class="stk">${h}</div></div>`;
 };
 const tc=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-let n=0,t=0,out='';
+let n=0,t=0,out='';const vo=[];
+S.forEach(s=>{if(s.vo){const w=s.vo.split(/\s+/).length;s.d=Math.max(s.d,Math.ceil(w/2.3)+1)}});
 for(const s of S){
   if(s.act){out+=`<div class="act" id="${s.id}"><h2>${s.act}</h2><span>${s.sum}</span></div>`;continue}
   n++;
   const txt=s.txt.replace(/\{\{([^}]+)\}\}/g,(_,x)=>names(x));
-  out+=`<article class="sc">${frame(s.f)}<div><div class="meta"><span class="no">${n}</span><span class="tc">${tc(t)}</span><span class="dur">${s.d} dtk</span></div><h3>${s.h}</h3><dl><dt>Teks layar</dt><dd>${txt}</dd>${s.vo?`<dt>Narasi (opsional)</dt><dd class="vo">${s.vo}</dd>`:''}<dt>Visual</dt><dd>${s.vis}</dd><dt>Gerak</dt><dd>${s.mov}</dd><dt>Suara</dt><dd>${s.snd}</dd></dl>${s.note?`<div class="note">${s.note}</div>`:''}</div></article>`;
+  out+=`<article class="sc">${frame(s.f)}<div><div class="meta"><span class="no">${n}</span><span class="tc">${tc(t)}</span><span class="dur">${s.d} dtk</span></div><h3>${s.h}</h3><dl><dt>Teks layar</dt><dd>${txt}</dd>${s.vo?`<dt>Narasi (VO)</dt><dd class="vo">${s.vo}</dd>`:''}<dt>Visual</dt><dd>${s.vis}</dd><dt>Gerak</dt><dd>${s.mov}</dd><dt>Suara</dt><dd>${s.snd}</dd></dl>${s.note?`<div class="note">${s.note}</div>`:''}</div></article>`;
+  if(s.vo)vo.push(`<li><b>${n} · ${tc(t)}</b><span>${s.vo}</span></li>`);
   t+=s.d;
 }
 document.getElementById('sb').innerHTML=out;
+document.getElementById('voList').innerHTML=vo.join('');
 document.getElementById('fDur').textContent=`±${Math.floor(t/60)} menit ${t%60} dtk`;
 document.getElementById('fSc').textContent=`${n} adegan, ${S.filter(s=>s.act).length} bagian`;
-document.getElementById('toc').innerHTML=S.filter(s=>s.act).map(s=>`<a href="#${s.id}">${s.act}</a>`).join('');
+document.getElementById('toc').innerHTML=S.filter(s=>s.act).map(s=>`<a href="#${s.id}">${s.act}</a>`).join('')+'<a href="#naskah">Naskah VO</a>';
 const sc=S.filter(s=>!s.act);
 document.getElementById('heroFrames').innerHTML=[0,3,4].map(i=>frame(sc[i].f)).join('');
 }
