@@ -402,6 +402,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <div class="gl upbox">
       <p class="hint" style="margin:0">Pilih video dari galeri HP. Video masuk ke Google Drive PPNC (folder Mentah), lalu diedit menjadi highlight. Biarkan aplikasi tetap terbuka sampai upload selesai.</p>
       <label class="pick"><input type="file" id="vFile" accept="video/*" multiple>＋ Pilih video</label>
+      <p class="hint" style="margin:0">Setelah menekan <b>✓</b>, iPhone menyiapkan video dulu, dan layarnya seperti diam. Itu normal, upload belum mulai. Tunggu di layar itu dan jangan ditutup: bisa ½–1 menit per video, lebih lama kalau videonya masih di iCloud. Supaya cepat, pilih paling banyak 10 video sekali kirim.</p>
       <div id="vQueue"></div>
     </div>
     <h2 class="sec">Cuplikan terkumpul</h2>
@@ -537,7 +538,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.10-23</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.11-1</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -814,7 +815,7 @@ function renderVideo(){
   $('#vUpWrap').hidden=!vid.canUpload;$('#rvWrap').hidden=!vid.canUpload;
   if(vid.canUpload){$('#rvVid').textContent=hs.length?hs[0].name.replace(/\.[^.]+$/,''):'belum ada video';if(!rvData)loadRev()}
   if(vid.canUpload&&vid.mentah){$('#vN').textContent=vid.mentah.n;$('#vSize').textContent=fmtB(vid.mentah.bytes);
-    $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.lok&&v.lok!=='Drive'?' · sudah di laptop editor':''}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
+    $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.by?' · '+esc(tc(v.by.replace(/\s*\(.*$/,''))):''}${v.lok&&v.lok!=='Drive'?' · sudah di laptop editor':''}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
   if(isAdmin(me())){$('#qWrap').hidden=false;if(!qInfo&&!qBusy)loadQuota()}
 }
 let accSure=false;

@@ -467,14 +467,15 @@ PPNC_ACTIONS.videoAcc = function (b) {
 };
 /* catat cuplikan baru di tab Cuplikan (nama file unik karena berawalan waktu upload) */
 function ppncLogClips_(files) {
-  const have = ppncRead_('cuplikan').rows, names = {};
-  have.forEach(r => { names[String(r.nama)] = 1; });
-  const fresh = files.filter(x => !names[x.name]);
+  // kunci = ID file Drive (nama asli dari HP bisa kembar); baris lama tanpa ID dicocokkan dengan nama
+  const have = ppncRead_('cuplikan').rows, keys = {}, kOf = x => x.id ? 'i' + x.id : 'n' + x.name;
+  have.forEach(r => { keys[r.id ? 'i' + r.id : 'n' + r.nama] = 1; keys['n' + r.nama + '|' + r.mb] = 1; });
+  const fresh = files.filter(x => !keys[kOf(x)]);
   if (!fresh.length) return have;
   return ppncLock_(() => {
     const t = ppncRead_('cuplikan'), seen = {};
-    t.rows.forEach(r => { seen[String(r.nama)] = 1; });
-    const add = fresh.filter(x => !seen[x.name]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
+    t.rows.forEach(r => { seen[r.id ? 'i' + r.id : 'n' + r.nama] = 1; });
+    const add = fresh.filter(x => !seen[kOf(x)]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
     if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, PPNC_TABLES.cuplikan.keys.length).setValues(add.map(o => ppncRowVals_('cuplikan', o)));
     return ppncRead_('cuplikan').rows;
   });
@@ -556,7 +557,8 @@ PPNC_ACTIONS.videoUploadUrl = function (b) {
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
   const clean = String(b.name || (ref ? 'lampiran' : 'video.mp4')).replace(/[^\w.\- ]+/g, '').slice(-80) || (ref ? 'lampiran' : 'video.mp4');
   const folder = ref ? ppncFolder_('Referensi', d.root) : d.mentah;
-  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [folder.getId()], description: (ref ? 'Referensi revisi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
+  // cuplikan memakai nama asli dari HP (mis. IMG_1234.MOV); referensi tetap diberi cap waktu + nama pengirim
+  const meta = { name: ref ? stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean : clean, parents: [folder.getId()], description: (ref ? 'Referensi revisi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
   const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }

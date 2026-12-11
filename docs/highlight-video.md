@@ -9,7 +9,7 @@ Di laptop lab, pasang **Google Drive for Desktop** dengan akun Google pemilik Sh
 - Windows: `G:\My Drive\PPNC Video\`
 
 Isinya:
-- `Mentah/` berisi cuplikan dari crew. Nama filenya `YYYYMMDD-HHMMSS Nama Uploader - nama asli.mp4`, dan uploader-nya juga tercatat di deskripsi file Drive. Jangan diganti namanya atau dipindah di Drive.
+- `Mentah/` berisi cuplikan dari crew. Nama filenya nama asli dari HP (mis. `IMG_1234.MOV`, bisa kembar); waktu upload dan uploader tercatat di deskripsi file Drive dan tab Sheet `Cuplikan`. Urutkan cuplikan berdasarkan waktu rekam di metadata (`creation_time`). Jangan diganti namanya atau dipindah di Drive.
 - `Referensi/` berisi lampiran revisi dari tim Creative (video contoh konsep, lagu, foto, elemen).
 
 **Semua bahan tinggal di Drive sampai video Final di-ACC** (keputusan pemilik, 10 Des 2026, setelah kuota Google dilegakan):
