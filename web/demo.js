@@ -143,15 +143,16 @@
         { id: 'p1', name: 'Highlight PPNC Hari 1 (preview).mp4', size: 412e6, t: t - 36e5 * 30, final: false },
         { id: 'p2', name: 'Highlight PPNC Hari 1+2 (preview).mp4', size: 690e6, t: t - 36e5 * 14, final: false },
         { id: 'f1', name: 'Highlight PPNC Final.mp4', size: 1.21e9, t: t - 36e5, final: true }
-      ].filter(v => !db.vStage || Number(v.id.slice(1)) <= db.vStage && (db.vStage < 3 ? v.id[0] === 'p' : true)).map(v => Object.assign(v, { url: v.final ? '#demo-download' : '', preview: 'about:blank' }));
-      const out = { hasil, canUpload: up, acc: db.acc || null };
+      ].filter(v => !db.vStage || Number(v.id.slice(1)) <= db.vStage && (db.vStage < 3 ? v.id[0] === 'p' : true)).map(v => Object.assign(v, { url: v.final ? '#demo-download' : '', src: '', poster: '' }));
+      const out = { hasil, canUpload: up, acc: db.acc || null, waitRef: !(db.refs || []).length };
+      if (up) out.ref = { n: (db.refs || []).length, latest: (db.refs || []).slice().reverse() };
       if (up) out.mentah = { n: 46, bytes: 3.4e9, latest: ['Opening crowd.mp4', 'Testimoni peserta Medan.mov', 'Rekognisi panggung.mp4', 'Coffee break candid.mp4'].map((name, i) => ({ name, size: (80 + i * 55) * 1e6, t: t - i * 54e5, by: 'Citra Purnomo', lok: i > 1 ? 'D:\\ppnc-edit\\mentah\\day1\\day1_0' + i + '.mp4' : 'Drive' })) };
       return out;
     },
     videoAcc(b, me) { need(me.admin || me.tim === 'Creative', 'ACC video hanya untuk tim Creative, Director atau Prodco.'); need(!(db.revisi || []).some(r => r.status !== 'Selesai'), 'Masih ada revisi yang belum selesai. ACC setelah semua revisi selesai.'); db.acc = { oleh: me.nama, waktu: '2026-12-16 21:30', file: 'Highlight PPNC Final.mp4', n: 48 }; save(); return { acc: db.acc, n: 48 }; },
     driveInfo(b, me) { need(me.admin, 'Hanya Director atau Prodco'); return { quota: db.quota || (db.quota = { limit: 16106127360, usage: 15890000000, drive: 2100000000, trash: 1800000000 }) }; },
     driveEmptyTrash(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const q = A.driveInfo(b, me).quota; q.usage -= q.trash; q.drive -= q.trash; q.trash = 0; save(); return { quota: q }; },
-    videoUploadUrl(b) { if (b.kind === 'ref') return { url: 'demo:', name: 'DEMO ' + b.name }; throw new Error('Mode demo: video tidak benar-benar diunggah.'); },
+    videoUploadUrl(b, me) { if (b.kind === 'ref') { (db.refs = db.refs || []).push({ name: b.name, size: b.size, t: Date.now(), by: me.nama }); save(); return { url: 'demo:', name: 'DEMO ' + b.name }; } throw new Error('Mode demo: video tidak benar-benar diunggah.'); },
     revisiList(b, me) { need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.'); return { revisi: (db.revisi || []).slice().reverse() }; },
     revisiSave(b, me) {
       need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.');

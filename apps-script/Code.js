@@ -430,9 +430,15 @@ PPNC_ACTIONS.videoList = function (b) {
     try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
     // preview hanya bisa ditonton; tombol download untuk semua crew baru muncul di video final (nama file berisi "Final")
     const fin = /final/i.test(x.name), dl = fin;
-    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
+    // diputar langsung dari file aslinya (1080p, tanpa pilihan kualitas dan tanpa layar hitam pemutar Drive)
+    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', src: 'https://drive.usercontent.google.com/download?id=' + x.id + '&export=download&confirm=t', poster: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w1440', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
-  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_() };
+  const rf = d.root.getFoldersByName('Referensi'), refs = [];
+  if (rf.hasNext()) { const it = rf.next().getFiles(); while (it.hasNext() && refs.length < 300) { const f = it.next(); refs.push({ name: f.getName(), size: f.getSize(), t: f.getDateCreated().getTime(), by: String(f.getDescription() || '').replace(/^Referensi( revisi)? dari /, '').replace(/\s*\(.*$/, '') }); } }
+  refs.sort((a, b) => b.t - a.t);
+  // cuplikan sudah ada tapi belum ada referensi: editor menunggu, aplikasi memberi tahu semua crew
+  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_(), waitRef: !refs.length && d.mentah.getFiles().hasNext() };
+  if (out.canUpload) out.ref = { n: refs.length, latest: refs.slice(0, 30) };
   if (out.canUpload) {
     const rows = ppncLogClips_(ppncFiles_(d.mentah));
     const tOf = w => { const t = Date.parse(String(w).replace(' ', 'T') + '+07:00'); return isNaN(t) ? 0 : t; };
@@ -558,7 +564,7 @@ PPNC_ACTIONS.videoUploadUrl = function (b) {
   const clean = String(b.name || (ref ? 'lampiran' : 'video.mp4')).replace(/[^\w.\- ]+/g, '').slice(-80) || (ref ? 'lampiran' : 'video.mp4');
   const folder = ref ? ppncFolder_('Referensi', d.root) : d.mentah;
   // cuplikan memakai nama asli dari HP (mis. IMG_1234.MOV); referensi tetap diberi cap waktu + nama pengirim
-  const meta = { name: ref ? stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean : clean, parents: [folder.getId()], description: (ref ? 'Referensi revisi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
+  const meta = { name: ref ? stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean : clean, parents: [folder.getId()], description: (ref ? 'Referensi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
   const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }
