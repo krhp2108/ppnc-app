@@ -249,7 +249,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
     <p class="hint">Jumlah peserta yang sudah hadir tetap bisa dilihat di Beranda.</p>
   </div>
   <div id="ciMain" style="display:grid;gap:12px">
-  <div class="gl ci">
+  <div class="gl ci" id="ciCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl">Data Peserta</span><button class="cap sm" id="addPes" hidden>+ Tambah peserta</button></div>
     <label for="q">ID Peserta</label>
     <div class="qw"><input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik ID Herbalife"><div class="qo" id="qo" aria-hidden="true"></div></div>
@@ -712,9 +712,14 @@ const pending=new Set();let sureUndo='',selK='';
 /* acara yang membuka pintu peserta, dan acara khusus crew */
 const RD_GATE=/regist|open gate/i,RD_CREW=/briefing|prepar/i;
 /* check-in dibuka saat registrasi / open gate hari itu mulai (Rundown); tanpa itu, acara pertama selain briefing crew. Server juga mengunci */
-function ckOpen(){const d=new Date(),day=ymd(d),now=d.getHours()*60+d.getMinutes(),at=x=>{const it=rdItems(x);if(!it.length)return null;return(it.find(r=>RD_GATE.test(r.acara))||it.find(r=>!RD_CREW.test(r.acara))||it[0]).mulai.slice(0,5)};
+/* Config checkinHari: check-in hanya di tanggal itu, sesudahnya tertutup (done). checkinManual = hari ini: dibuka Director */
+const tglPanjang=x=>new Date(x+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+function ckOpen(){const d=new Date(),day=ymd(d),now=d.getHours()*60+d.getMinutes(),cf=S.cfg||{},hari=cf.checkinHari||'',at=x=>{const it=rdItems(x);if(!it.length)return null;return(it.find(r=>RD_GATE.test(r.acara))||it.find(r=>!RD_CREW.test(r.acara))||it[0]).mulai.slice(0,5)};
+  if(cf.checkinManual===day)return{open:true,manual:true};
+  if(hari&&day>hari)return{open:false,done:true,msg:'Riwayat check-in tetap bisa dilihat di bawah.'};
+  if(hari&&day<hari){const t=at(hari);return{open:false,msg:`Check-in dibuka ${tglPanjang(hari)}${t?' pukul '+t:''} sesuai Rundown.`}}
   const t=at(day);if(t!==null&&now>=hm(t))return{open:true};if(t!==null)return{open:false,msg:`Check-in dibuka hari ini pukul ${t} sesuai Rundown.`};
-  const nx=rdDays().find(x=>x>day);return{open:false,msg:nx?`Check-in dibuka ${new Date(nx+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})} pukul ${at(nx)} sesuai Rundown.`:'Belum ada Rundown untuk hari ini.'}}
+  const nx=rdDays().find(x=>x>day);return{open:false,msg:nx?`Check-in dibuka ${tglPanjang(nx)} pukul ${at(nx)} sesuai Rundown.`:'Belum ada Rundown untuk hari ini.'}}
 setInterval(()=>{if(view==='checkin'&&!document.hidden)renderCheckin()},30000);
 function qPaint(){const qi=$('#q'),o=$('#qo'),v=qi.value.toUpperCase(),cs=getComputedStyle(qi);
   for(const k of['paddingLeft','paddingRight','borderTopWidth','borderBottomWidth','borderLeftWidth','borderRightWidth','font','letterSpacing'])o.style[k]=cs[k];
@@ -723,8 +728,11 @@ function renderCheckin(){qPaint();
   const u=me(),can=canCheck(u),cp=canPes(u),locked=!can&&!cp;$('#ciLock').hidden=!locked;$('#ciMain').hidden=locked;if(locked)return;$('#lockNote').hidden=can;$('#addPes').hidden=!cp;
   const raw=$('#q').value.trim(),q=norm(raw),k=key(raw);let grp=raw?(S.byHid.get(k)||[]):[];
   if(selK&&grp.some(x=>x.k===selK))grp=grp.filter(x=>x.k===selK);
-  const ck=ckOpen();$('#ckShut').hidden=ck.open||!can;if(!ck.open)$('#ckShut').innerHTML=`<b>Check-in belum dibuka.</b> ${esc(ck.msg)}`;
-  const st0=startOf(ymd(new Date()));$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
+  const ck=ckOpen(),dir=!!(u&&u.tim==='Director');$('#ckShut').hidden=ck.open?!ck.manual:!can&&!dir;
+  $('#ckShut').innerHTML=ck.open&&!ck.manual?'':ck.open?`<b>Sesi check-in dibuka Director, khusus hari ini.</b>${dir?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="0">Tutup sesi check-in</button>':''}`
+    :`<b>${ck.done?'Sesi check-in sudah ditutup.':'Check-in belum dibuka.'}</b> ${esc(ck.msg)}${dir?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="1">Buka sesi check-in hari ini</button>':''}`;
+  $('#ciCard').hidden=!!ck.done&&!cp;
+  const st0=ck.open?startOf(ymd(new Date())):'';$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
   let sg='',det='';
   if(!S.pes.size)det='<div class="empty">Belum ada data peserta.</div>';
   else if(grp.length){
@@ -1014,6 +1022,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.padd!==undefined)openPes('',t.dataset.padd);
   else if(t.dataset.rd)openRd(t.dataset.rd);
   else if(t.dataset.rdday){rdDay=t.dataset.rdday;renderRundown()}
+  else if(t.dataset.ckman){const on=t.dataset.ckman==='1';try{await act(t,()=>call('ckManual',{open:on}),on?'Sesi check-in dibuka untuk hari ini':'Sesi check-in ditutup')}catch(x){}}
 });
 
 /* ---- admin: jam mulai, ekspor, reset ---- */

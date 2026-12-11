@@ -31,7 +31,7 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.
 - Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
-- Check-in baru dibuka saat acara registrasi atau open gate hari itu mulai menurut Rundown (tanpa itu: acara pertama selain briefing/prepare crew); hari tanpa rundown tertutup (`ppncCkOpen_` dan `ckOpen()`). Tanda telat dihitung dari jam selesai registrasi/open gate itu (`startOf()`).
+- Check-in hanya di tanggal `checkinHari` di tab Config (PPNC 2026: `2026-12-14`, hari 1; NCWS tidak memakai check-in). Di hari itu check-in dibuka saat acara registrasi atau open gate mulai menurut Rundown (tanpa itu: acara pertama selain briefing/prepare crew), dan tanda telat dihitung dari jam selesainya (`startOf()`, hari 1: telat setelah 09:00). Sesudah tanggal itu check-in tertutup, dan tim registrasi hanya melihat riwayat. Hanya Director yang bisa membuka sesi check-in lagi, untuk hari itu saja (tombol di tab Check-in, Config `checkinManual`). Tanpa `checkinHari`: setiap hari yang punya rundown. Kode: `ppncCkOpen_`, `ckManual`, dan `ckOpen()`.
 - Rundown ditambah, diubah, atau dihapus Prodco/Director → push ke HP semua crew (kecuali pengubahnya).
 - Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
 

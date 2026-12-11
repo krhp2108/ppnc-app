@@ -145,11 +145,16 @@ function ppncLimit_(hid) {
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
 const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
-/** Check-in dibuka saat registrasi / open gate hari itu dimulai (dari Rundown); tanpa itu, saat acara pertama selain briefing crew. Tanpa rundown hari itu: tertutup. */
+/** Check-in dibuka saat registrasi / open gate hari itu dimulai (dari Rundown); tanpa itu, saat acara pertama selain briefing crew. Tanpa rundown hari itu: tertutup.
+ *  Config checkinHari (yyyy-MM-dd): check-in hanya di tanggal itu, sesudahnya ditutup. Config checkinManual = tanggal hari ini: dibuka Director (ppncCkManual). */
 function ppncCkOpen_() {
   const tz = Session.getScriptTimeZone(), now = new Date(), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), hh = Utilities.formatDate(now, tz, 'HH:mm');
+  const cfg = ppncCfg_(), hari = cfg.checkinHari || '';
+  if (cfg.checkinManual === ymd) return { open: true };
+  if (hari && ymd > hari) return { open: false, msg: 'Sesi check-in sudah ditutup. Hanya Director yang bisa membukanya lagi.' };
   const rows = ppncRead_('rundown').rows.filter(r => /^\d{1,2}:\d{2}/.test(String(r.mulai)));
   const at = day => { const it = rows.filter(r => !r.tanggal || String(r.tanggal) === day).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai)); if (!it.length) return null; const g = it.find(r => /regist|open gate/i.test(String(r.acara))) || it.find(r => !/briefing|prepar/i.test(String(r.acara))) || it[0]; return String(g.mulai).slice(0, 5); };
+  if (hari && ymd < hari) return { open: false, msg: 'Check-in belum dibuka. Dibuka ' + hari.split('-').reverse().join('/') + (at(hari) ? ' pukul ' + at(hari) : '') + ' sesuai Rundown.' };
   const t = at(ymd); if (t !== null && ppncHm_(hh) >= ppncHm_(t)) return { open: true };
   if (t !== null) return { open: false, msg: 'Check-in belum dibuka. Dibuka hari ini pukul ' + t + ' sesuai Rundown.' };
   const next = rows.map(r => String(r.tanggal)).filter(d => d > ymd).sort()[0];
@@ -177,15 +182,23 @@ function ppncEnsureDirector_() {
 }
 
 /* ---------- data out ---------- */
-function ppncData_() {
+function ppncCfg_() {
   const cfg = {};
   ppncRead_('config').rows.forEach(r => { cfg[r.key] = String(r.value); });
+  return cfg;
+}
+function ppncCfgSet_(key, value) {
+  const t = ppncRead_('config'), r = t.rows.find(x => x.key === key);
+  if (r) ppncWriteRow_('config', t.sh, r._row, { key: key, value: value }); else ppncAppend_('config', t.sh, { key: key, value: value });
+}
+function ppncData_() {
+  const cfg = ppncCfg_();
   return {
     rev: ppncRev_(),
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
     rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
-    cfg: { mulai: cfg.mulai || '' }
+    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '' }
   };
 }
 
@@ -372,8 +385,18 @@ const PPNC_ACTIONS = {
     const mulai = String(b.mulai || '');
     if (mulai && !/^\d{2}:\d{2}$/.test(mulai)) throw new Error('Jam tidak valid.');
     return ppncLock_(() => {
-      const t = ppncRead_('config'), r = t.rows.find(x => x.key === 'mulai');
-      if (r) ppncWriteRow_('config', t.sh, r._row, { key: 'mulai', value: mulai }); else ppncAppend_('config', t.sh, { key: 'mulai', value: mulai });
+      ppncCfgSet_('mulai', mulai);
+      ppncBump_();
+      return { data: ppncData_() };
+    });
+  },
+
+  /** Director membuka (open: true) sesi check-in untuk hari ini saja, atau menutupnya lagi. */
+  ckManual(b) {
+    const me = ppncAuth_(b.token);
+    if (me.tim !== 'Director') throw new Error('Hanya Director yang bisa membuka atau menutup sesi check-in.');
+    return ppncLock_(() => {
+      ppncCfgSet_('checkinManual', b.open ? Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '');
       ppncBump_();
       return { data: ppncData_() };
     });
