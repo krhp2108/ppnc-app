@@ -622,7 +622,7 @@ function ppncRdNotify_(me, kind, o, old) {
       if (!ch.length) return;
       title = 'Rundown diubah'; msg = o.acara + ' · ' + ch.join('; ');
     }
-    console.log(ppncPush_(to, msg + ' (oleh ' + me.nama + ')', title));
+    console.log(ppncPush_(to, msg, title));
   } catch (e) { /* push gagal tidak menggagalkan simpan */ }
 }
 const ppncHm_ = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
