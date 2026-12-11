@@ -374,15 +374,17 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .vtag{display:inline-block;font:700 10px system-ui;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;margin-bottom:3px;background:color-mix(in srgb,var(--mu) 18%,transparent);color:var(--mu)}
 .vtag.fin{background:var(--grad);color:#fff}
 .wait{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(224,38,63,.12);color:var(--tx);font-size:14px;font-weight:600}
+.sub{margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--ln);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
 .stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat2 .num{font-size:24px;font-weight:700;display:block}
 </style>
 <section id="v-video" style="display:grid;gap:12px" hidden>
   <h2 class="sec">Video highlight</h2>
-  <div class="gl" id="vHasil"><div class="empty">Memuat…</div></div>
-  <div id="rvWrap" hidden style="display:grid;gap:12px">
-    <h2 class="sec">Revisi video</h2>
-    <form class="gl" id="rvForm" novalidate>
+  <div class="gl">
+    <div id="vHasil"><div class="empty">Memuat…</div></div>
+    <div id="rvWrap" hidden>
+      <h3 class="sub">Revisi video</h3>
+      <form id="rvForm" novalidate>
       <p class="hint" style="margin:0">Untuk video yang sedang tampil: <b id="rvVid">—</b>. Revisi langsung masuk ke daftar kerja editor.</p>
       <div class="rvt"><div><label for="rvDari">Dari menit</label><input id="rvDari" inputmode="decimal" placeholder="0:45" autocomplete="off"></div><div><label for="rvSampai">Sampai</label><input id="rvSampai" inputmode="decimal" placeholder="1:10" autocomplete="off"></div></div>
       <label>Jenis revisi <small>(boleh lebih dari satu)</small></label>
@@ -395,28 +397,28 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       <div class="err" id="rvErr"></div>
       <button class="go" type="submit" id="rvSend">Kirim revisi</button>
     </form>
-    <div class="gl" id="rvList"><p class="hint">Belum ada revisi.</p></div>
+      <div id="rvList"><p class="hint">Belum ada revisi.</p></div>
+    </div>
   </div>
   <div id="vUpWrap" hidden style="display:grid;gap:12px">
+    <h2 class="sec">Upload referensi</h2>
+    <div class="gl upbox">
+      <p class="hint" style="margin:0">Contoh konsep untuk editor: video contoh, lagu, foto atau elemen. Referensi berlaku untuk semua bagian video (H-1 Preparing, hari 1, 2, 3). Editor baru mulai mengedit setelah ada minimal satu video atau lagu referensi.</p>
+      <label class="pick"><input type="file" id="rFile" accept="video/*,audio/*,image/*" multiple>＋ Pilih referensi</label>
+      <div id="rQueue"></div>
+      <div id="rList" style="margin-top:4px"></div>
+    </div>
     <h2 class="sec">Upload cuplikan</h2>
     <div class="gl upbox">
       <p class="hint" style="margin:0">Pilih video dari galeri HP. Video masuk ke Google Drive PPNC (folder Mentah), lalu diedit menjadi highlight. Biarkan aplikasi tetap terbuka sampai upload selesai.</p>
       <label class="pick"><input type="file" id="vFile" accept="video/*" multiple>＋ Pilih video</label>
       <p class="hint" style="margin:0">Setelah menekan <b>✓</b>, iPhone menyiapkan video dulu, dan layarnya seperti diam. Itu normal, upload belum mulai. Tunggu di layar itu dan jangan ditutup: bisa ½–1 menit per video, lebih lama kalau videonya masih di iCloud. Supaya cepat, pilih paling banyak 10 video sekali kirim.</p>
       <div id="vQueue"></div>
-    </div>
-    <h2 class="sec">Cuplikan terkumpul</h2>
-    <div class="gl">
+    
+      <h3 class="sub">Cuplikan terkumpul</h3>
       <div class="stat2"><div><span class="num" id="vN">0</span><small>video</small></div><div><span class="num" id="vSize">0 MB</span><small>total ukuran</small></div></div>
       <p class="hint" style="margin:8px 0 0">Tetap tercatat walau file sudah dihapus dari Drive.</p>
       <div id="vMentah" style="margin-top:12px"></div>
-    </div>
-    <h2 class="sec">Upload referensi</h2>
-    <div class="gl upbox">
-      <p class="hint" style="margin:0">Contoh konsep untuk editor: video contoh, lagu, foto atau elemen. Referensi berlaku untuk semua video (meeting crew, hari 1, 2, 3). Editor baru mulai mengedit setelah ada minimal satu video atau lagu referensi.</p>
-      <label class="pick"><input type="file" id="rFile" accept="video/*,audio/*,image/*" multiple>＋ Pilih referensi</label>
-      <div id="rQueue"></div>
-      <div id="rList" style="margin-top:4px"></div>
     </div>
     <div id="qWrap" hidden>
       <h2 class="sec">Penyimpanan Google</h2>
@@ -545,7 +547,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.11-2</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.11-3</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
