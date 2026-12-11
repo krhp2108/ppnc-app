@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=11"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=12"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -257,6 +257,7 @@ mark{background:color-mix(in srgb,#ff4d5e 30%,transparent);color:inherit;border-
     <div id="detail"></div>
     <p class="hint" id="startInfo" style="margin-top:10px"></p>
   </div>
+  <div class="gl lock" id="ckShut" hidden></div>
   <div class="gl lock" id="lockNote" hidden>Kamu bisa mencari, menambah, dan mengedit data peserta. Tombol “Tandai hadir” hanya untuk tim Registration, Registrasi TAB, Director dan Prodco (Help Desk untuk Tamu).</div>
   <h2 class="sec">Riwayat check-in</h2>
   <p class="hint" style="margin:-6px 4px 0">Peserta yang sudah hadir, terbaru di atas.</p>
@@ -349,7 +350,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .up .pb i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
 .up.done .pb i{background:var(--g)}.up.err .pb i{background:var(--b)}
 .chips.wrap{flex-wrap:wrap;overflow:visible}.chips.wrap button{min-height:32px;padding:0 12px;font-size:12.5px;border-color:color-mix(in srgb,var(--b) 28%,transparent)}
-#rvCat{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font:16px/1.4 system-ui;color:inherit;resize:vertical}
+#rvCat,#rnTxt{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font:16px/1.4 system-ui;color:inherit;resize:vertical}
 .lwho{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.lwho button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--gl);font:600 15px system-ui}.lwho button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
 .accd{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,#16a34a 15%,transparent);color:#15803d;font:700 12px system-ui}
 #vAcc{margin-left:8px}
@@ -357,7 +358,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .rvt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #rvForm .rvt input,#rvForm .rvin{min-height:36px;height:36px;padding:0 14px;border-radius:99px;font-size:15px}
 #rvForm .rvin{margin-top:8px}
-#rvCat{font-size:15px}
+#rvCat,#rnTxt{font-size:15px}
 .rvb{position:relative;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px dashed color-mix(in srgb,var(--b) 40%,transparent);border-radius:99px;font:600 12.5px system-ui;color:var(--tx);cursor:pointer;margin:0}
 .rvb input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}.rvb:focus-within{outline:2px solid var(--b)}
 .rvf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:6px 6px 6px 12px;border:1px solid var(--ln);border-radius:99px;font-size:13px}
@@ -369,7 +370,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .rst{display:inline-block;padding:2px 9px;border-radius:99px;font:700 11px system-ui;color:#fff;background:var(--b)}.rst.Dikerjakan{background:#d99a00}.rst.Selesai{background:#14935a}
 .rv .bl{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--g) 12%,transparent);font-size:14px}
 .vold{margin-top:12px;font-size:14px}.vold summary{cursor:pointer;color:var(--mu)}
-.vrow.vh{display:block}.vrow.vh iframe,.vrow.vh video{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:#000;display:block;margin:8px 0 4px;object-fit:contain}.vrow.vh .act{display:flex;gap:8px;flex-wrap:wrap}.vrow.vh .act>*{flex:1;justify-content:center}
+.vrow.vh{display:block}.vrow.vh iframe,.vrow.vh video{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:#000;display:block;margin:8px 0 4px;object-fit:contain}.vrow.vh .act{display:flex;gap:8px;flex-wrap:wrap}.vrow.vh .act>*{flex:1 1 0;justify-content:center;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font:700 14px Sora,system-ui;box-shadow:none}
 .dl.ghost{background:var(--gl);color:var(--b);border:1px solid color-mix(in srgb,var(--b) 35%,transparent)}
 .vtag{display:inline-block;font:700 10px system-ui;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;margin-bottom:3px;background:color-mix(in srgb,var(--mu) 18%,transparent);color:var(--mu)}
 .vtag.fin{background:var(--grad);color:#fff}
@@ -407,6 +408,13 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       <label class="pick"><input type="file" id="rFile" accept="video/*,audio/*,image/*" multiple>＋ Pilih referensi</label>
       <div id="rQueue"></div>
       <div id="rList" style="margin-top:4px"></div>
+      <h3 class="sub">Catatan referensi</h3>
+      <form id="rnForm" novalidate style="display:grid;gap:8px">
+        <textarea id="rnTxt" rows="3" placeholder="mis. Lagu A untuk H-1, lagu B untuk hari pertama, video contoh C untuk gaya transisi hari kedua."></textarea>
+        <div class="err" id="rnErr"></div>
+        <button class="cap" type="submit" id="rnSend" style="justify-self:end">Simpan catatan</button>
+      </form>
+      <div id="rnList"></div>
     </div>
     <h2 class="sec">Upload cuplikan</h2>
     <div class="gl upbox">
@@ -547,7 +555,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.11-3</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.11-4</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -701,6 +709,11 @@ function hl(t,q){t=String(t??'');if(!q)return esc(t);const i=t.toLowerCase().ind
 function lateMin(t){if(!t)return null;const d=new Date(t),m=/^(\d{1,2}):(\d{2})/.exec(startOf(ymd(d)));if(!m)return null;const st=new Date(d);st.setHours(+m[1],+m[2],0,0);return Math.floor((d-st)/60000)}
 function lateTag(t){const m=lateMin(t);if(m===null)return'';return m>0?`<span class="late">Telat ${m>=60?Math.floor(m/60)+' j '+(m%60)+' m':m+' menit'}</span>`:'<span class="late on">Tepat waktu</span>'}
 const pending=new Set();let sureUndo='',selK='';
+/* check-in dibuka saat sesi registrasi hari itu mulai (Rundown); server juga mengunci */
+function ckOpen(){const d=new Date(),day=ymd(d),now=d.getHours()*60+d.getMinutes(),at=x=>{const it=rdItems(x);if(!it.length)return null;return(it.find(r=>/regist/i.test(r.acara))||it[0]).mulai.slice(0,5)};
+  const t=at(day);if(t!==null&&now>=hm(t))return{open:true};if(t!==null)return{open:false,msg:`Check-in dibuka hari ini pukul ${t} sesuai Rundown.`};
+  const nx=rdDays().find(x=>x>day);return{open:false,msg:nx?`Check-in dibuka ${new Date(nx+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})} pukul ${at(nx)} sesuai Rundown.`:'Belum ada Rundown untuk hari ini.'}}
+setInterval(()=>{if(view==='checkin'&&!document.hidden)renderCheckin()},30000);
 function qPaint(){const qi=$('#q'),o=$('#qo'),v=qi.value.toUpperCase(),cs=getComputedStyle(qi);
   for(const k of['paddingLeft','paddingRight','borderTopWidth','borderBottomWidth','borderLeftWidth','borderRightWidth','font','letterSpacing'])o.style[k]=cs[k];
   const m=v.match(/^(D[12M])(.*)$/);o.innerHTML=m?`<span class="px">${m[1]}</span>${esc(m[2])}`:esc(v);o.scrollLeft=qi.scrollLeft}
@@ -708,6 +721,7 @@ function renderCheckin(){qPaint();
   const u=me(),can=canCheck(u),cp=canPes(u),locked=!can&&!cp;$('#ciLock').hidden=!locked;$('#ciMain').hidden=locked;if(locked)return;$('#lockNote').hidden=can;$('#addPes').hidden=!cp;
   const raw=$('#q').value.trim(),q=norm(raw),k=key(raw);let grp=raw?(S.byHid.get(k)||[]):[];
   if(selK&&grp.some(x=>x.k===selK))grp=grp.filter(x=>x.k===selK);
+  const ck=ckOpen();$('#ckShut').hidden=ck.open||!can;if(!ck.open)$('#ckShut').innerHTML=`<b>Check-in belum dibuka.</b> ${esc(ck.msg)}`;
   const st0=startOf(ymd(new Date()));$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
   let sg='',det='';
   if(!S.pes.size)det='<div class="empty">Belum ada data peserta.</div>';
@@ -718,7 +732,7 @@ function renderCheckin(){qPaint();
       <div class="two"><div><span class="k">Level</span><b>${esc(lvName(p.level))}</b></div><div><span class="k">Upline Presidents Team</span><b>${esc(p.pt||'—')}</b></div></div>
       <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(pk)}">Edit data</button>`:''}</div>
       ${p.hadir?`<div class="okb">✓ Sudah hadir</div><div class="stamp"><span class="k">Hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(tc(p.oleh)):''}</small></span>${canUndo(u)?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
-        :canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Mengabsen…':'Tandai hadir'}</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?' · diabsen tim '+whoLv(p):''}</div>`}
+        :canLv(u,p)&&!ck.open?`<div class="empty" style="padding:6px">Belum hadir · check-in belum dibuka</div>`:canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Mengabsen…':'Tandai hadir'}</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?' · diabsen tim '+whoLv(p):''}</div>`}
     </div>`}).join('')+(grp.length<all?`<button class="cap" style="margin-top:10px" data-pick="" data-hid="${esc(k)}">Lihat semua (${all} orang dengan ID ini)</button>`:'')+(cp?`<button class="undo" style="margin-top:12px" data-padd="${esc(grp[0].hid)}">+ Pasangan dengan ID ini</button>`:'');
   }else if(q.length>=2){
     const hits=[];for(const x of S.pes.values()){const id=norm(x.hid),n=norm(x.nama);const sc=id.startsWith(q)?1:id.includes(q)?2:n.startsWith(q)?3:n.includes(q)?4:-1;if(sc>=0)hits.push([sc,x])}
@@ -816,12 +830,13 @@ function renderVideo(){
   if(!vid)return;
   const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
     const all=[...vid.hasil].sort((a,b)=>vStage(b)-vStage(a)||b.t-a.t),hs=all.slice(0,1),old=all.slice(1),anyFin=hs.some(v=>v.final);
-  $('#vHasil').innerHTML=hs.length?hs.map(v=>`<div class="vrow vh"><div><span class="vtag${v.final?' fin':''}">${v.final?'Final':'Preview'}</span><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small>${v.final&&vid.acc?`<span class="accd">✓ Di-ACC ${esc(tc(vid.acc.oleh))} · ${esc(vid.acc.waktu)}</span>`:''}</div><video controls playsinline preload="metadata"${v.poster?` poster="${esc(v.poster)}"`:''}${v.src?` src="${esc(v.src)}"`:''}${v.preview?` data-fb="${esc(v.preview)}"`:''} title="${esc(v.name)}"></video>${v.url?`<div class="act"><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a>${v.final&&vid.canUpload&&!vid.acc?'<button class="cap sm" id="vAcc" type="button">ACC video final</button>':''}</div>`:''}</div>`).join('')
+  $('#vHasil').innerHTML=hs.length?hs.map(v=>`<div class="vrow vh"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small>${v.final&&vid.acc?`<span class="accd">✓ Di-ACC ${esc(tc(vid.acc.oleh))} · ${esc(vid.acc.waktu)}</span>`:''}</div><video controls playsinline preload="metadata"${v.poster?` poster="${esc(v.poster)}"`:''}${v.src?` src="${esc(v.src)}"`:''}${v.preview?` data-fb="${esc(v.preview)}"`:''} title="${esc(v.name)}"></video>${v.url?`<div class="act"><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a>${v.final&&vid.canUpload&&!vid.acc?'<button class="cap" id="vAcc" type="button">ACC video final</button>':''}</div>`:''}</div>`).join('')
       +(hs.some(v=>v.final)&&vid.canUpload&&!vid.acc?'<p class="hint" style="margin-top:8px">ACC kalau video final sudah oke dan semua revisi selesai. Setelah ACC, semua cuplikan dan referensi dihapus permanen dari Drive; yang tersisa hanya video Final.</p>':'')
       +(!anyFin?'<p class="hint" style="margin-top:10px">Video ini masih preview, jadi hanya bisa ditonton. Tombol download muncul begitu video highlight final selesai di hari ketiga.</p>':'')
       +(vid.canUpload&&old.length?`<details class="vold"><summary>Versi sebelumnya (${old.length}), hanya terlihat oleh Creative, Prodco, Director</summary>${old.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join('')}</details>`:'')
     :'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
   if(vid.waitRef)$('#vHasil').insertAdjacentHTML('afterbegin','<p class="wait">Tim Creative belum upload video referensi. Video highlight mulai diedit setelah ada video atau lagu referensi.</p>');
+  if(vid.canUpload&&vid.ref)paintNotes(vid.ref.notes||[]);
   if(vid.canUpload&&vid.ref)$('#rList').innerHTML=vid.ref.latest.length?`<p class="hint" style="margin:0 0 6px">${vid.ref.n} referensi tersimpan</p>`+vid.ref.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+.*? - /,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.by?' · '+esc(tc(v.by)):''}</small></div></div>`).join(''):'<p class="hint" style="margin:0">Belum ada referensi.</p>';
   $('#vUpWrap').hidden=!vid.canUpload;$('#rvWrap').hidden=!vid.canUpload;
   if(vid.canUpload){$('#rvVid').textContent=hs.length?hs[0].name.replace(/\.[^.]+$/,''):'belum ada video';if(!rvData)loadRev()}
@@ -831,6 +846,12 @@ function renderVideo(){
 }
 /* cadangan: kalau HP tidak bisa memutar file langsung, pakai pemutar Google Drive */
 document.addEventListener('error',e=>{const v=e.target;if(v.tagName!=='VIDEO'||!v.dataset.fb)return;const f=document.createElement('iframe');f.src=v.dataset.fb;f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.title=v.title;v.replaceWith(f)},true);
+let rnSure='';
+function paintNotes(L){const u=me();$('#rnList').innerHTML=L.map(n=>`<div class="rv"><div class="hd"><small>${esc(tc(n.oleh))} · ${esc(n.waktu)}</small>${u&&(u.admin||n.oleh===u.nama)?`<button class="undo${rnSure===n.id?' sure':''}" data-rndel="${esc(n.id)}">${rnSure===n.id?'Yakin hapus?':'Hapus'}</button>`:''}</div><p>${esc(n.catatan)}</p></div>`).join('')}
+$('#rnForm').addEventListener('submit',async e=>{e.preventDefault();$('#rnErr').textContent='';const c=$('#rnTxt').value.trim();if(!c){$('#rnErr').textContent='Tulis catatannya dulu.';return}
+  const b=$('#rnSend');b.disabled=true;try{const r=await call('refNoteSave',{catatan:c});if(vid&&vid.ref)vid.ref.notes=r.notes;paintNotes(r.notes);$('#rnTxt').value='';toast('Catatan referensi tersimpan')}catch(x){$('#rnErr').textContent=x.message}finally{b.disabled=false}});
+$('#rnList').addEventListener('click',async e=>{const b=e.target.closest('[data-rndel]');if(!b)return;const id=b.dataset.rndel;if(rnSure!==id){rnSure=id;paintNotes(vid.ref.notes);return}rnSure='';
+  try{const r=await call('refNoteDel',{id});vid.ref.notes=r.notes;paintNotes(r.notes)}catch(x){toast(x.message)}});
 let accSure=false;
 document.addEventListener('click',async e=>{if(e.target.id!=='vAcc')return;const b=e.target;
   if(!accSure){accSure=true;b.textContent='Yakin? Bahan dihapus permanen';setTimeout(()=>{accSure=false;if(b.isConnected&&!b.disabled)b.textContent='ACC video final'},5000);return}
