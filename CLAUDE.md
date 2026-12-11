@@ -6,6 +6,7 @@ Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimp
 
 - `web/` adalah aplikasi crew satu halaman (`index.html`), di-host di GitHub Pages: https://krhp2108.github.io/ppnc-app/. Tab-tabnya: Beranda, Check-in, Rundown, Video, Crew, dan Pengaturan (ikon ⚙️).
 - `apps-script/` adalah server Google Apps Script yang menempel di Google Sheet "PPNC Indonesia". Tab Sheet-nya Peserta, Crew, Rundown, Config. Urutan kolom dibaca berdasarkan posisi, jadi jangan ubah nama tab atau urutan kolom.
+  Satu ID Herbalife bisa dipakai suami-istri: peserta dikenali dari **ID + nama** (`ppncPesFind_`), bukan ID saja. Crew juga: satu ID boleh dua crew di tim berbeda (`ppncCrewFind_`); saat login dengan ID itu, crew memilih namanya lalu memakai PIN sendiri.
 - `dev/` berisi server lokal yang menjalankan `Code.js` dengan Sheet dan Drive tiruan (`npm run dev` → http://localhost:8787).
 - `docs/highlight-video.md` adalah panduan membuat video highlight dari cuplikan crew. **Baca dulu sebelum mengedit video.**
 - `docs/opening/` berisi opening interaktif RAJAWALI AI: storyboard final, naskah suara, dan keputusan.
@@ -24,9 +25,17 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 ## Hak akses di aplikasi
 
 - Prodco & Director: semua fitur (kelola crew, reset PIN, upload peserta, jam mulai, rundown, ekspor/reset).
-- Registration: check-in peserta.
+- Registration (general): check-in SPV, WT. Registrasi TAB: check-in PT, MT, GET. Help Desk: check-in Tamu. Prodco & Director: semua level. Riwayat check-in ikut level tim itu (Prodco, Director, Help Desk melihat semua).
+- Membatalkan check-in: hanya Director dan Help Desk.
+- Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
 - Creative (+ Prodco/Director): upload cuplikan video.
-- Semua crew: melihat data dan mendownload video highlight.
+- Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
+- Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
+
+Level peserta: PT, MT, GET (Global Expansion Team; "GT" di data dibaca GET), WT, SPV, Tamu (juga untuk level kosong/tak dikenal). Gambar pin di `web/pins/*.webp`.
+Check-in di HP memakai keypad sendiri (D1, D2, DM, angka, ABC untuk keyboard biasa).
+
+Mode demo dengan data dummy: buka `index.html?demo` (`web/demo.js`, server tiruan di browser, tidak menyentuh Sheet asli).
 
 Pengecekan hak akses ada di server (`Code.js`), bukan hanya di tampilan.
 

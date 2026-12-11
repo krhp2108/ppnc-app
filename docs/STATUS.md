@@ -13,7 +13,13 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 ## Menunggu tindakan pemilik
 
 - [ ] Jalankan `setupVideo` sekali di editor Apps Script untuk memberi izin Drive. Sampai ini dilakukan, panggilan ke server bisa gagal karena scope baru belum diizinkan.
-- [ ] Kirim video referensi highlight PPNC sebelumnya, lalu lengkapi bagian "Referensi gaya" di `docs/highlight-video.md`.
+- [x] Kirim video referensi highlight PPNC sebelumnya. Analisanya ada di laptop lab: `D:\ppnc-edit\referensi\analisa\ANALISA.md`.
+- [x] **Push pengingat rundown (OneSignal):** sudah jalan, `testPush` masuk ke iPhone Director (8 Des 2026). Script Properties `ONESIGNAL_APP_ID`/`ONESIGNAL_KEY` terisi dan trigger dari `setupPush` aktif. Penting: di dashboard OneSignal (Settings → Push & In-App → Web → Advanced Push Settings) jalur service worker diatur ke `/ppnc-app/` (file `OneSignalSDKWorker.js`, scope `/ppnc-app/`). Tanpa itu OneSignal mencari worker di akar situs dan init gagal. Crew cukup sekali: pasang ke Layar Utama, login, lalu ⚙️ → Pengingat rundown. Mulai Versi 2026.12.08-5 aplikasi memuat versi baru sendiri, jadi jangan pasang ulang (izin notifikasi ikut ter-reset).
+
+## Pengingat rundown
+
+- Banner merah di atas aplikasi muncul sendiri 15 menit sebelum sesi selesai (tanpa push, tanpa pengaturan).
+- Push: trigger `ppncJobRundown` tiap 5 menit mengirim ke semua crew (external_id `ppnc_<id herbalife>`), sekali per sesi per hari. Sesi tanpa jam selesai dianggap selesai saat sesi berikutnya mulai.
 
 ## Berikutnya
 

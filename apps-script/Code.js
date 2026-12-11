@@ -6,17 +6,28 @@
  */
 
 const PPNC_ADMIN_TEAMS = ['Prodco', 'Director'];
-const PPNC_TEAMS = ['Prodco', 'Director', 'Security', 'Usher', 'Registration', 'Multimedia', 'Help Desk', 'Creative'];
-const PPNC_PIC_TEAMS = ['Security', 'Usher', 'Registration'];
-const PPNC_LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV'];
+const PPNC_TEAMS = ['Prodco', 'Director', 'Security', 'Usher', 'Registration', 'Registrasi TAB', 'Multimedia', 'Help Desk', 'Creative'];
+const PPNC_PIC_TEAMS = ['Security', 'Usher', 'Registration', 'Registrasi TAB'];
+/* Registration (general) mengabsen SPV, WT; Registrasi TAB mengabsen GET, MT, PT; Help Desk mengabsen Tamu; Prodco & Director semua. */
+const PPNC_REG_LV = { 'Registration': ['SPV', 'WT'], 'Registrasi TAB': ['GET', 'MT', 'PT'], 'Help Desk': ['TAMU'] };
+const PPNC_UNDO_TEAMS = ['Director', 'Help Desk'];
+const PPNC_LEVELS = ['PT', 'MT', 'GET', 'WT', 'SPV', 'TAMU'];
+function ppncLvOf_(v) {
+  const l = String(v == null ? '' : v).toUpperCase().trim();
+  if (/^PT$|PRES/.test(l)) return 'PT'; if (/^MT$|MILL/.test(l)) return 'MT'; if (/^GE?T$|^G\.?E\.?T|GLOBAL/.test(l)) return 'GET';
+  if (/^WT$|WORLD/.test(l)) return 'WT'; if (/^SPV$|SUPERV/.test(l)) return 'SPV'; return 'TAMU';
+}
 const PPNC_SESSION_DAYS = 30;
 const PPNC_DIRECTOR = { hid: 'D2587237', nama: 'Kenny Robert', level: 'WT' };
 
 const PPNC_TABLES = {
   peserta: { name: 'Peserta', keys: ['hid', 'nama', 'level', 'pt', 'kota', 'hadir', 'waktu', 'jam', 'oleh'], heads: ['ID Herbalife', 'Nama', 'Level', 'President Team', 'Kota', 'Hadir', 'Waktu (ms)', 'Jam Hadir', 'Petugas'], text: [1, 2, 3, 4, 5, 8, 9] },
   crew: { name: 'Crew', keys: ['hid', 'nama', 'tim', 'pic', 'hp', 'pinHash', 'salt'], heads: ['ID Herbalife', 'Nama', 'Tim', 'PIC', 'No HP', 'PIN Hash', 'Salt'], text: [1, 2, 3, 5, 6, 7] },
-  rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan'], text: [1, 2, 3, 4, 5, 6] },
-  config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] }
+  rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan', 'Tanggal'], text: [1, 2, 3, 4, 5, 6, 7] },
+  config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] },
+  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan', 'link', 'lampiran'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor', 'Link referensi', 'Lampiran (Drive PPNC Video/Referensi)'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+  // catatan tetap semua cuplikan yang pernah masuk; baris tidak dihapus walau file sudah dipindah dari Drive ke laptop editor
+  cuplikan: { name: 'Cuplikan', keys: ['id', 'nama', 'mb', 'waktu', 'oleh', 'lokasi'], heads: ['ID file Drive', 'Nama file', 'Ukuran (MB)', 'Waktu upload', 'Diunggah oleh', 'Lokasi sekarang'], text: [1, 2, 4, 5, 6] }
 };
 
 /* ---------- spreadsheet & tables ---------- */
@@ -46,7 +57,7 @@ function ppncRead_(t) {
   vals.forEach((r, i) => {
     if (r.every(v => v === '' || v === null)) return;
     const o = { _row: i + 2 };
-    def.keys.forEach((k, j) => { o[k] = ppncCell_(r[j]); });
+    def.keys.forEach((k, j) => { o[k] = k === 'tanggal' && r[j] instanceof Date ? Utilities.formatDate(r[j], Session.getScriptTimeZone(), 'yyyy-MM-dd') : ppncCell_(r[j]); });
     rows.push(o);
   });
   return { sh: sh, rows: rows };
@@ -65,6 +76,24 @@ function ppncWriteAll_(t, list) {
 }
 const ppncKey_ = v => String(v == null ? '' : v).trim().toUpperCase();
 const ppncBool_ = v => v === true || String(v).toUpperCase() === 'TRUE';
+const ppncNm_ = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
+// Satu ID Herbalife bisa dipakai suami-istri: peserta dikenali dari ID + nama.
+// k = "ID" untuk orang pertama, "ID#2" untuk orang kedua, dst. (urutan baris), dipakai kalau nama tidak dikirim.
+function ppncPesFind_(rows, hid, nama, k) {
+  hid = ppncKey_(hid);
+  const list = rows.filter(r => ppncKey_(r.hid) === hid), n = ppncNm_(nama);
+  const i = Math.max(0, (Number(String(k || '').split('#')[1]) || 1) - 1);
+  if (!n) return list[i] || list[0] || null;
+  if (list[i] && ppncNm_(list[i].nama) === n) return list[i];
+  return list.find(r => ppncNm_(r.nama) === n) || null;
+}
+// baris peserta milik crew: yang namanya sama, atau satu-satunya baris dengan ID itu
+function ppncCrewPes_(rows, c) {
+  const p = ppncPesFind_(rows, c.hid, c.nama);
+  if (p) return p;
+  const list = rows.filter(r => ppncKey_(r.hid) === ppncKey_(c.hid));
+  return list.length === 1 ? list[0] : (list[0] || null);
+}
 
 /* ---------- revision (devices poll it) ---------- */
 function ppncRev_() { return Number(PropertiesService.getScriptProperties().getProperty('rev') || 1); }
@@ -75,27 +104,36 @@ function ppncHash_(pin, salt) {
   const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'ppnc|' + salt + '|' + pin, Utilities.Charset.UTF_8);
   return b.map(x => ((x + 256) % 256).toString(16).padStart(2, '0')).join('');
 }
-function ppncCrewMe_(hid) {
-  const c = ppncRead_('crew').rows.find(r => ppncKey_(r.hid) === ppncKey_(hid));
+/* crew dikenali dari ID + nama; tanpa nama hanya cocok kalau ID itu milik satu crew saja */
+function ppncCrewFind_(rows, hid, nama) {
+  const list = rows.filter(r => ppncKey_(r.hid) === ppncKey_(hid));
+  if (nama) { const n = ppncNm_(nama), c = list.find(r => ppncNm_(r.nama) === n); if (c) return c; }
+  return list.length === 1 ? list[0] : null;
+}
+function ppncCrewMe_(hid, nama) {
+  const rows = ppncRead_('crew').rows, c = ppncCrewFind_(rows, hid, nama) || (nama ? null : rows.find(r => ppncKey_(r.hid) === ppncKey_(hid)));
   if (!c) return null;
-  const p = ppncRead_('peserta').rows.find(r => ppncKey_(r.hid) === ppncKey_(hid));
-  return { hid: ppncKey_(c.hid), nama: (p && p.nama) || c.nama || c.hid, tim: c.tim, pic: ppncBool_(c.pic), hp: String(c.hp || '') };
+  const p = ppncCrewPes_(ppncRead_('peserta').rows, c);
+  return { hid: ppncKey_(c.hid), nama: (p && p.nama) || c.nama || c.hid, cnama: String(c.nama || ''), tim: c.tim, pic: ppncBool_(c.pic), hp: String(c.hp || '') };
 }
 function ppncAuth_(token) {
   const p = PropertiesService.getScriptProperties(), raw = token && p.getProperty('t_' + token);
   if (!raw) throw new Error('SESI');
   const s = JSON.parse(raw);
   if (s.e < Date.now()) { p.deleteProperty('t_' + token); throw new Error('SESI'); }
-  const me = ppncCrewMe_(s.h);
+  const me = ppncCrewMe_(s.h, s.n);
   if (!me) { p.deleteProperty('t_' + token); throw new Error('SESI'); }
   if (s.e - Date.now() < (PPNC_SESSION_DAYS - 1) * 864e5) { s.e = Date.now() + PPNC_SESSION_DAYS * 864e5; p.setProperty('t_' + token, JSON.stringify(s)); }
   me.admin = PPNC_ADMIN_TEAMS.indexOf(me.tim) >= 0;
-  me.check = me.admin || me.tim === 'Registration';
+  me.check = me.admin || !!PPNC_REG_LV[me.tim];
+  me.lv = me.admin ? PPNC_LEVELS.slice() : (PPNC_REG_LV[me.tim] || []);
+  me.undo = PPNC_UNDO_TEAMS.indexOf(me.tim) >= 0;
+  me.peserta = me.admin || me.tim === 'Help Desk';
   return me;
 }
-function ppncNewSession_(hid) {
+function ppncNewSession_(hid, nama) {
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  PropertiesService.getScriptProperties().setProperty('t_' + token, JSON.stringify({ h: ppncKey_(hid), e: Date.now() + PPNC_SESSION_DAYS * 864e5 }));
+  PropertiesService.getScriptProperties().setProperty('t_' + token, JSON.stringify({ h: ppncKey_(hid), n: String(nama || ''), e: Date.now() + PPNC_SESSION_DAYS * 864e5 }));
   return token;
 }
 function ppncLimit_(hid) {
@@ -104,7 +142,9 @@ function ppncLimit_(hid) {
   return () => c.put(k, String(n + 1), 600);
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
-const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Director atau Prodco'); };
+const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
+const ppncNeedLv_ = (me, p) => { if (me.lv.indexOf(ppncLvOf_(p.level)) < 0) throw new Error(({ 'Registrasi TAB': 'Registrasi TAB hanya mengabsen PT, MT, dan GET.', 'Help Desk': 'Help Desk hanya mengabsen Tamu.' })[me.tim] || 'Registration hanya mengabsen SPV dan WT. PT, MT, GET diabsen Registrasi TAB; Tamu oleh Help Desk.'); };
+const ppncNeedPeserta_ = me => { if (!me.peserta) throw new Error('Hanya tim Help Desk, Director atau Prodco'); };
 function ppncLock_(fn) {
   const l = LockService.getScriptLock(); l.waitLock(20000);
   try { return fn(); } finally { l.releaseLock(); }
@@ -132,7 +172,7 @@ function ppncData_() {
     rev: ppncRev_(),
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
-    rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note) })),
+    rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
     cfg: { mulai: cfg.mulai || '' }
   };
 }
@@ -145,29 +185,31 @@ const PPNC_ACTIONS = {
     const hid = ppncKey_(b.hid), pin = String(b.pin || '');
     const fail = ppncLimit_(hid);
     ppncEnsureDirector_();
-    const c = ppncRead_('crew').rows.find(r => ppncKey_(r.hid) === hid);
-    if (!c) { fail(); Utilities.sleep(600); throw new Error('ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); }
-    if (!c.pinHash) return { needPin: true };
+    const rows = ppncRead_('crew').rows, list = rows.filter(r => ppncKey_(r.hid) === hid);
+    if (!list.length) { fail(); Utilities.sleep(600); throw new Error('ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); }
+    const c = ppncCrewFind_(rows, hid, b.nama);
+    if (!c) return { pick: list.map(r => String(r.nama)) }; // ID dipakai dua crew: pilih nama dulu
+    if (!c.pinHash) return { needPin: true, nama: String(c.nama) };
     if (ppncHash_(pin, c.salt) !== c.pinHash) { fail(); Utilities.sleep(600); throw new Error('PIN salah.'); }
-    return { token: ppncNewSession_(hid) };
+    return { token: ppncNewSession_(hid, c.nama) };
   },
 
   setPin(b) {
     const hid = ppncKey_(b.hid), pin = String(b.pin || '');
     if (!/^\d{4,6}$/.test(pin)) throw new Error('PIN harus 4–6 angka.');
     return ppncLock_(() => {
-      const t = ppncRead_('crew'), c = t.rows.find(r => ppncKey_(r.hid) === hid);
+      const t = ppncRead_('crew'), c = ppncCrewFind_(t.rows, hid, b.nama);
       if (!c) throw new Error('ID ini belum terdaftar sebagai crew.');
       if (c.pinHash) throw new Error('PIN sudah dibuat. Masuk dengan PIN-mu, atau minta Director/Prodco mereset.');
       c.salt = Utilities.getUuid(); c.pinHash = ppncHash_(pin, c.salt);
       ppncWriteRow_('crew', t.sh, c._row, c);
-      return { token: ppncNewSession_(hid) };
+      return { token: ppncNewSession_(hid, c.nama) };
     });
   },
 
   logout(b) { if (b.token) PropertiesService.getScriptProperties().deleteProperty('t_' + b.token); return { ok: true }; },
 
-  boot(b) { const me = ppncAuth_(b.token); return { me: me, data: ppncData_() }; },
+  boot(b) { const me = ppncAuth_(b.token); return { me: me, data: ppncData_(), push: ppncPushCfg_() }; },
 
   sync(b) {
     const me = ppncAuth_(b.token), rev = ppncRev_();
@@ -177,27 +219,49 @@ const PPNC_ACTIONS = {
 
   checkin(b) {
     const me = ppncAuth_(b.token); ppncNeedCheck_(me);
-    const hid = ppncKey_(b.hid);
     return ppncLock_(() => {
-      const t = ppncRead_('peserta'), p = t.rows.find(r => ppncKey_(r.hid) === hid);
-      if (!p) throw new Error('ID tidak ditemukan di data peserta.');
+      const t = ppncRead_('peserta'), p = ppncPesFind_(t.rows, b.hid, b.nama, b.k);
+      if (!p) throw new Error('Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.');
+      ppncNeedLv_(me, p);
       if (!ppncBool_(p.hadir)) {
         const now = new Date();
         p.hadir = true; p.waktu = now.getTime(); p.jam = Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm:ss'); p.oleh = me.nama;
         ppncWriteRow_('peserta', t.sh, p._row, p); ppncBump_();
       }
-      return { data: ppncData_() };
+      return { ok: true, hid: ppncKey_(p.hid), nama: String(p.nama), waktu: Number(p.waktu) || 0, oleh: String(p.oleh || '') };
     });
   },
 
   undo(b) {
-    const me = ppncAuth_(b.token); ppncNeedCheck_(me);
-    const hid = ppncKey_(b.hid);
+    const me = ppncAuth_(b.token); if (!me.undo) throw new Error('Pembatalan hadir hanya oleh Director atau Help Desk.');
     return ppncLock_(() => {
-      const t = ppncRead_('peserta'), p = t.rows.find(r => ppncKey_(r.hid) === hid);
-      if (!p) throw new Error('ID tidak ditemukan.');
+      const t = ppncRead_('peserta'), p = ppncPesFind_(t.rows, b.hid, b.nama, b.k);
+      if (!p) throw new Error('Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.');
       p.hadir = false; p.waktu = ''; p.jam = ''; p.oleh = '';
       ppncWriteRow_('peserta', t.sh, p._row, p); ppncBump_();
+      return { data: ppncData_() };
+    });
+  },
+
+  pesertaSave(b) {
+    const me = ppncAuth_(b.token); ppncNeedPeserta_(me);
+    const x = b.peserta || {}, hid = ppncKey_(x.hid), old = ppncKey_(b.oldHid || ''), nama = String(x.nama || '').trim(), level = String(x.level || '').toUpperCase();
+    if (!/^[A-Z0-9]{3,20}$/.test(hid)) throw new Error('ID Herbalife tidak valid.');
+    if (!nama) throw new Error('Isi nama.');
+    if (PPNC_LEVELS.indexOf(level) < 0) throw new Error('Pilih level.');
+    if (!String(x.pt || '').trim()) throw new Error('Isi Upline Presidents Team.');
+    return ppncLock_(() => {
+      const t = ppncRead_('peserta'), prev = old ? ppncPesFind_(t.rows, old, b.oldNama, b.oldK) : null;
+      if (old && !prev) throw new Error('Peserta tidak ditemukan, muat ulang aplikasi.');
+      // ID boleh sama (suami-istri), tapi ID + nama yang sama berarti orang yang sama
+      if (t.rows.some(r => r !== prev && ppncKey_(r.hid) === hid && ppncNm_(r.nama) === ppncNm_(nama))) throw new Error(nama + ' dengan ID ' + hid + ' sudah terdaftar di PPNC.');
+      const ct = ppncRead_('crew'), cr = prev ? ct.rows.find(c => ppncKey_(c.hid) === old && ppncCrewPes_(t.rows, c) === prev) : null;
+      if (cr && hid !== old) throw new Error('Peserta ini crew: ubah ID-nya lewat menu Crew.');
+      const o = { hid: hid, nama: nama, level: level, pt: String(x.pt || '').trim(), kota: prev ? prev.kota : '' };
+      if (cr && cr.nama !== nama) { cr.nama = nama; ppncWriteRow_('crew', ct.sh, cr._row, cr); }
+      if (prev) ppncWriteRow_('peserta', t.sh, prev._row, Object.assign(prev, o));
+      else ppncAppend_('peserta', t.sh, Object.assign(o, { hadir: false, waktu: '', jam: '', oleh: '' }));
+      ppncBump_();
       return { data: ppncData_() };
     });
   },
@@ -212,12 +276,16 @@ const PPNC_ACTIONS = {
     const pic = PPNC_ADMIN_TEAMS.indexOf(x.tim) >= 0 ? true : (PPNC_PIC_TEAMS.indexOf(x.tim) >= 0 ? !!x.pic : false);
     return ppncLock_(() => {
       const ct = ppncRead_('crew');
-      if (hid !== old && ct.rows.some(r => ppncKey_(r.hid) === hid)) throw new Error('ID ini sudah terdaftar sebagai crew.');
-      const prev = old ? ct.rows.find(r => ppncKey_(r.hid) === old) : null;
+      const prev = old ? ppncCrewFind_(ct.rows, old, b.oldNama) : null;
       if (old && !prev) throw new Error('Crew tidak ditemukan, muat ulang aplikasi.');
-      if (prev && old === me.hid && PPNC_ADMIN_TEAMS.indexOf(x.tim) < 0) throw new Error('Kamu tidak bisa menurunkan aksesmu sendiri.');
+      // satu ID boleh dua crew (suami-istri), tapi ID + nama yang sama = orang yang sama
+      if (ct.rows.some(r => r !== prev && ppncKey_(r.hid) === hid && ppncNm_(r.nama) === ppncNm_(nama))) throw new Error(nama + ' dengan ID ' + hid + ' sudah terdaftar sebagai crew.');
+      if (prev && old === me.hid && ppncNm_(prev.nama) === ppncNm_(me.cnama) && PPNC_ADMIN_TEAMS.indexOf(x.tim) < 0) throw new Error('Kamu tidak bisa menurunkan aksesmu sendiri.');
       // peserta: crew selalu ada di data peserta
-      const pt = ppncRead_('peserta'), p = pt.rows.find(r => ppncKey_(r.hid) === hid);
+      const pt = ppncRead_('peserta');
+      let p = ppncPesFind_(pt.rows, hid, nama);
+      if (!p && prev && hid === old) p = ppncCrewPes_(pt.rows, prev);
+      if (!p && !ct.rows.some(r => r !== prev && ppncKey_(r.hid) === hid)) { const same = pt.rows.filter(r => ppncKey_(r.hid) === hid); if (same.length === 1) p = same[0]; }
       if (p) { if (p.nama !== nama || String(p.level).toUpperCase() !== level) { p.nama = nama; p.level = level; ppncWriteRow_('peserta', pt.sh, p._row, p); } }
       else ppncAppend_('peserta', pt.sh, { hid: hid, nama: nama, level: level, pt: '', kota: '', hadir: false, waktu: '', jam: '', oleh: '' });
       const keepPin = prev && hid === old && !x.resetPin;
@@ -232,9 +300,9 @@ const PPNC_ACTIONS = {
   crewDel(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     const hid = ppncKey_(b.hid);
-    if (hid === me.hid) throw new Error('Tidak bisa menghapus dirimu sendiri.');
+    if (hid === me.hid && (!b.nama || ppncNm_(b.nama) === ppncNm_(me.cnama))) throw new Error('Tidak bisa menghapus dirimu sendiri.');
     return ppncLock_(() => {
-      const t = ppncRead_('crew'), c = t.rows.find(r => ppncKey_(r.hid) === hid);
+      const t = ppncRead_('crew'), c = ppncCrewFind_(t.rows, hid, b.nama);
       if (c) { t.sh.deleteRow(c._row); ppncBump_(); }
       return { data: ppncData_() };
     });
@@ -245,19 +313,35 @@ const PPNC_ACTIONS = {
     const rows = (Array.isArray(b.rows) ? b.rows : []).map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama || '').trim(), level: String(r.level || '').trim().toUpperCase(), pt: String(r.pt || '').trim(), kota: String(r.kota || '').trim() })).filter(r => r.hid && r.nama);
     if (!rows.length) throw new Error('Tidak ada baris yang bisa diimpor.');
     return ppncLock_(() => {
-      const cur = ppncRead_('peserta').rows, byId = {};
-      if (!b.replace) cur.forEach(r => { byId[ppncKey_(r.hid)] = r; });
+      // satu orang = ID + nama, jadi suami-istri dengan ID yang sama tersimpan dua-duanya
+      const cur = ppncRead_('peserta').rows, byId = {}, kOf = r => ppncKey_(r.hid) + '|' + ppncNm_(r.nama);
+      if (!b.replace) cur.forEach(r => { byId[kOf(r)] = r; });
       else { // crew tetap ada di data peserta saat data lama dihapus
-        const crewIds = {}; ppncRead_('crew').rows.forEach(c => { crewIds[ppncKey_(c.hid)] = 1; });
-        cur.forEach(r => { if (crewIds[ppncKey_(r.hid)]) byId[ppncKey_(r.hid)] = Object.assign({}, r, { hadir: false, waktu: '', jam: '', oleh: '' }); });
+        ppncRead_('crew').rows.forEach(c => { const p = ppncCrewPes_(cur, c); if (p) byId[kOf(p)] = Object.assign({}, p, { hadir: false, waktu: '', jam: '', oleh: '' }); });
       }
+      const cnt = {}; rows.forEach(r => { cnt[r.hid] = (cnt[r.hid] || 0) + 1; });
       rows.forEach(r => {
-        const o = byId[r.hid];
-        byId[r.hid] = o ? Object.assign({}, o, { nama: r.nama, level: r.level || o.level, pt: r.pt || o.pt, kota: r.kota || o.kota }) : Object.assign({ hadir: false, waktu: '', jam: '', oleh: '' }, r);
+        const kk = kOf(r); let o = byId[kk];
+        if (!o && cnt[r.hid] === 1) { // ejaan nama berubah: tetap orang yang sama kalau ID-nya cuma dipakai satu orang
+          const ex = Object.keys(byId).filter(x => x.split('|')[0] === r.hid);
+          if (ex.length === 1) { o = byId[ex[0]]; delete byId[ex[0]]; }
+        }
+        byId[kk] = o ? Object.assign({}, o, { nama: r.nama, level: r.level || o.level, pt: r.pt || o.pt, kota: r.kota || o.kota }) : Object.assign({ hadir: false, waktu: '', jam: '', oleh: '' }, r);
       });
       ppncWriteAll_('peserta', Object.keys(byId).map(k => byId[k]));
       ppncBump_();
       return { n: rows.length, data: ppncData_() };
+    });
+  },
+
+  resetPeserta(b) {
+    const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+    return ppncLock_(() => { // crew tetap ada di data peserta
+      const cur = ppncRead_('peserta').rows, keep = new Set();
+      ppncRead_('crew').rows.forEach(c => { const p = ppncCrewPes_(cur, c); if (p) keep.add(p); });
+      ppncWriteAll_('peserta', cur.filter(r => keep.has(r)).map(r => Object.assign(r, { hadir: false, waktu: '', jam: '', oleh: '' })));
+      ppncBump_();
+      return { data: ppncData_() };
     });
   },
 
@@ -285,11 +369,15 @@ const PPNC_ACTIONS = {
   rdSave(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     const x = b.item || {}, hm = /^\d{2}:\d{2}$/;
-    const o = { id: String(x.id || ('r' + Date.now().toString(36))), mulai: String(x.mulai || ''), selesai: String(x.selesai || ''), acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim() };
+    const o = { id: String(x.id || ('r' + Date.now().toString(36))), mulai: String(x.mulai || ''), selesai: String(x.selesai || ''), acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim(), tanggal: String(x.tanggal || '') };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) throw new Error('Pilih tanggal acara.');
     if (!hm.test(o.mulai) || !o.acara) throw new Error('Isi jam mulai dan nama acara.');
     if (o.selesai && (!hm.test(o.selesai) || o.selesai <= o.mulai)) throw new Error('Jam selesai harus setelah jam mulai.');
     return ppncLock_(() => {
       const t = ppncRead_('rundown'), r = t.rows.find(y => String(y.id) === o.id);
+      // kolom Tanggal ditambahkan belakangan: pastikan judul ada dan isinya teks (bukan tanggal otomatis Sheets)
+      if (!t.sh.getRange(1, 7).getValue()) t.sh.getRange(1, 7).setValue('Tanggal').setFontWeight('bold');
+      t.sh.getRange(1, 7, t.sh.getMaxRows(), 1).setNumberFormat('@');
       if (r) ppncWriteRow_('rundown', t.sh, r._row, o); else ppncAppend_('rundown', t.sh, o);
       ppncBump_();
       return { data: ppncData_() };
@@ -336,27 +424,135 @@ PPNC_ACTIONS.videoList = function (b) {
   const me = ppncAuth_(b.token), d = ppncVideoFolders_();
   const hasil = ppncFiles_(d.hasil, 50).map(x => {
     try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
-    return { id: x.id, name: x.name, size: x.size, t: x.t, url: 'https://drive.google.com/uc?export=download&id=' + x.id, view: 'https://drive.google.com/file/d/' + x.id + '/view' };
+    // preview hanya bisa ditonton; tombol download untuk semua crew baru muncul di video final (nama file berisi "Final")
+    const fin = /final/i.test(x.name), dl = fin;
+    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
-  const out = { hasil: hasil, canUpload: ppncCanUpload_(me) };
+  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_() };
   if (out.canUpload) {
-    const m = ppncFiles_(d.mentah);
-    out.mentah = { n: m.length, bytes: m.reduce((a, x) => a + x.size, 0), latest: m.slice(0, 30).map(x => ({ name: x.name, size: x.size, t: x.t, by: x.by })) };
+    const rows = ppncLogClips_(ppncFiles_(d.mentah));
+    const tOf = w => { const t = Date.parse(String(w).replace(' ', 'T') + '+07:00'); return isNaN(t) ? 0 : t; };
+    const list = rows.map(r => ({ name: String(r.nama), size: Number(r.mb || 0) * 1048576, t: tOf(r.waktu), by: String(r.oleh || ''), lok: String(r.lokasi || '') })).sort((a, b) => b.t - a.t);
+    out.mentah = { n: list.length, bytes: list.reduce((a, x) => a + x.size, 0), latest: list.slice(0, 30) };
   }
+  if (me.admin) { try { ppncPurgeTrash_(d); } catch (e) { /* tidak menghalangi daftar video */ } }
   return out;
+};
+/* ---------- ACC video final: tim Creative menyetujui, lalu semua bahan dihapus permanen (hanya video Final yang tersisa) ---------- */
+function ppncAcc_() { const r = ppncRead_('config').rows.find(x => x.key === 'acc'); try { return r ? JSON.parse(String(r.value)) : null; } catch (e) { return null; } }
+function ppncAllFiles_(folder) { const out = [], it = folder.getFiles(); while (it.hasNext()) out.push(it.next()); return out; }
+PPNC_ACTIONS.videoAcc = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('ACC video hanya untuk tim Creative, Director atau Prodco.');
+  const d = ppncVideoFolders_(), fin = ppncFiles_(d.hasil).filter(x => /final/i.test(x.name));
+  if (!fin.length) throw new Error('Video Final belum ada.');
+  const open = ppncRead_('revisi').rows.filter(r => String(r.status || 'Baru') !== 'Selesai');
+  if (open.length) throw new Error('Masih ada ' + open.length + ' revisi yang belum selesai. ACC setelah semua revisi selesai.');
+  return ppncLock_(() => {
+    if (ppncAcc_()) return { acc: ppncAcc_(), n: 0 };
+    const acc = { oleh: me.nama, waktu: Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), file: fin[0].name };
+    const t = ppncRead_('config'); ppncAppend_('config', t.sh, { key: 'acc', value: JSON.stringify(acc) });
+    // hapus permanen: semua cuplikan (Mentah), semua referensi, dan versi Hasil selain Final
+    const ref = d.root.getFoldersByName('Referensi'), files = ppncAllFiles_(d.mentah).concat(ref.hasNext() ? ppncAllFiles_(ref.next()) : [], ppncAllFiles_(d.hasil).filter(f => !/final/i.test(f.getName())));
+    let n = 0;
+    files.forEach(f => { try { Drive.Files.remove(f.getId()); n++; } catch (e) { try { f.setTrashed(true); n++; } catch (e2) { /* lewati */ } } });
+    const ct = ppncRead_('cuplikan'); ct.rows.forEach(r => { if (String(r.lokasi) === 'Drive') ppncWriteRow_('cuplikan', ct.sh, r._row, Object.assign(r, { lokasi: 'Dihapus setelah ACC ' + acc.waktu })); });
+    acc.n = n;
+    ppncWriteRow_('config', t.sh, ppncRead_('config').rows.find(x => x.key === 'acc')._row, { key: 'acc', value: JSON.stringify(acc) });
+    return { acc: acc, n: n };
+  });
+};
+/* catat cuplikan baru di tab Cuplikan (nama file unik karena berawalan waktu upload) */
+function ppncLogClips_(files) {
+  const have = ppncRead_('cuplikan').rows, names = {};
+  have.forEach(r => { names[String(r.nama)] = 1; });
+  const fresh = files.filter(x => !names[x.name]);
+  if (!fresh.length) return have;
+  return ppncLock_(() => {
+    const t = ppncRead_('cuplikan'), seen = {};
+    t.rows.forEach(r => { seen[String(r.nama)] = 1; });
+    const add = fresh.filter(x => !seen[x.name]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
+    if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, PPNC_TABLES.cuplikan.keys.length).setValues(add.map(o => ppncRowVals_('cuplikan', o)));
+    return ppncRead_('cuplikan').rows;
+  });
+}
+/* ---------- penyimpanan Google: file PPNC di Sampah dihapus permanen otomatis; Sampah lain hanya lewat tombol admin ---------- */
+function ppncPpncFolderIds_(d) {
+  const ids = [d.root.getId(), d.mentah.getId(), d.hasil.getId()], r = d.root.getFoldersByName('Referensi');
+  if (r.hasNext()) ids.push(r.next().getId());
+  return ids;
+}
+function ppncPurgeTrash_(d) {
+  const c = CacheService.getScriptCache();
+  if (c.get('purge')) return 0;
+  c.put('purge', '1', 1800);
+  const q = 'trashed = true and (' + ppncPpncFolderIds_(d).map(id => "'" + id + "' in parents").join(' or ') + ')';
+  let n = 0, page;
+  do {
+    const r = Drive.Files.list({ q: q, fields: 'nextPageToken, files(id)', pageSize: 100, pageToken: page });
+    (r.files || []).forEach(f => { try { Drive.Files.remove(f.id); n++; } catch (e) { /* lewati */ } });
+    page = r.nextPageToken;
+  } while (page && n < 500);
+  return n;
+}
+function ppncQuota_() {
+  const q = Drive.About.get({ fields: 'storageQuota' }).storageQuota || {}, num = v => Number(v || 0);
+  return { limit: num(q.limit), usage: num(q.usage), drive: num(q.usageInDrive), trash: num(q.usageInDriveTrash) };
+}
+PPNC_ACTIONS.driveInfo = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  try { CacheService.getScriptCache().remove('purge'); ppncPurgeTrash_(ppncVideoFolders_()); } catch (e) { /* tetap tampilkan kuota */ }
+  // permintaan pemilik 10 Des 2026: kosongkan seluruh Sampah Drive SEKALI tanpa menekan tombol
+  const sp = PropertiesService.getScriptProperties();
+  if (!sp.getProperty('trash_emptied_once')) { try { Drive.Files.emptyTrash(); sp.setProperty('trash_emptied_once', new Date().toISOString()); } catch (e) { /* coba lagi lain kali */ } }
+  return { quota: ppncQuota_() };
+};
+PPNC_ACTIONS.driveEmptyTrash = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  Drive.Files.emptyTrash();
+  return { quota: ppncQuota_() };
+};
+/* ---------- revisi video: tim Creative (+ Prodco/Director) menulis, editor membaca tab Revisi ---------- */
+const ppncRevOut_ = () => ppncRead_('revisi').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), video: String(r.video), dari: String(r.dari), sampai: String(r.sampai), jenis: String(r.jenis), catatan: String(r.catatan), status: String(r.status || 'Baru'), balasan: String(r.balasan || ''), link: String(r.link || ''), lampiran: String(r.lampiran || '') })).reverse().slice(0, 100);
+PPNC_ACTIONS.revisiList = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
+  return { revisi: ppncRevOut_() };
+};
+PPNC_ACTIONS.revisiSave = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
+  const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':');
+  const o = { id: 'v' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, video: String(x.video || '').slice(0, 120), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || '').slice(0, 200), catatan: String(x.catatan || '').trim().slice(0, 2000), status: 'Baru', balasan: '', link: String(x.link || '').trim().slice(0, 500), lampiran: (Array.isArray(x.lampiran) ? x.lampiran : []).map(String).join('\n').slice(0, 2000) };
+  if (!o.catatan) throw new Error('Tulis catatan revisinya.');
+  [o.dari, o.sampai].forEach(v => { if (v && !/^\d{1,2}:\d{2}$/.test(v)) throw new Error('Tulis waktu seperti 1:05 (menit:detik).'); });
+  return ppncLock_(() => {
+    const t = ppncRead_('revisi'), def = PPNC_TABLES.revisi;
+    if (!t.sh.getRange(1, def.heads.length).getValue()) t.sh.getRange(1, 1, 1, def.heads.length).setValues([def.heads]).setFontWeight('bold'); // tab lama: tambah kolom baru
+    ppncAppend_('revisi', t.sh, o); return { revisi: ppncRevOut_() };
+  });
+};
+PPNC_ACTIONS.revisiDel = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
+  return ppncLock_(() => {
+    const t = ppncRead_('revisi'), r = t.rows.find(y => String(y.id) === String(b.id));
+    if (!r) throw new Error('Revisi tidak ditemukan.');
+    if (String(r.status || 'Baru') !== 'Baru') throw new Error('Revisi ini sudah dikerjakan editor, tidak bisa dihapus.');
+    if (String(r.oleh) !== me.nama && !me.admin) throw new Error('Hanya pengirimnya yang bisa menghapus revisi ini.');
+    t.sh.deleteRow(r._row);
+    return { revisi: ppncRevOut_() };
+  });
 };
 PPNC_ACTIONS.videoUploadUrl = function (b) {
   const me = ppncAuth_(b.token);
   if (!ppncCanUpload_(me)) throw new Error('Upload video hanya untuk tim Creative, Director atau Prodco.');
-  const size = Number(b.size), mime = String(b.mime || 'video/mp4'), origin = String(b.origin || '');
+  const ref = b.kind === 'ref', size = Number(b.size), mime = String(b.mime || (ref ? 'application/octet-stream' : 'video/mp4')), origin = String(b.origin || '');
   if (!(size > 0)) throw new Error('Ukuran file tidak valid.');
-  if (size > 5 * 1024 * 1024 * 1024) throw new Error('File terlalu besar (maks 5 GB).');
-  if (!/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
+  if (size > (ref ? 1 : 5) * 1024 * 1024 * 1024) throw new Error(ref ? 'Lampiran terlalu besar (maks 1 GB).' : 'File terlalu besar (maks 5 GB).');
+  if (!ref && !/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
   if (PPNC_ORIGINS.indexOf(origin) < 0) throw new Error('Asal aplikasi tidak dikenal.');
   const d = ppncVideoFolders_();
   const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
-  const clean = String(b.name || 'video.mp4').replace(/[^\w.\- ]+/g, '').slice(-80) || 'video.mp4';
-  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [d.mentah.getId()], description: 'Diunggah oleh ' + me.nama + ' (' + me.hid + ')' };
+  const clean = String(b.name || (ref ? 'lampiran' : 'video.mp4')).replace(/[^\w.\- ]+/g, '').slice(-80) || (ref ? 'lampiran' : 'video.mp4');
+  const folder = ref ? ppncFolder_('Referensi', d.root) : d.mentah;
+  const meta = { name: stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean, parents: [folder.getId()], description: (ref ? 'Referensi revisi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
   const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }
@@ -371,6 +567,75 @@ function setupVideo() {
   const d = ppncVideoFolders_();
   DriveApp.getRootFolder();
   return 'OK: folder ' + d.root.getName() + ' (' + d.root.getUrl() + ') dengan subfolder Mentah dan Hasil.';
+}
+
+/* ---------- push ke HP lewat OneSignal (pola Antler Faith) ----------
+   Isi di Project Settings > Script Properties:
+   ONESIGNAL_APP_ID = App ID dari dashboard OneSignal
+   ONESIGNAL_KEY    = REST API Key dari dashboard OneSignal
+   Kosong = push mati; pengingat tetap tampil sebagai banner di dalam aplikasi.
+   Lalu jalankan setupPush sekali dari editor untuk memasang trigger pengingat rundown. */
+const PPNC_PUSH_URL = 'https://krhp2108.github.io/ppnc-app/';
+const PPNC_REMIND_MIN = 15;
+function ppncPid_(hid) { return 'ppnc_' + ppncKey_(hid).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function ppncPushCfg_() {
+  const app = PropertiesService.getScriptProperties().getProperty('ONESIGNAL_APP_ID');
+  return app ? { appId: app } : null;
+}
+function ppncPush_(hids, msg, title) {
+  const p = PropertiesService.getScriptProperties(), app = p.getProperty('ONESIGNAL_APP_ID'), k = p.getProperty('ONESIGNAL_KEY');
+  if (!app || !k) return null;
+  const list = hids === '*' ? ppncRead_('crew').rows.map(r => r.hid) : hids;
+  const ids = list.map(ppncPid_).filter((v, i, a) => v !== 'ppnc_' && a.indexOf(v) === i);
+  if (!ids.length) return null;
+  try {
+    const r = UrlFetchApp.fetch('https://api.onesignal.com/notifications?c=push', {
+      method: 'post', contentType: 'application/json', headers: { Authorization: 'Key ' + k }, muteHttpExceptions: true,
+      payload: JSON.stringify({ app_id: app, target_channel: 'push', include_aliases: { external_id: ids }, headings: { en: title || 'PPNC Indonesia' }, contents: { en: msg }, web_url: PPNC_PUSH_URL })
+    });
+    return r.getResponseCode() + ' ' + r.getContentText();
+  } catch (e) { return 'ERROR ' + e; }
+}
+const ppncHm_ = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
+/** Sesi rundown yang sedang berjalan dan selesai dalam PPNC_REMIND_MIN menit. Tanpa jam selesai = sampai sesi berikutnya mulai. */
+function ppncDue_(items, nowMin) {
+  const it = items.filter(x => ppncHm_(x.mulai) !== null).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai));
+  const out = [];
+  it.forEach((x, i) => {
+    const next = it[i + 1] || null, end = ppncHm_(x.selesai) !== null ? ppncHm_(x.selesai) : (next ? ppncHm_(next.mulai) : null);
+    if (end === null) return;
+    const left = end - nowMin;
+    if (nowMin >= ppncHm_(x.mulai) && left > 0 && left <= PPNC_REMIND_MIN) out.push({ x: x, end: end, left: left, next: next });
+  });
+  return out;
+}
+const ppncHmTxt_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+/** Dijalankan trigger tiap 5 menit (pasang lewat setupPush). Kirim push ke semua crew sekali per sesi. */
+function ppncJobRundown() {
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('ONESIGNAL_APP_ID') || !p.getProperty('ONESIGNAL_KEY')) return;
+  const tz = Session.getScriptTimeZone(), now = new Date(), day = Utilities.formatDate(now, tz, 'yyyyMMdd'), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  const hh = Utilities.formatDate(now, tz, 'HH:mm').split(':'), nowMin = +hh[0] * 60 + +hh[1];
+  p.getKeys().forEach(k => { if (/^rem_/.test(k) && k.indexOf('rem_' + day + '_') !== 0) p.deleteProperty(k); });
+  ppncDue_(ppncRead_('rundown').rows.filter(r => !r.tanggal || String(r.tanggal) === ymd).map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
+    const k = 'rem_' + day + '_' + d.x.id + '_' + d.end;
+    if (p.getProperty(k)) return;
+    p.setProperty(k, '1');
+    const msg = d.x.acara + ' selesai pukul ' + ppncHmTxt_(d.end) + ' (' + d.left + ' menit lagi).' + (d.next ? ' Berikutnya: ' + d.next.acara + ' ' + d.next.mulai + '.' : '');
+    console.log(ppncPush_('*', msg, 'Rundown · ' + d.left + ' menit lagi'));
+  });
+}
+/** Jalankan SEKALI dari editor (pilih setupPush > Run) setelah ONESIGNAL_APP_ID dan ONESIGNAL_KEY diisi. Aman diulang. */
+function setupPush() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'ppncJobRundown').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('ppncJobRundown').timeBased().everyMinutes(5).create();
+  return 'OK: pengingat rundown aktif tiap 5 menit' + (ppncPushCfg_() ? '.' : ', tapi ONESIGNAL_APP_ID / ONESIGNAL_KEY belum diisi, jadi push belum terkirim.');
+}
+/** Tes dari editor: pilih testPush > Run, lalu lihat Execution log. Mengirim push ke Director. */
+function testPush() {
+  if (!ppncPushCfg_()) return console.log('Script Properties ONESIGNAL_APP_ID / ONESIGNAL_KEY belum diisi');
+  console.log('Kirim ke external_id ' + ppncPid_(PPNC_DIRECTOR.hid));
+  console.log(ppncPush_([PPNC_DIRECTOR.hid], 'Tes push PPNC ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'HH:mm')));
 }
 
 /* ---------- web app entry points ---------- */
