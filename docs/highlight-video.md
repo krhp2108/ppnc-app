@@ -12,8 +12,8 @@ Tujuan: satu video highlight **paling lama 3:00** (usahakan pas sekitar 3 menit,
 3. **Tidak ada scene atau angle yang berulang.** Kalau ada beberapa cuplikan dengan angle/scene yang hampir sama, pakai satu saja yang paling bagus.
 4. **Jangan mulai mengedit sebelum tim Creative mengunggah referensi** (video atau lagu) lewat kartu *Upload referensi* di tab Video. Selama referensi belum ada, aplikasi sendiri menampilkan "Tim Creative belum upload video referensi" di kartu Video highlight.
 5. **Referensi berlaku untuk semua bagian** (H-1, hari 1, 2, 3). Analisa setiap referensi disimpan di `D:\ppnc-edit\referensi\analisa\creative-<nama file>.md` dan dipakai untuk semua video berikutnya. Tim Creative juga bisa menulis **catatan referensi** di kartu yang sama (tab Sheet `Catatan Referensi`), misalnya lagu mana untuk hari berapa; rangkumannya disimpan di `creative-catatan.md` dan diikuti saat mengedit.
-7. **Check-in dibuka sesuai Rundown**: baru bisa saat sesi registrasi hari itu mulai (mis. Open Registrasi 07:30), atau sesi pertama hari itu kalau tidak ada sesi registrasi. Hari tanpa rundown: check-in tertutup.
 6. Video yang tampil di aplikasi diputar langsung dari file aslinya, 1440×1080, tanpa pilihan kualitas.
+7. **Check-in dibuka sesuai Rundown**: baru bisa saat sesi registrasi hari itu mulai (mis. Open Registrasi 07:30), atau sesi pertama hari itu kalau tidak ada sesi registrasi. Hari tanpa rundown: check-in tertutup.
 
 ## Letak file
 
