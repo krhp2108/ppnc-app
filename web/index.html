@@ -753,7 +753,7 @@ const tglTxt=(t,long)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t||'');if(!m)re
 const rdItems=(day=ymd(new Date()))=>[...S.rd.values()].filter(x=>x.mulai&&(!x.tanggal||x.tanggal===day)).sort((a,b)=>hm(a.mulai)-hm(b.mulai));
 const rdDays=()=>[...new Set([...S.rd.values()].map(x=>x.tanggal).filter(Boolean))].sort();
 /* jam acara mulai (untuk tanda telat): sesi pertama hari itu; kalau sesi pertama registrasi, dihitung dari jam selesainya */
-function startOf(day){const it=rdItems(day);if(!it.length)return'';const f=it[0];return /regist/i.test(f.acara)&&f.selesai?f.selesai:f.mulai}
+function startOf(day){const it=rdItems(day);if(!it.length)return'';const r=it.find(x=>/regist/i.test(x.acara)&&x.selesai);return r?r.selesai:it[0].mulai}
 let rdDay='';
 function renderRundown(){
   const adm=isAdmin(me()),d=new Date(),today=ymd(d),now=d.getHours()*60+d.getMinutes(),days=rdDays();
