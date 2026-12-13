@@ -121,15 +121,15 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .tt{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:480px;margin:auto;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;box-shadow:0 10px 30px var(--sh);animation:up .25s ease}
 .em,.empty{text-align:center;padding:22px 10px;color:var(--mu)}
 .hint{font-size:13px;color:var(--mu);margin:0}.muted{color:var(--mu)}.small{font-size:13px}
-.rem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--grad);color:#fff;box-shadow:0 10px 24px var(--sh)}
+.rem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#b80e2a,#e0263f);color:#fff;box-shadow:0 10px 24px var(--sh)}
 #alarm{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(120,6,24,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #alarm .alb{width:min(100%,380px);border-radius:26px;padding:26px 22px 20px;background:var(--bg);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:alp 1s ease-in-out infinite alternate}
 #alarm .ali{font-size:40px;display:block;animation:alr .5s ease-in-out infinite alternate}
 #alarm .alm{font:800 64px/1 Sora,system-ui;color:var(--b);margin-top:6px}#alarm small{color:var(--mu);font-size:13px}
 #alarm h3{font-size:20px;font-weight:800;margin:14px 0 4px}#alarm p{margin:0 0 16px;font-size:14px;color:var(--mu)}
 @keyframes alp{to{transform:scale(1.03)}}@keyframes alr{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-.rem b{display:block;font:700 15px/1.25 Sora,system-ui}.rem small{display:block;font-size:13px;opacity:.9}
-.rem .rn{font:800 26px/1 Sora,system-ui;font-variant-numeric:tabular-nums;flex:none;text-align:center}.rem .rn small{font:600 11px system-ui}
+.rem b{display:block;font:700 15px/1.25 Sora,system-ui}.rem small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#fff}
+.rem .rn{font:800 26px/1 Sora,system-ui;font-variant-numeric:tabular-nums;flex:none;text-align:center}.rem .rn small{font:600 11px system-ui;color:#fff}
 </style>
 <div id="app" hidden>
 <header class="top">
