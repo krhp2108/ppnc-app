@@ -555,7 +555,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.11-5</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.13-1</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -732,7 +732,7 @@ function renderCheckin(){qPaint();
   $('#ckShut').innerHTML=ck.open&&!ck.manual?'':ck.open?`<b>Sesi check-in dibuka Director, khusus hari ini.</b>${dir?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="0">Tutup sesi check-in</button>':''}`
     :`<b>${ck.done?'Sesi check-in sudah ditutup.':'Check-in belum dibuka.'}</b> ${esc(ck.msg)}${dir?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="1">Buka sesi check-in hari ini</button>':''}`;
   $('#ciCard').hidden=!!ck.done&&!cp;
-  const st0=ck.open?startOf(ymd(new Date())):'';$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
+  const st0=ck.open?startOf(ymd(new Date())):'';$('#startInfo').textContent=st0?`Acara hari ini mulai pukul ${st0} (dari Rundown). Check-in setelahnya ditandai telat.`:(isAdmin(u)&&!rdItems().length?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
   let sg='',det='';
   if(!S.pes.size)det='<div class="empty">Belum ada data peserta.</div>';
   else if(grp.length){
