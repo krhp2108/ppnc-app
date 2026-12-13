@@ -146,7 +146,8 @@ function ppncLimit_(hid) {
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
 const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
 /** Check-in dibuka saat registrasi / open gate hari itu dimulai (dari Rundown); tanpa itu, saat acara pertama selain briefing crew. Tanpa rundown hari itu: tertutup.
- *  Config checkinHari (yyyy-MM-dd): check-in hanya di tanggal itu, sesudahnya ditutup. Config checkinManual = tanggal hari ini: dibuka Director (ppncCkManual). */
+ *  Config checkinHari (yyyy-MM-dd): check-in hanya di tanggal itu, sesudahnya ditutup. Config checkinManual = tanggal hari ini: dibuka Director/Prodco (ckManual).
+ *  Config telatJam ('yyyy-MM-dd HH:mm'): registrasi diperpanjang, telat dihitung setelah jam itu (regExt). */
 function ppncCkOpen_() {
   const tz = Session.getScriptTimeZone(), now = new Date(), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), hh = Utilities.formatDate(now, tz, 'HH:mm');
   const cfg = ppncCfg_(), hari = cfg.checkinHari || '';
@@ -191,6 +192,14 @@ function ppncCfgSet_(key, value) {
   const t = ppncRead_('config'), r = t.rows.find(x => x.key === key);
   if (r) ppncWriteRow_('config', t.sh, r._row, { key: key, value: value }); else ppncAppend_('config', t.sh, { key: key, value: value });
 }
+/** Jam batas telat dari Rundown (sama dengan startOf() di web): selesainya registrasi / open gate; tanpa itu acara pertama selain briefing crew. */
+function ppncTelatBase_(day) {
+  const it = ppncRead_('rundown').rows.filter(r => ppncHm_(r.mulai) !== null && (!r.tanggal || String(r.tanggal) === day)).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai));
+  if (!it.length) return '';
+  const i = it.findIndex(r => /regist|open gate/i.test(String(r.acara)));
+  if (i < 0) return String((it.find(r => !/briefing|prepar/i.test(String(r.acara))) || it[0]).mulai).slice(0, 5);
+  return String(it[i].selesai || (it[i + 1] && it[i + 1].mulai) || it[i].mulai).slice(0, 5);
+}
 function ppncData_() {
   const cfg = ppncCfg_();
   return {
@@ -198,7 +207,7 @@ function ppncData_() {
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
     rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
-    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '' }
+    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '' }
   };
 }
 
@@ -391,12 +400,28 @@ const PPNC_ACTIONS = {
     });
   },
 
-  /** Director membuka (open: true) sesi check-in untuk hari ini saja, atau menutupnya lagi. */
+  /** Director/Prodco membuka (open: true) sesi check-in untuk hari ini saja, atau menutupnya lagi. */
   ckManual(b) {
     const me = ppncAuth_(b.token);
-    if (me.tim !== 'Director') throw new Error('Hanya Director yang bisa membuka atau menutup sesi check-in.');
+    if (!me.admin) throw new Error('Hanya Director atau Prodco yang bisa membuka atau menutup sesi check-in.');
     return ppncLock_(() => {
       ppncCfgSet_('checkinManual', b.open ? Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '');
+      ppncBump_();
+      return { data: ppncData_() };
+    });
+  },
+
+  /** Director/Prodco memperpanjang registrasi hari ini 15 menit (dari batas sekarang atau dari jam sekarang, mana yang lebih akhir), atau reset ke Rundown. */
+  regExt(b) {
+    const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+    const tz = Session.getScriptTimeZone(), now = new Date(), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), hh = Utilities.formatDate(now, tz, 'HH:mm');
+    return ppncLock_(() => {
+      if (b.reset) ppncCfgSet_('telatJam', '');
+      else {
+        const tj = String(ppncCfg_().telatJam || ''), cur = tj.slice(0, 10) === ymd ? tj.slice(11, 16) : ppncTelatBase_(ymd);
+        const m = Math.min(Math.max(ppncHm_(cur) || 0, ppncHm_(hh)) + 15, 23 * 60 + 59), p = n => String(n).padStart(2, '0');
+        ppncCfgSet_('telatJam', ymd + ' ' + p(Math.floor(m / 60)) + ':' + p(m % 60));
+      }
       ppncBump_();
       return { data: ppncData_() };
     });

@@ -19,7 +19,8 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 ## Rundown
 
 - 11 Des: rundown PPNC hari 1–3 dan Mega NCWS Surabaya (13 Des) diisi ke tab Rundown dari kanvas A4 di claude.ai. Kanvas dan aplikasi disinkronkan Claude saat diminta: `docs/rundown-canvas.md`.
-- 11 Des: check-in hanya hari 1 PPNC (Config `checkinHari` = 2026-12-14, telat setelah 09:00). Hari 2–3 dan NCWS tertutup; Director bisa membuka sesi check-in lagi untuk hari itu dari tab Check-in.
+- 11 Des: check-in hanya hari 1 PPNC (Config `checkinHari` = 2026-12-14, telat setelah 09:00). Hari 2–3 dan NCWS tertutup; Director/Prodco bisa membuka sesi check-in lagi untuk hari itu dari tab Check-in.
+- 13 Des: tombol "Perpanjang registrasi 15 menit" (Director/Prodco, tab Check-in) memundurkan batas telat hari itu; "Kembalikan" membatalkannya (Config `telatJam`).
 
 ## Pengingat rundown
 

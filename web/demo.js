@@ -67,7 +67,7 @@
   const lvOf = v => { const l = K(v); return /^PT$|PRES/.test(l) ? 'PT' : /^MT$|MILL/.test(l) ? 'MT' : /^GE?T$|^G\.?E\.?T|GLOBAL/.test(l) ? 'GET' : /^WT$|WORLD/.test(l) ? 'WT' : /^SPV$|SUPERV/.test(l) ? 'SPV' : 'TAMU'; };
   const crewF = (hid, nama) => { const l = db.crew.filter(x => x.hid === K(hid)); if (nama) { const c = l.find(x => N(x.nama) === N(nama)); if (c) return c; } return l.length === 1 ? l[0] : null; };
   const meOf = (hid, nama) => { const c = crewF(hid, nama) || db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, cnama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || !!REG[c.tim], lv: admin ? LEVELS.slice() : (REG[c.tim] || []), undo: ['Director', 'Help Desk'].includes(c.tim), peserta: admin || c.tim === 'Help Desk' }; };
-  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '', checkinHari: '', checkinManual: db.ckManual || '' } });
+  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '', checkinHari: '', checkinManual: db.ckManual || '', telatJam: db.telatJam || '' } });
   const need = (ok, msg) => { if (!ok) throw new Error(msg); };
   const N = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
   const findP = (hid, nama, k) => { // sama dengan ppncPesFind_ di Code.js
@@ -129,7 +129,8 @@
     resetCheckin(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.pes.forEach(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
     resetPeserta(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)).map(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
     cfgSet() { return { data: data() }; },
-    ckManual(b, me) { need(me.tim === 'Director', 'Hanya Director yang bisa membuka atau menutup sesi check-in.'); const d = new Date(); db.ckManual = b.open ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : ''; save(); return { data: data() }; },
+    regExt(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const d = new Date(), p = n => String(n).padStart(2, '0'), day = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); if (b.reset) db.telatJam = ''; else { const cur = (db.telatJam || '').slice(0, 10) === day ? db.telatJam.slice(11, 16) : '09:00', h = s => +s.slice(0, 2) * 60 + +s.slice(3, 5), m = Math.min(Math.max(h(cur), d.getHours() * 60 + d.getMinutes()) + 15, 1439); db.telatJam = day + ' ' + p(Math.floor(m / 60)) + ':' + p(m % 60); } save(); return { data: data() }; },
+    ckManual(b, me) { need(me.admin, 'Hanya Director atau Prodco yang bisa membuka atau menutup sesi check-in.'); const d = new Date(); db.ckManual = b.open ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : ''; save(); return { data: data() }; },
     rdSave(b, me) {
       need(me.admin, 'Hanya Director atau Prodco');
       const x = b.item || {}, o = { id: x.id || ('r' + Date.now().toString(36)), tanggal: x.tanggal, mulai: x.mulai, selesai: x.selesai || '', acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim() };
