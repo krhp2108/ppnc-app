@@ -2,6 +2,18 @@
 
 Tujuan: satu video highlight **paling lama 3:00** (usahakan pas sekitar 3 menit, jangan lebih) yang diputar di hari terakhir acara, dari bahan yang diunggah tim Creative lewat aplikasi.
 
+## Keputusan 14 Des 2026 (terbaru, menggantikan aturan di bawah yang bertentangan)
+
+Dari catatan referensi tim Creative (tab `Catatan Referensi`) dan pemilik:
+- **Musik: file `Lagu ppnc` di `Referensi/`, diputar utuh dari awal sampai habis (±3:17).** Batas 3:00 tidak berlaku lagi (keputusan pemilik). Lagu tidak diulang per hari, potongan klip mengikuti beat (129 BPM). Lagu dari video referensi tidak dipakai.
+- **Judul bagian:** kotak merah, teks putih tebal miring, efek glitch RGB: `PREPARATION PPNC`, `PPNC DAY 1`, `PPNC DAY 2`, `PPNC DAY 3` (menggantikan THIS IS THE DAY dan H-1 PPNC · PREPARING).
+- **Kartu akhir:** `PPNC INDONESIA` dengan tulisan merah kecil `BORN TO BE A LEADER`.
+- **Pembagian waktu di lagu** (batas bagian jatuh di awal frasa lagu, tiap frasa 32 ketukan ≈ 14,86 dtk):
+  Preparation 0:00–0:30 · Day 1 0:30–1:14 · Day 2 1:14–2:14 · Day 3 2:14–3:13 · kartu akhir sampai lagu habis.
+  Preparation lebih pendek karena cuplikan persiapan sedikit (9 file); jangan dipanjangkan dengan adegan berulang.
+- Gaya edit dari dua video referensi tim Creative: potongan cepat di beat, flash putih di pergantian besar dan saat lagu naik, zoom pelan, warna lebih hidup.
+- Preview H-1 + Hari 1 dibuat 14 Des (1:20). Hari 1 di preview dipakai apa adanya di video berikutnya.
+
 ## Aturan pemilik (11 Des 2026, menggantikan aturan lama yang bertentangan)
 
 1. **Empat bagian, porsi sama rata** (masing-masing sekitar 40–45 detik, ditambah judul dan kartu akhir, total ≤ 3:00):
