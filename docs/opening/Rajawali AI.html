@@ -225,7 +225,7 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
       <button id="btnVidClear" class="sm">Lupakan video pilihan</button>
       <input type="file" id="vidPick" accept="video/*" hidden>
     </div>
-    <p class="small mute" style="margin:8px 0 0">Setelah WELCOME LEADERS!, tekan <kbd>Spasi</kbd>: layar memudar gelap lalu video diputar layar penuh. Saat video jalan, <kbd>Spasi</kbd> = jeda/lanjut.<br>
+    <p class="small mute" style="margin:8px 0 0">Setelah WELCOME LEADERS!, layar langsung memudar hitam 2 detik lalu video diputar layar penuh secara otomatis. Saat video jalan, <kbd>Spasi</kbd> = jeda/lanjut.<br>
     Cara paling aman untuk offline: <b>taruh file video di folder <code class="viddir">Video Hari 1</code> (di sebelah file ini), dengan nama <code class="vidname">ppnc-video.mp4</code></b>, otomatis terdeteksi. Di folder yang sama dengan file ini juga bisa. Bisa juga lewat "Pilih video…", video disimpan di Chrome laptop ini. Pakai format MP4 (H.264) supaya pasti bisa diputar Chrome.</p>
     <p class="small" style="margin:10px 0 0">Layar loop PPNC: <b id="loopVidStatus">memeriksa…</b></p>
     <p class="small mute" style="margin:4px 0 0">Supaya layar loop mulus 60 fps, taruh <code>PPNC Intro 3D UHD 60fps.mp4</code> dan <code>PPNC Loop UHD 60fps.mp4</code> (dan/atau versi <code>1080p 60fps</code>) di folder yang sama. Layar proyektor 1440p ke atas memakai UHD, di bawahnya 1080p. Kalau UHD masih berat, pindahkan file UHD keluar folder supaya 1080p yang dipakai. Tanpa file ini, layar loop memakai animasi langsung.</p>
@@ -319,7 +319,7 @@ const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas
 const VTEXT = Object.fromEntries(VOICES_ALL);
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
-const BUILD = '20261214000534';
+const BUILD = '20261214001800';
 const INFO = {
  '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Lanjut video → mulai, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
@@ -344,7 +344,7 @@ const INFO = {
  '19':['Unlocked','“Membuka seluruh sistem.” + loading 0–100%, lalu klik gembok, UNLOCKED, lingkaran pecah.'],
  '20':['Sistem dibuka','“Selamat, sistem PPNC Unstoppable Indonesia berhasil dibuka.”'],
  '21a':['Pekikan elang','Suara elang, lingkaran berdenyut. Tanpa teks.'],
- '21':['WELCOME LEADERS!','“Welcome leaders!” (teks tetap tampil).'],
+ '21':['WELCOME LEADERS!','“Welcome leaders!” → langsung memudar hitam 2 detik → video opening diputar otomatis.'],
  'h2a':['Memuat data','“Memuat data hari pertama.” + loading 0–100%.'],
  'h2b':['Data lengkap','Centang hijau + bunyi sukses, “Data lengkap. Seluruh pemimpin kembali hadir.”'],
  'h2c':['Selamat pagi','“Selamat pagi, leaders.”'],
@@ -353,7 +353,7 @@ const INFO = {
  'h2f':['Yel-yel MC','“MC, bantu saya untuk menyuarakan yel-yel PPNC.” → layar mendengarkan, MC ambil alih. G = “Energi tidak maksimal. Coba lagi.”, L = lolos.','L → Energi terverifikasi · G → “Energi tidak maksimal. Coba lagi.”'],
  'h2g':['Energi terverifikasi','Centang hijau + bunyi sukses, “Energi terverifikasi.”'],
  'h2u':['Unlocked','Loading biru “Membuka level berikutnya…”, lalu UNLOCKED, lingkaran pecah.'],
- 'h2w':['WELCOME BACK, LEADERS!','“Welcome back, leaders!” (teks tetap tampil).'],
+ 'h2w':['WELCOME BACK, LEADERS!','“Welcome back, leaders!” → langsung memudar hitam 2 detik → video opening diputar otomatis.'],
  'h3h':['Halo, leaders','“Halo, leaders.”'],
  'h3m':['Lihat momen','“Mari lihat momen kita, selama tiga hari ini.”'],
  'v3':['Video highlight','Layar gelap, video highlight diputar otomatis (Spasi = jeda). Selesai video → lingkaran biru muncul lagi dan lanjut otomatis.'],
@@ -882,7 +882,7 @@ async function runShot(id,t){
   case '21': case 'h2w': {
     await voiceShot(id,t,{text:id==='21'?'Welcome leaders!':'Welcome back, leaders!',cls:'xl',keep:true}); if(!alive(t))return;
     if(videoURL){ const v=$('#vid'); if(v.getAttribute('src')!==videoURL){ v.src=videoURL; v.load(); } }
-    return; // stays on screen until Space
+    return next(t); // langsung memudar hitam 2 detik lalu video diputar otomatis
   }
   case 'h2a': {
     S.prog=0; S.progAT=1; S.mode='listen'; S.scaleT=.78;
@@ -1023,7 +1023,7 @@ function hudTick(){
   const shot = cur<0 ? 'belum mulai' : SHOTS[cur];
   const h=$('#hud');
   if(TOUCH){
-    const ti=$('#tbInfo'), msg = listening ? '<b>Menunggu: tekan Lolos atau Gagal</b>' : SHOTS[cur]===HOLD ? '<b>Tekan Lanjut video</b>' : (cur<=0 ? 'Standby · tekan Restart / Lanjut video untuk mulai' : 'berjalan otomatis…');
+    const ti=$('#tbInfo'), msg = listening ? '<b>Menunggu: tekan Lolos atau Gagal</b>' : (cur<=0 ? 'Standby · tekan Restart / Lanjut video untuk mulai' : 'berjalan otomatis…');
     const html='Shot '+shot+' · '+msg; if(ti.innerHTML!==html) ti.innerHTML=html;
   }
   if(!h.classList.contains('hide')){
@@ -1186,7 +1186,6 @@ function renderPresenter(){
   if(st.listening) chip='<span class="chip lg">menunggu L / G</span>';
   else if(st.waiting) chip='<span class="chip wait">selesai · tekan Spasi</span>';
   else if(id==='01') chip='<span class="chip wait">standby · Restart / Lanjut video untuk mulai</span>';
-  else if(id===HOLD) chip='<span class="chip wait">tahan di sini · Lanjut video</span>';
   if(id==='22') chip = st.vid.on ? `<span class="chip vid">video ${st.vid.paused?'dijeda':'diputar'} · ${fmtT(st.vid.t)} / ${fmtT(st.vid.d)}</span>` : '<span class="chip run">memudar…</span>';
   if(st.loop) chip='<span class="chip vid">Loop PPNC tampil · O untuk menutup</span>';
   $('#pvNow').innerHTML=shotCard(id, chip);

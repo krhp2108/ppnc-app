@@ -58,14 +58,14 @@ Shot tanpa suara AI: 01 standby, 02 PPNC menyala, 08 GAGAL (hanya bunyi salah ja
 - **Presenter view:** `Rajawali AI.html` dibuka di laptop = layar operator (sekarang/berikutnya, tombol Lanjut/Lolos/Gagal/Ulang/Mundur/Standby, daftar shot bisa diklik, durasi). Tombol "Buka layar proyektor" membuka jendela kedua (`opening.html#stage`) yang digeser ke proyektor; klik dua kali di sana = layar penuh + suara aktif. Komunikasi lewat `postMessage`, jalan offline dari file://. "Mode satu layar" tetap ada.
 - **Scene 02 PPNC INDONESIA dihapus (9 Des):** opening mulai dari lingkaran putih (01), Spasi → 03 "Sistem diaktifkan.". Lingkaran digambar tajam resolusi penuh (sampai 2× untuk layar HD) + glow ringan, 60 fps.
 - **Pembuka baru:** 03 "Sistem diaktifkan." → 03b "Checking peserta." + loading 0–100% (5 dtk) → 03c centang hijau + bunyi sukses, "Seluruh peserta sudah masuk di dalam ruangan." → 04 Halo… Take: 03 `H0UplvVfMUSgU1riPD92` (take 1 membaca tag), 03b `CB4MVqlU7eiwAZnclCoX` (tanpa tag), 03c `AqWSn0m8VezVEi9yZt2L`.
-- **Penutup dipisah:** 20 → Spasi → 21a pekikan elang (tanpa teks) → Spasi → 21 WELCOME LEADERS! → Spasi → 22 video.
+- **Penutup dipisah:** 20 → Spasi → 21a pekikan elang (tanpa teks) → Spasi → 21 WELCOME LEADERS! → langsung memudar hitam 2 detik → 22 video (otomatis sejak 14 Des, tanpa Spasi).
 - **Teks memudar** ±0,65 dtk setelah suara selesai (kecuali WELCOME LEADERS!).
 - Video: satu folder berisi `Rajawali AI.html` + `ppnc-video.mp4`.
 
 - **Tanpa mic.** Operator yang memutuskan lolos/gagal: tiap shot menunggu Spasi; di shot teriakan (07, 09, 14) lingkaran berdenyut sampai operator menekan L (lolos) atau G (07 → GAGAL, 09/14 → "Lebih keras!"). Mode lanjut otomatis bisa dicentang di panel.
 - Shot 17 (pindai wajah) tanpa lingkaran: hanya grid, garis pemindai, dan persentase.
 - Perpindahan shot dibuat halus: teks crossfade dengan blur, warna dan gerak lingkaran berpindah perlahan, suara AI mulai ±0,45 detik setelah teks muncul.
-- Setelah WELCOME LEADERS!, Spasi → layar memudar gelap → video opening pemilik diputar layar penuh (offline). Video diambil dari `Video Hari N/<nama file>` di sebelah `Rajawali AI.html` (misalnya `Video Hari 1/ppnc-video.mp4`), atau dari folder yang sama dengan HTML-nya, atau dipilih di panel (disimpan di IndexedDB Chrome). Video tidak di-commit ke repo.
+- Setelah WELCOME LEADERS!, layar langsung memudar hitam 2 detik (tanpa Spasi, keputusan pemilik 14 Des) → video opening pemilik diputar layar penuh (offline). Video diambil dari `Video Hari N/<nama file>` di sebelah `Rajawali AI.html` (misalnya `Video Hari 1/ppnc-video.mp4`), atau dari folder yang sama dengan HTML-nya, atau dipilih di panel (disimpan di IndexedDB Chrome). Video tidak di-commit ke repo.
 - Pelat GAGAL tanpa lingkaran. Toast L/G/R hanya muncul kalau info operator (H) menyala.
 - Shot 21: pekikan elang diambil dari video referensi pemilik (`audio/ppnc-elang.mp3`), bukan efek braam.
 
@@ -89,7 +89,7 @@ Opening dijalankan sebagai halaman web layar penuh di Chrome, pada laptop yang t
 - Facial verification (17): mulai 70% garis pindai, grid, dan teks berubah hijau + ding.
 - Mulai shot 19 sampai akhir (18 tetap hijau): lingkaran, cincin loading, partikel, dan teks bawah beraksen biru.
 - Centang hijau + bunyi sukses di 10 VERIFIED, 15 Suara terkonfirmasi, 18 Wajah terverifikasi (sama seperti 03c).
-- Alur otomatis: setiap scene lanjut sendiri setelah teks memudar. Berhenti hanya di validasi suara (07, 09, 14, tunggu L/G) dan di WELCOME LEADERS! (tunggu Lanjut video).
+- Alur otomatis: setiap scene lanjut sendiri setelah teks memudar. Berhenti hanya di validasi suara (07, 09, 14, tunggu L/G). Sejak 14 Des WELCOME LEADERS! tidak lagi ditahan: langsung memudar hitam 2 detik lalu video diputar (Spasi di situ melewati ke video).
 - Tombol operator (presenter view & HP): Restart, Gagal, Lolos, Lanjut video. Spasi = mulai / ke video / jeda video. Opsi "Lanjut otomatis" di panel dihapus.
 - Jeda lebih panjang: 20 → elang 1,5 dtk, elang → WELCOME LEADERS! 1,6 dtk. Glow lingkaran ditipiskan supaya tidak terlihat blur.
 - Babak UNSTOPPABLE dihapus (12 aturan panggil-jawab, 13 Anda siap?, 14 PPNC!/UNSTOPPABLE, 15 Suara terkonfirmasi). Setelah 09 → 10 VERIFIED langsung ke 16 pemindaian wajah. Validasi suara tinggal 07 dan 09.
