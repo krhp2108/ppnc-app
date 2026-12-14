@@ -4,8 +4,14 @@ Tujuan: satu video highlight **paling lama 3:00** (usahakan pas sekitar 3 menit,
 
 ## Keputusan 14 Des 2026 (terbaru, menggantikan aturan di bawah yang bertentangan)
 
+**Aturan tetap untuk setiap PPNC berikutnya (pemilik, 14 Des 2026):**
+- Gaya edit sudah baku: hasil analisa dua video referensi tim Creative PPNC 2026 (rinciannya di bawah). **Tim Creative tidak perlu mengirim video referensi lagi.** Mereka cukup mengunggah **satu lagu** di kartu Upload referensi.
+- Editor mengedit semua cuplikan, dari Preparation sampai hari terakhir, dengan lagu itu **sampai lagunya habis**. **Panjang video = panjang lagu** (lagu 2:30 → video 2:30; lagu 3:17 → video 3:17). Tidak ada batas 3 menit lagi.
+- Deteksi beat dan frasa lagu (librosa), potong klip di ketukan, bagi bagian per frasa: Preparation lebih pendek kalau cuplikannya sedikit, sisanya dibagi rata untuk tiap hari, kartu akhir di bagian akhir lagu.
+- Skrip editnya ada di `dev/highlight/` (`score.py` pilih momen tajam & tidak goyang, `plan.py` daftar potongan per ketukan, `render.py` potongan 4:3, `titles.py` judul & kartu akhir). Sesuaikan daftar klip di `plan.py` setiap acara.
+
 Dari catatan referensi tim Creative (tab `Catatan Referensi`) dan pemilik:
-- **Musik: file `Lagu ppnc` di `Referensi/`, diputar utuh dari awal sampai habis (±3:17).** Batas 3:00 tidak berlaku lagi (keputusan pemilik). Lagu tidak diulang per hari, potongan klip mengikuti beat (129 BPM). Lagu dari video referensi tidak dipakai.
+- **Musik PPNC 2026: file `Lagu ppnc` di `Referensi/`, diputar utuh dari awal sampai habis (±3:17).** Lagu tidak diulang per hari, potongan klip mengikuti beat (129 BPM). Lagu dari video referensi tidak dipakai.
 - **Judul bagian:** kotak merah, teks putih tebal miring, efek glitch RGB: `PREPARATION PPNC`, `PPNC DAY 1`, `PPNC DAY 2`, `PPNC DAY 3` (menggantikan THIS IS THE DAY dan H-1 PPNC · PREPARING).
 - **Kartu akhir:** `PPNC INDONESIA` dengan tulisan merah kecil `BORN TO BE A LEADER`.
 - **Pembagian waktu di lagu** (batas bagian jatuh di awal frasa lagu, tiap frasa 32 ketukan ≈ 14,86 dtk):
