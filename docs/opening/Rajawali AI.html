@@ -226,7 +226,7 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
       <input type="file" id="vidPick" accept="video/*" hidden>
     </div>
     <p class="small mute" style="margin:8px 0 0">Setelah WELCOME LEADERS!, tekan <kbd>Spasi</kbd>: layar memudar gelap lalu video diputar layar penuh. Saat video jalan, <kbd>Spasi</kbd> = jeda/lanjut.<br>
-    Cara paling aman untuk offline: <b>taruh file video di folder yang sama dengan file ini, dengan nama <code class="vidname">ppnc-video.mp4</code></b>, otomatis terdeteksi. Bisa juga lewat "Pilih video…", video disimpan di Chrome laptop ini. Pakai format MP4 (H.264) supaya pasti bisa diputar Chrome.</p>
+    Cara paling aman untuk offline: <b>taruh file video di folder <code class="viddir">Video Hari 1</code> (di sebelah file ini), dengan nama <code class="vidname">ppnc-video.mp4</code></b>, otomatis terdeteksi. Di folder yang sama dengan file ini juga bisa. Bisa juga lewat "Pilih video…", video disimpan di Chrome laptop ini. Pakai format MP4 (H.264) supaya pasti bisa diputar Chrome.</p>
     <p class="small" style="margin:10px 0 0">Layar loop PPNC: <b id="loopVidStatus">memeriksa…</b></p>
     <p class="small mute" style="margin:4px 0 0">Supaya layar loop mulus 60 fps, taruh <code>PPNC Intro 3D UHD 60fps.mp4</code> dan <code>PPNC Loop UHD 60fps.mp4</code> (dan/atau versi <code>1080p 60fps</code>) di folder yang sama. Layar proyektor 1440p ke atas memakai UHD, di bawahnya 1080p. Kalau UHD masih berat, pindahkan file UHD keluar folder supaya 1080p yang dipakai. Tanpa file ini, layar loop memakai animasi langsung.</p>
   </div>
@@ -302,7 +302,7 @@ const DAY_SHOTS = {
   '1':['01','03','03b','03c','04','05','06','13','07','08','09','10','16','17','18','19','20','21a','21','22'],
   '2':['01','03','h2a','h2b','h2c','h2d','h2e','13','h2f','h2g','h2u','21a','h2w','22'],
   '3':['01','h3o','h3h','h3m','v3','h3a','h3b','h3c','h3d','h3l','21a','h3s','h3p','h3t','22']};
-let DAY,SHOTS,HOLD,START,DAYNAME,VIDEO_FILE,VIDKEY,VOICES;
+let DAY,SHOTS,HOLD,START,DAYNAME,VIDEO_FILE,VIDEO_DIR,VIDKEY,VOICES;
 function applyDay(d){
   DAY = ['1','2','3'].includes(String(d)) ? String(d) : '1';
   SHOTS = DAY_SHOTS[DAY];
@@ -310,6 +310,7 @@ function applyDay(d){
   START = DAY==='3' ? 'h3o' : '03';
   DAYNAME = {'1':'Opening hari 1','2':'Opening hari 2','3':'Penutup hari 3'}[DAY];
   VIDEO_FILE = {'1':'ppnc-video.mp4','2':'ppnc-video-hari2.mp4','3':'ppnc-video-hari3.mp4'}[DAY];
+  VIDEO_DIR = 'Video Hari '+DAY;
   VIDKEY = DAY==='1' ? 'video' : 'video-'+DAY;
   VOICES = VOICES_ALL.filter(([id])=>SHOTS.includes(id) || (id==='09b'&&DAY==='1') || (id==='h2x'&&DAY==='2'));
 }
@@ -318,7 +319,7 @@ const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas
 const VTEXT = Object.fromEntries(VOICES_ALL);
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
-const BUILD = '20261211061818';
+const BUILD = '20261214000534';
 const INFO = {
  '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Lanjut video → mulai, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
@@ -1111,10 +1112,15 @@ let vidTok=0;
 async function resolveVideo(){
   videoURL=null; const tok=++vidTok;
   try{ const b=await idb('readonly',st=>st.get(VIDKEY)); if(tok!==vidTok) return; if(b){ videoURL=URL.createObjectURL(b); vidStatus('<span class="okc">✓ '+(b.name||'video pilihan')+'</span> (tersimpan di Chrome laptop ini)'); return; } }catch(e){}
-  const v=document.createElement('video'); v.preload='metadata'; v.muted=true;
-  v.onloadedmetadata=()=>{ if(videoURL||tok!==vidTok) return; videoURL=VIDEO_FILE; vidStatus('<span class="okc">✓ '+VIDEO_FILE+'</span> di folder yang sama ('+Math.round(v.duration)+' dtk)'); };
-  v.onerror=()=>{ if(!videoURL&&tok===vidTok) vidStatus('<span class="bad">belum ada</span>: pilih video, atau taruh <code>'+VIDEO_FILE+'</code> di sebelah file ini'); };
-  v.src=VIDEO_FILE;
+  const dir=VIDEO_DIR+'/', cands=[dir+VIDEO_FILE, VIDEO_FILE];
+  const probe=i=>{
+    if(i>=cands.length){ if(!videoURL&&tok===vidTok) vidStatus('<span class="bad">belum ada</span>: pilih video, atau taruh <code>'+VIDEO_FILE+'</code> di folder <code>'+VIDEO_DIR+'</code>'); return; }
+    const v=document.createElement('video'); v.preload='metadata'; v.muted=true;
+    v.onloadedmetadata=()=>{ if(videoURL||tok!==vidTok) return; videoURL=cands[i]; vidStatus('<span class="okc">✓ '+cands[i]+'</span> ('+Math.round(v.duration)+' dtk)'); };
+    v.onerror=()=>{ if(tok===vidTok) probe(i+1); };
+    v.src=cands[i];
+  };
+  probe(0);
 }
 $('#btnVid').onclick=()=>$('#vidPick').click();
 $('#vidPick').onchange=async e=>{
@@ -1122,7 +1128,7 @@ $('#vidPick').onchange=async e=>{
   vidStatus('menyimpan '+f.name+'…');
   videoURL=URL.createObjectURL(f);
   try{ await idb('readwrite',st=>st.put(f,VIDKEY)); vidStatus('<span class="okc">✓ '+f.name+'</span> (tersimpan di Chrome laptop ini, '+Math.round(f.size/1e6)+' MB)'); sendStage({cmd:'reload'}); }
-  catch(err){ vidStatus('<span class="warn">✓ '+f.name+' dipakai sekarang, tapi tidak bisa disimpan permanen</span>. Taruh file sebagai <code>'+VIDEO_FILE+'</code> di folder yang sama supaya aman.'); }
+  catch(err){ vidStatus('<span class="warn">✓ '+f.name+' dipakai sekarang, tapi tidak bisa disimpan permanen</span>. Taruh file sebagai <code>'+VIDEO_FILE+'</code> di folder <code>'+VIDEO_DIR+'</code> supaya aman.'); }
 };
 $('#btnVidClear').onclick=async()=>{ try{ await idb('readwrite',st=>st.delete(VIDKEY)); }catch(e){} resolveVideo(); sendStage({cmd:'reload'}); };
 $('#btnVidTest').onclick=async()=>{
@@ -1231,6 +1237,7 @@ function dayUI(){
   $('#dayname').textContent=DAYNAME+' · presenter view';
   document.querySelectorAll('.daypick button').forEach(b=>b.classList.toggle('on',b.dataset.day===DAY));
   document.querySelectorAll('.vidname').forEach(e=>e.textContent=VIDEO_FILE);
+  document.querySelectorAll('.viddir').forEach(e=>e.textContent=VIDEO_DIR);
 }
 function switchDay(d){
   if(d===DAY) return;
