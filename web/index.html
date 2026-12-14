@@ -556,7 +556,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.14-1</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.14-2</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -715,11 +715,13 @@ const RD_GATE=/regist|open gate/i,RD_CREW=/briefing|prepar/i;
 /* check-in dibuka saat registrasi / open gate hari itu mulai (Rundown); tanpa itu, acara pertama selain briefing crew. Server juga mengunci */
 /* Config checkinHari: check-in hanya di tanggal itu, sesudahnya tertutup (done). checkinManual = hari ini: dibuka Director */
 const tglPanjang=x=>new Date(x+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+/* jam tutup check-in: batas registrasi (sudah termasuk perpanjangan); tanpa acara registrasi/open gate tidak ditutup otomatis. Sama dengan ppncCkEnd_ di server */
+function ckEnd(day){const tj=(S.cfg||{}).telatJam||'';if(tj.slice(0,10)===day)return tj.slice(11,16);return rdItems(day).some(x=>RD_GATE.test(x.acara))?String(startOf(day)).slice(0,5):''}
 function ckOpen(){const d=new Date(),day=ymd(d),now=d.getHours()*60+d.getMinutes(),cf=S.cfg||{},hari=cf.checkinHari||'',at=x=>{const it=rdItems(x);if(!it.length)return null;return(it.find(r=>RD_GATE.test(r.acara))||it.find(r=>!RD_CREW.test(r.acara))||it[0]).mulai.slice(0,5)};
   if(cf.checkinManual===day)return{open:true,manual:true};
   if(hari&&day>hari)return{open:false,done:true,msg:'Riwayat check-in tetap bisa dilihat di bawah.'};
   if(hari&&day<hari){const t=at(hari);return{open:false,msg:`Check-in dibuka ${tglPanjang(hari)}${t?' pukul '+t:''} sesuai Rundown.`}}
-  const t=at(day);if(t!==null&&now>=hm(t))return{open:true};if(t!==null)return{open:false,msg:`Check-in dibuka hari ini pukul ${t} sesuai Rundown.`};
+  const t=at(day);if(t!==null&&now>=hm(t)){const e=ckEnd(day);return e&&now>=hm(e)?{open:false,closed:true,end:e,msg:`Ditutup pukul ${e} sesuai Rundown. Hanya Director atau Prodco yang bisa memperpanjang.`}:{open:true}}if(t!==null)return{open:false,msg:`Check-in dibuka hari ini pukul ${t} sesuai Rundown.`};
   const nx=rdDays().find(x=>x>day);return{open:false,msg:nx?`Check-in dibuka ${tglPanjang(nx)} pukul ${at(nx)} sesuai Rundown.`:'Belum ada Rundown untuk hari ini.'}}
 setInterval(()=>{if(view==='checkin'&&!document.hidden)renderCheckin()},30000);
 function qPaint(){const qi=$('#q'),o=$('#qo'),v=qi.value.toUpperCase(),cs=getComputedStyle(qi);
@@ -731,12 +733,12 @@ function renderCheckin(){qPaint();
   if(selK&&grp.some(x=>x.k===selK))grp=grp.filter(x=>x.k===selK);
   const ck=ckOpen(),dir=isAdmin(u);$('#ckShut').hidden=ck.open?!ck.manual:!can&&!dir;
   $('#ckShut').innerHTML=ck.open&&!ck.manual?'':ck.open?`<b>Sesi check-in dibuka Director/Prodco, khusus hari ini.</b>${dir?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="0">Tutup sesi check-in</button>':''}`
-    :`<b>${ck.done?'Sesi check-in sudah ditutup.':'Check-in belum dibuka.'}</b> ${esc(ck.msg)}${dir?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="1">Buka sesi check-in hari ini</button>':''}`;
+    :`<b>${ck.done||ck.closed?'Sesi check-in sudah ditutup.':'Check-in belum dibuka.'}</b> ${esc(ck.msg)}${dir&&!ck.closed?'<button class="cap" style="margin-top:10px;width:100%" data-ckman="1">Buka sesi check-in hari ini</button>':''}`;
   $('#ciCard').hidden=!!ck.done&&!cp;
-  const st0=ck.open?startOf(ymd(new Date())):'',ext=((S.cfg||{}).telatJam||'').slice(0,10)===ymd(new Date());
-  $('#ckExt').hidden=!(ck.open&&dir&&st0);
-  if(!$('#ckExt').hidden)$('#ckExt').innerHTML=`<b>${ext?'Registrasi diperpanjang sampai':'Batas registrasi'} pukul ${esc(st0)}</b><div class="hint" style="margin-top:2px">Check-in setelah jam itu ditandai telat. Perpanjangan berlaku hari ini saja.</div><div style="display:flex;gap:8px;margin-top:10px"><button class="cap" style="flex:1" data-regext="15">Perpanjang registrasi 15 menit</button>${ext?'<button class="undo" data-regext="0">Kembalikan</button>':''}</div>`;
-  $('#startInfo').textContent=st0&&!dir?`${ext?'Registrasi diperpanjang sampai pukul '+st0+'.':'Acara hari ini mulai pukul '+st0+' (dari Rundown).'} Check-in setelahnya ditandai telat.`:(isAdmin(u)&&!rdItems().length?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
+  const st0=ck.open||ck.closed?startOf(ymd(new Date())):'',ext=((S.cfg||{}).telatJam||'').slice(0,10)===ymd(new Date());
+  $('#ckExt').hidden=!((ck.open||ck.closed)&&dir&&st0);
+  if(!$('#ckExt').hidden)$('#ckExt').innerHTML=`<b>${ext?'Registrasi diperpanjang sampai':'Batas registrasi'} pukul ${esc(st0)}</b><div class="hint" style="margin-top:2px">${ck.closed?'Check-in sudah ditutup. Perpanjang untuk membukanya lagi 15 menit.':'Setelah jam itu check-in ditutup. Perpanjangan berlaku hari ini saja.'}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="cap" style="flex:1" data-regext="15">Perpanjang registrasi 15 menit</button>${ext?'<button class="undo" data-regext="0">Kembalikan</button>':''}</div>`;
+  $('#startInfo').textContent=st0&&!dir&&ck.open?`${ext?'Registrasi diperpanjang sampai pukul '+st0+'.':'Registrasi sampai pukul '+st0+' (dari Rundown).'} ${ckEnd(ymd(new Date()))?'Setelah itu check-in ditutup.':'Check-in setelahnya ditandai telat.'}`:(isAdmin(u)&&!rdItems().length?'Isi Rundown hari ini supaya keterlambatan terhitung.':'');
   let sg='',det='';
   if(!S.pes.size)det='<div class="empty">Belum ada data peserta.</div>';
   else if(grp.length){
@@ -746,7 +748,7 @@ function renderCheckin(){qPaint();
       <div class="two"><div><span class="k">Level</span><b>${esc(lvName(p.level))}</b></div><div><span class="k">Upline Presidents Team</span><b>${esc(p.pt||'—')}</b></div></div>
       <div style="display:flex;justify-content:space-between;align-items:end;gap:8px"><div><span class="k">ID Herbalife</span><b style="font:700 16px Sora,system-ui">${esc(p.hid)}</b></div>${cp?`<button class="undo" data-pedit="${esc(pk)}">Edit data</button>`:''}</div>
       ${p.hadir?`<div class="okb">✓ Sudah hadir</div><div class="stamp"><span class="k">Hadir pukul</span><div class="t">${esc(fmtS(p.waktu))}</div><div class="row"><span>${lateTag(p.waktu)} <small>${p.oleh?'oleh '+esc(tc(p.oleh)):''}</small></span>${canUndo(u)?`<button class="undo${sureUndo===pk?' sure':''}" data-undo="${esc(pk)}">${sureUndo===pk?'Yakin batalkan?':'Batalkan'}</button>`:''}</div></div>`
-        :canLv(u,p)&&!ck.open?`<div class="empty" style="padding:6px">Belum hadir · check-in belum dibuka</div>`:canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Mengabsen…':'Tandai hadir'}</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?' · diabsen tim '+whoLv(p):''}</div>`}
+        :canLv(u,p)&&!ck.open?`<div class="empty" style="padding:6px">Belum hadir · check-in ${ck.closed?'sudah ditutup':'belum dibuka'}</div>`:canLv(u,p)?`<button class="go mark" data-in="${esc(pk)}" ${pending.has(pk)?'disabled':''}>${pending.has(pk)?'Mengabsen…':'Tandai hadir'}</button>`:`<div class="empty" style="padding:6px">Belum hadir${can?' · diabsen tim '+whoLv(p):''}</div>`}
     </div>`}).join('')+(grp.length<all?`<button class="cap" style="margin-top:10px" data-pick="" data-hid="${esc(k)}">Lihat semua (${all} orang dengan ID ini)</button>`:'')+(cp?`<button class="undo" style="margin-top:12px" data-padd="${esc(grp[0].hid)}">+ Pasangan dengan ID ini</button>`:'');
   }else if(q.length>=2){
     const hits=[];for(const x of S.pes.values()){const id=norm(x.hid),n=norm(x.nama);const sc=id.startsWith(q)?1:id.includes(q)?2:n.startsWith(q)?3:n.includes(q)?4:-1;if(sc>=0)hits.push([sc,x])}

@@ -156,10 +156,22 @@ function ppncCkOpen_() {
   const rows = ppncRead_('rundown').rows.filter(r => /^\d{1,2}:\d{2}/.test(String(r.mulai)));
   const at = day => { const it = rows.filter(r => !r.tanggal || String(r.tanggal) === day).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai)); if (!it.length) return null; const g = it.find(r => /regist|open gate/i.test(String(r.acara))) || it.find(r => !/briefing|prepar/i.test(String(r.acara))) || it[0]; return String(g.mulai).slice(0, 5); };
   if (hari && ymd < hari) return { open: false, msg: 'Check-in belum dibuka. Dibuka ' + hari.split('-').reverse().join('/') + (at(hari) ? ' pukul ' + at(hari) : '') + ' sesuai Rundown.' };
-  const t = at(ymd); if (t !== null && ppncHm_(hh) >= ppncHm_(t)) return { open: true };
+  const t = at(ymd);
+  if (t !== null && ppncHm_(hh) >= ppncHm_(t)) {
+    const end = ppncCkEnd_(cfg, ymd);
+    if (end && ppncHm_(hh) >= ppncHm_(end)) return { open: false, msg: 'Sesi check-in ditutup pukul ' + end + ' sesuai Rundown. Hanya Director atau Prodco yang bisa memperpanjangnya.' };
+    return { open: true };
+  }
   if (t !== null) return { open: false, msg: 'Check-in belum dibuka. Dibuka hari ini pukul ' + t + ' sesuai Rundown.' };
   const next = rows.map(r => String(r.tanggal)).filter(d => d > ymd).sort()[0];
   return { open: false, msg: next ? 'Check-in belum dibuka. Dibuka ' + next.split('-').reverse().join('/') + ' pukul ' + at(next) + ' sesuai Rundown.' : 'Check-in belum dibuka. Belum ada Rundown untuk hari ini.' };
+}
+/** Jam tutup check-in hari itu: batas registrasi yang sudah diperpanjang (telatJam), atau selesainya acara registrasi / open gate di Rundown. Tanpa acara itu: tidak ditutup otomatis. */
+function ppncCkEnd_(cfg, ymd) {
+  const tj = String(cfg.telatJam || '');
+  if (tj.slice(0, 10) === ymd) return tj.slice(11, 16);
+  const gate = ppncRead_('rundown').rows.some(r => ppncHm_(r.mulai) !== null && (!r.tanggal || String(r.tanggal) === ymd) && /regist|open gate/i.test(String(r.acara)));
+  return gate ? ppncTelatBase_(ymd) : '';
 }
 const ppncNeedLv_ = (me, p) => { if (me.lv.indexOf(ppncLvOf_(p.level)) < 0) throw new Error(({ 'Registrasi TAB': 'Registrasi TAB hanya mengabsen PT, MT, dan GET.', 'Help Desk': 'Help Desk hanya mengabsen Tamu.' })[me.tim] || 'Registration hanya mengabsen SPV dan WT. PT, MT, GET diabsen Registrasi TAB; Tamu oleh Help Desk.'); };
 const ppncNeedPeserta_ = me => { if (!me.peserta) throw new Error('Hanya tim Help Desk, Director atau Prodco'); };
