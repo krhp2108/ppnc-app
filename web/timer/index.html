@@ -11,23 +11,26 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:"Segoe UI
 button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 
-/* ===== layar TV ===== */
-#tv{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;gap:2vh;cursor:none}
-#tv.ctl{position:relative;inset:auto;height:auto;min-height:0;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;cursor:default;overflow:hidden;padding:2% 3%}
-.top{position:absolute;top:2.5vh;left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:baseline;color:var(--mut);font-weight:600;font-size:3.2vh;letter-spacing:.02em}
-#tv.ctl .top{top:3%;left:3%;right:3%;font-size:1.6vw}
-#tSesi{color:#d9d9e3;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== layar TV ===== (satuan cqh/cqw = persen tinggi/lebar layar TV, jadi pratinjau di panel sama persis) */
+#tv{position:fixed;inset:0;container-type:size;overflow:hidden;cursor:none;background:var(--bg)}
+#tv.ctl{position:relative;inset:auto;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;cursor:default}
+.top{position:absolute;top:2.5cqh;left:3cqw;right:3cqw;display:flex;justify-content:space-between;align-items:baseline;color:var(--mut);font-weight:600;font-size:3.6cqh;letter-spacing:.02em}
+#tSesi{color:#d9d9e3;max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tJam{font-variant-numeric:tabular-nums}
-#tTime{font-weight:800;font-variant-numeric:tabular-nums;line-height:.9;letter-spacing:-.02em;font-size:min(34vw,52vh);color:var(--ok);white-space:nowrap}
+#tWrap{position:absolute;left:3cqw;right:3cqw;top:8cqh;bottom:5cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqh;transition:top .35s ease,bottom .35s ease}
+#tv.hasNote #tWrap{top:7cqh;bottom:62cqh}
+#tTime{font-weight:800;font-variant-numeric:tabular-nums;line-height:.86;letter-spacing:-.02em;color:var(--ok);white-space:nowrap}
+#tTime.ready{transition:font-size .35s ease}
 #tTime.warn{color:var(--warn)}
 #tTime.bad{color:var(--bad)}
 #tTime.over{color:var(--bad);animation:pulse 1s steps(1) infinite}
 #tTime.idle{color:#6f6f7d}
-#tSub{font-size:3.4vh;color:var(--mut);font-weight:600;letter-spacing:.08em;text-transform:uppercase;min-height:1.2em}
-#tv.ctl #tSub{font-size:1.4vw}
-#tNote{width:100%;max-width:92vw;text-align:center;font-weight:800;line-height:1.15;font-size:8vh;padding:2.2vh 3vw;border-radius:2vh;border:.5vh solid transparent;overflow-wrap:anywhere}
-#tv.ctl #tNote{font-size:3.6vw;border-radius:1vw;padding:1% 2%}
-#tNote:empty{display:none}
+#tSub{font-size:3.4cqh;color:var(--mut);font-weight:700;letter-spacing:.1em;text-transform:uppercase;min-height:1.1em;line-height:1.1}
+#tv.hasNote #tSub{font-size:2.6cqh}
+/* kapsul catatan: mengisi bawah layar, teks kapital dibesarkan sampai pas dengan kapsul */
+#tNote{position:absolute;left:3cqw;right:3cqw;top:40cqh;bottom:4cqh;display:none;align-items:center;justify-content:center;text-align:center;border-radius:3.5cqh;border:.8cqh solid transparent;padding:2.5cqh 3cqw;overflow:hidden}
+#tv.hasNote #tNote{display:flex}
+#tNoteT{display:block;font-weight:900;text-transform:uppercase;line-height:1.02;letter-spacing:.01em;overflow-wrap:break-word;max-width:100%}
 #tNote.c-kuning{background:#ffc531;color:#111}
 #tNote.c-merah{background:#e01e2e;color:#fff}
 #tNote.c-hijau{background:#18b65b;color:#fff}
@@ -35,8 +38,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 #tNote.blink{animation:blink .9s steps(1) infinite}
 @keyframes blink{50%{background:transparent;color:var(--fg);border-color:currentColor}}
 @keyframes pulse{50%{opacity:.25}}
-#tBar{position:absolute;left:0;bottom:0;height:1.4vh;background:var(--ok);transition:width 1s linear,background .3s}
-#tv.ctl #tBar{height:6px}
+#tBar{position:absolute;left:0;bottom:0;height:1.2cqh;background:var(--ok);transition:width 1s linear,background .3s}
 
 /* ===== panel operator ===== */
 #ctl{max-width:1180px;margin:0 auto;padding:18px 18px 40px;display:grid;grid-template-columns:1.15fr 1fr;gap:18px;cursor:default}
@@ -99,7 +101,7 @@ kbd{background:#1f1f29;border:1px solid var(--line);border-bottom-width:2px;bord
         <button class="btn" id="setDur">Pasang</button>
       </div>
       <div class="row" style="margin-top:8px">
-        <button class="btn sm" data-p="5">5′</button><button class="btn sm" data-p="10">10′</button><button class="btn sm" data-p="15">15′</button><button class="btn sm" data-p="20">20′</button><button class="btn sm" data-p="30">30′</button><button class="btn sm" data-p="45">45′</button><button class="btn sm" data-p="60">60′</button><button class="btn sm" data-p="75">75′</button><button class="btn sm" data-p="90">90′</button><button class="btn sm" data-p="120">120′</button>
+        <button class="btn sm" data-p="10">10′</button><button class="btn sm" data-p="15">15′</button><button class="btn sm" data-p="20">20′</button><button class="btn sm" data-p="30">30′</button><button class="btn sm" data-p="45">45′</button><button class="btn sm" data-p="60">60′</button><button class="btn sm" data-p="75">75′</button><button class="btn sm" data-p="90">90′</button><button class="btn sm" data-p="120">120′</button>
       </div>
       <div class="row" style="margin-top:12px">
         <button class="btn big pri" id="go">Mulai</button>
@@ -145,9 +147,8 @@ kbd{background:#1f1f29;border:1px solid var(--line);border-bottom-width:2px;bord
 
 <div id="tv">
   <div class="top"><span id="tSesi"></span><span id="tJam"></span></div>
-  <div id="tTime" class="idle">30:00</div>
-  <div id="tSub"></div>
-  <div id="tNote"></div>
+  <div id="tWrap"><div id="tTime" class="idle">30:00</div><div id="tSub"></div></div>
+  <div id="tNote"><span id="tNoteT"></span></div>
   <div id="tBar"></div>
 </div>
 
@@ -181,15 +182,28 @@ function paint(){
     if(!S.run&&l>0){cls=(lc===S.dur?'idle ':'')+cls;sub=lc===S.dur?'Siap':'Jeda'}
     if(!S.run&&l<=0)sub='Waktu habis';
   }
-  t.className=cls.trim();
-  /* angka sebesar mungkin tanpa terpotong: ukur lebar sebenarnya lalu kecilkan bila perlu */
-  const tv=$('#tv'),cs=getComputedStyle(tv),avail=tv.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),key=t.textContent.length+'|'+tv.clientWidth+'|'+tv.clientHeight;
-  if(t._k!==key){t._k=key;let fs=tv.clientHeight*.5;t.style.fontSize=fs+'px';if(t.offsetWidth>avail*.96){fs=fs*avail*.96/t.offsetWidth;t.style.fontSize=fs+'px'}}
+  t.className=(cls+(t._r?' ready':'')).trim();
+  fitTime();
   $('#tSub').textContent=sub;
   const bar=$('#tBar');bar.style.width=(pct*100)+'%';bar.style.background=cls.includes('bad')||cls.includes('over')?'var(--bad)':cls.includes('warn')?'var(--warn)':'#fff';
-  const n=$('#tNote');if(n.textContent!==S.note)n.textContent=S.note;
+  const n=$('#tNote'),nt=$('#tNoteT');if(nt.textContent!==S.note)nt.textContent=S.note;
+  $('#tv').classList.toggle('hasNote',!!S.note);
   n.className=S.note?('c-'+S.color+(S.blink?' blink':'')):'';
+  fitNote();
 }
+/* ukuran angka dihitung dari ukuran akhir area timer (bukan diukur saat animasi), jadi mengecil/membesar mulus */
+const cv=document.createElement('canvas').getContext('2d');
+function fitTime(){const t=$('#tTime'),tv=$('#tv'),W=tv.clientWidth,H=tv.clientHeight,note=!!S.note,key=t.textContent.length+'|'+W+'|'+H+'|'+note;
+  if(t._k===key)return;t._k=key;
+  cv.font='800 100px "Segoe UI",system-ui,sans-serif';const w1=cv.measureText(t.textContent.replace(/\d/g,'0')).width/100;
+  const areaH=H*(note?.31:.87)-H*(note?.03:.045),areaW=W*.94;
+  t.style.fontSize=Math.max(10,Math.min(areaH*.98,areaW*.97/w1))+'px';if(!t._r){t._r=1;setTimeout(()=>t.classList.add('ready'),50)}}
+/* teks catatan sebesar mungkin yang masih muat di kapsul (cari biner) */
+function fitNote(){const n=$('#tNote'),nt=$('#tNoteT');if(!S.note)return;const key=S.note+'|'+n.clientWidth+'|'+n.clientHeight;if(n._k===key)return;n._k=key;
+  const cs=getComputedStyle(n),bw=n.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),bh=n.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  let lo=8,hi=bh;for(let k=0;k<18;k++){const m=(lo+hi)/2;nt.style.fontSize=m+'px';if(nt.scrollWidth<=bw+1&&nt.offsetHeight<=bh+1)lo=m;else hi=m}
+  nt.style.fontSize=lo+'px'}
+addEventListener('resize',()=>{$('#tTime')._k='';$('#tNote')._k='';paint()});
 setInterval(paint,200);
 
 /* ===== sinkron antar jendela: postMessage ke jendela TV + BroadcastChannel + localStorage (cadangan) ===== */
@@ -236,9 +250,9 @@ async function openTv(){
       if(st&&st.state==='prompt'){say('Izin diberikan. Klik "Buka layar TV" sekali lagi.');return}
     }catch(e){say('Izin layar ditolak: jendela TV dibuka biasa, geser manual ke TV.')}
   }
-  if(scr)feat=`popup,fullscreen,left=${scr.availLeft},top=${scr.availTop},width=${scr.availWidth},height=${scr.availHeight}`;
+  if(scr)feat=`popup,fullscreen,left=${scr.left},top=${scr.top},width=${scr.width},height=${scr.height}`;
   else if(!sayTxt){say('Layar kedua tidak terdeteksi. Cek Win+P = Extend, atau geser jendela manual.')}
-  if(tvWin&&!tvWin.closed&&scr){try{tvWin.moveTo(scr.availLeft,scr.availTop);tvWin.resizeTo(scr.availWidth,scr.availHeight);tvWin.focus()}catch(e){}}
+  if(tvWin&&!tvWin.closed&&scr){try{tvWin.moveTo(scr.left,scr.top);tvWin.resizeTo(scr.width,scr.height);tvWin.focus()}catch(e){}}
   else tvWin=window.open(url,'ppncTV',feat);
   if(!tvWin){say('Popup diblokir: izinkan popup untuk halaman ini, lalu klik lagi.');return}
   setTimeout(push,400);setTimeout(tvStat,600)}
