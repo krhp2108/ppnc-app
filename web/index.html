@@ -476,6 +476,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <h3 id="rdT">Tambah acara</h3>
     <label for="rTgl">Tanggal</label><input id="rTgl" type="date" required min="2026-01-01">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="rMulai">Mulai</label><input id="rMulai" type="time" required></div><div><label for="rSelesai">Selesai</label><input id="rSelesai" type="time"></div></div>
+    <p class="hint" style="margin:4px 0 0">Kalau jam selesai diubah, acara berikutnya yang menyambung ikut bergeser otomatis.</p>
     <label for="rAcara">Acara</label><input id="rAcara" required placeholder="mis. Sesi 1 · Kepemimpinan">
     <label for="rPicBtn">Pengisi / PIC</label>
     <button type="button" class="msel" id="rPicBtn" aria-expanded="false" aria-controls="rPicOpt"><span id="rPicTxt"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -556,7 +557,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.14-2</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.14-3</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -832,7 +833,7 @@ $('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:
   if(!item.tanggal){$('#rErr').textContent='Pilih tanggal acara.';return}
   if(!item.mulai||!item.acara){$('#rErr').textContent='Isi jam mulai dan nama acara.';return}
   if(item.selesai&&hm(item.selesai)<=hm(item.mulai)){$('#rErr').textContent='Jam selesai harus setelah jam mulai.';return}
-  try{await act(e.submitter,()=>call('rdSave',{item}),'Rundown disimpan');rdDay=item.tanggal;closeRd();renderRundown()}catch(x){$('#rErr').textContent=x.message}});
+  try{const r=await act(e.submitter,()=>call('rdSave',{item}));toast(r&&r.moved?`Rundown disimpan · ${r.moved} acara berikutnya ikut bergeser`:'Rundown disimpan');rdDay=item.tanggal;closeRd();renderRundown()}catch(x){$('#rErr').textContent=x.message}});
 
 
 /* ---- video: upload cuplikan (Creative, Director, Prodco) & download highlight (semua crew) ---- */

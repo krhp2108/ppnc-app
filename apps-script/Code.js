@@ -258,7 +258,9 @@ const PPNC_ACTIONS = {
   boot(b) { const me = ppncAuth_(b.token); return { me: me, data: ppncData_(), push: ppncPushCfg_() }; },
 
   sync(b) {
-    const me = ppncAuth_(b.token), rev = ppncRev_();
+    const me = ppncAuth_(b.token);
+    try { ppncRdSig_(false); } catch (e) { /* cek perubahan langsung di Sheet tidak boleh menggagalkan sync */ }
+    const rev = ppncRev_();
     if (Number(b.rev) === rev) return { same: true, rev: rev, me: me };
     return { me: me, data: ppncData_() };
   },
@@ -452,11 +454,13 @@ const PPNC_ACTIONS = {
       if (!t.sh.getRange(1, 7).getValue()) t.sh.getRange(1, 7).setValue('Tanggal').setFontWeight('bold');
       t.sh.getRange(1, 7, t.sh.getMaxRows(), 1).setNumberFormat('@');
       if (r) ppncWriteRow_('rundown', t.sh, r._row, o); else ppncAppend_('rundown', t.sh, o);
-      ppncBump_();
-      return { data: ppncData_(), old: old };
+      const moved = old ? ppncRdShift_(t.rows, old, o) : [];
+      moved.forEach(m => ppncWriteRow_('rundown', t.sh, m._row, m));
+      ppncBump_(); ppncRdSig_(true);
+      return { data: ppncData_(), old: old, moved: moved.length };
     });
-    ppncRdNotify_(me, res.old ? 'edit' : 'add', o, res.old);
-    return { data: res.data };
+    ppncRdNotify_(me, res.old ? 'edit' : 'add', o, res.old, res.moved);
+    return { data: res.data, moved: res.moved };
   },
 
   rdDel(b) {
@@ -702,7 +706,39 @@ function ppncRdWhen_(x) {
   const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
   return (d ? H[d.getDay()] + ' ' + (+m[3]) + ' ' + B[+m[2] - 1] + ', ' : '') + String(x.mulai || '') + (x.selesai ? '–' + x.selesai : '');
 }
-function ppncRdNotify_(me, kind, o, old) {
+/** Jam selesai acara diubah: acara berikutnya di hari yang sama yang tadinya menyambung (mulai = selesai lama)
+ *  atau sekarang bertabrakan ikut digeser, durasinya tetap. Berantai sampai ketemu jeda yang cukup.
+ *  Acara yang berjalan bersamaan (mulai sebelum selesai lama, mis. Open Gate) tidak disentuh. */
+function ppncRdShift_(rows, old, o) {
+  const oe = ppncHm_(old.selesai), ne = ppncHm_(o.selesai);
+  if (oe === null || ne === null || oe === ne || String(old.tanggal) !== o.tanggal) return [];
+  const f = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  const next = rows.filter(y => String(y.id) !== o.id && String(y.tanggal) === o.tanggal && ppncHm_(y.mulai) !== null && ppncHm_(y.mulai) >= oe)
+    .sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai));
+  const out = []; let po = oe, pn = ne;
+  for (const y of next) {
+    const st = ppncHm_(y.mulai), en = ppncHm_(y.selesai);
+    if (st !== po && st >= pn) break;
+    const d = pn - st, z = Object.assign({}, y, { mulai: f(st + d), selesai: en === null ? '' : f(Math.min(en + d, 23 * 60 + 59)) });
+    ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'].forEach(k => { z[k] = String(z[k] == null ? '' : z[k]); });
+    out.push(z);
+    if (en === null) break;
+    po = en; pn = en + d;
+  }
+  return out;
+}
+/** Tanda tangan isi tab Rundown: kalau tab diubah langsung di Sheet (bukan lewat aplikasi), rev dinaikkan supaya HP crew ikut terbarui. Dicek paling sering tiap 20 detik. */
+function ppncRdSig_(force) {
+  const c = CacheService.getScriptCache();
+  if (!force && c.get('rdSigChk')) return;
+  c.put('rdSigChk', '1', 20);
+  const sh = ppncSS_().getSheetByName('Rundown'); if (!sh) return;
+  const v = JSON.stringify(sh.getDataRange().getDisplayValues());
+  const h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, v, Utilities.Charset.UTF_8));
+  const P = PropertiesService.getScriptProperties();
+  if (P.getProperty('rdSig') !== h) { P.setProperty('rdSig', h); if (!force) ppncBump_(); }
+}
+function ppncRdNotify_(me, kind, o, old, moved) {
   try {
     const crew = ppncRead_('crew').rows, mine = crew.filter(c => ppncKey_(c.hid) === me.hid).length === 1;
     const to = crew.map(c => c.hid).filter(h => !(mine && ppncKey_(h) === me.hid));
@@ -716,7 +752,7 @@ function ppncRdNotify_(me, kind, o, old) {
       if (String(old.pic) !== o.pic) ch.push('PIC: ' + (o.pic || '-'));
       if (String(old.note) !== o.note) ch.push('catatan diperbarui');
       if (!ch.length) return;
-      title = 'Rundown diubah'; msg = o.acara + ' · ' + ch.join('; ');
+      title = 'Rundown diubah'; msg = o.acara + ' · ' + ch.join('; ') + (moved ? '; ' + moved + ' acara berikutnya ikut bergeser' : '');
     }
     console.log(ppncPush_(to, msg, title));
   } catch (e) { /* push gagal tidak menggagalkan simpan */ }
