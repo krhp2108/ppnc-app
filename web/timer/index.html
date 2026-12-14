@@ -245,20 +245,23 @@ function tvStat(){const s=$('#tvStat');if(!s)return;const ok=tvWin&&!tvWin.close
   s.innerHTML=(ok?'<b>● Layar TV terhubung'+(tvFull?' · layar penuh':'')+'</b>':'Layar TV belum dibuka')+(sayTxt?'<br><span style="color:#ffc531">'+sayTxt+'</span>':'');
   $('#fullTv').hidden=!ok||tvFull;$('#openTv').textContent=ok?'Pindahkan ulang ke TV':'Buka layar TV'}
 /* buka jendela TV langsung di layar kedua (Window Management API, Chrome/Edge); izin diminta sekali */
+/* daftar layar disimpan setelah izin pertama, supaya klik berikutnya langsung membuka jendela (izin di file:// tidak selalu tercatat sebagai "granted") */
+let SD=null;
+const pickScr=()=>SD?(SD.screens.find(x=>x!==SD.currentScreen&&!x.isInternal)||SD.screens.find(x=>x!==SD.currentScreen)||null):null;
+if('getScreenDetails' in window&&!IS_TV)navigator.permissions.query({name:'window-management'}).then(st=>{if(st.state==='granted')getScreenDetails().then(d=>{SD=d}).catch(()=>{})}).catch(()=>{});
 async function openTv(){
   sayTxt='';
-  const url=location.pathname+location.search+'#tv';let feat='popup,width=1280,height=720',scr=null;
-  if('getScreenDetails' in window){
-    try{const st=await navigator.permissions.query({name:'window-management'}).catch(()=>null);
-      const sd=await getScreenDetails();scr=sd.screens.find(x=>x!==sd.currentScreen&&!x.isInternal)||sd.screens.find(x=>x!==sd.currentScreen)||null;
-      if(st&&st.state==='prompt'){say('Izin diberikan. Klik "Buka layar TV" sekali lagi.');return}
-    }catch(e){say('Izin layar ditolak: jendela TV dibuka biasa, geser manual ke TV.')}
-  }
-  if(scr)feat=`popup,fullscreen,left=${scr.left},top=${scr.top},width=${scr.width},height=${scr.height}`;
-  else if(!sayTxt){say('Layar kedua tidak terdeteksi. Cek Win+P = Extend, atau geser jendela manual.')}
-  if(tvWin&&!tvWin.closed&&scr){try{tvWin.moveTo(scr.left,scr.top);tvWin.resizeTo(scr.width,scr.height);tvWin.focus()}catch(e){}}
-  else tvWin=window.open(url,'ppncTV',feat);
-  if(!tvWin){say('Popup diblokir: izinkan popup untuk halaman ini, lalu klik lagi.');return}
+  const url=location.pathname+location.search+'#tv';let feat='popup,width=1280,height=720';
+  if(!SD&&'getScreenDetails' in window){try{SD=await getScreenDetails()}catch(e){say('Izin layar ditolak: jendela TV dibuka biasa, geser manual ke TV.')}}
+  const scr=pickScr();
+  if(scr)feat=`popup,left=${scr.left},top=${scr.top},width=${scr.width},height=${scr.height}`;
+  else if(!sayTxt)say('Layar kedua tidak terdeteksi. Cek Win+P = Extend, lalu klik lagi (atau geser jendela manual).');
+  if(tvWin&&!tvWin.closed){if(scr){try{tvWin.moveTo(scr.left,scr.top);tvWin.resizeTo(scr.width,scr.height)}catch(e){}}tvWin.focus();setTimeout(push,300);return}
+  /* jendela baru butuh klik yang masih "segar"; kalau tadi sempat muncul kotak izin, minta klik sekali lagi */
+  if(navigator.userActivation&&!navigator.userActivation.isActive){say('Layar kedua siap. Klik "Buka layar TV" sekali lagi.');return}
+  tvWin=window.open(url,'ppncTV',feat);
+  if(!tvWin){say('Popup diblokir: klik ikon di ujung kanan kolom alamat, pilih "Selalu izinkan pop-up", lalu klik lagi.');return}
+  if(scr){setTimeout(()=>{try{tvWin.moveTo(scr.left,scr.top);tvWin.resizeTo(scr.width,scr.height)}catch(e){}},300)}
   setTimeout(push,400);setTimeout(tvStat,600)}
 /* layar penuh di jendela TV: klik di panel ini, izinnya "dititipkan" ke jendela TV (Capability Delegation) */
 function fullTv(){if(!tvWin||tvWin.closed)return;try{tvWin.postMessage({ppncFull:1},{targetOrigin:'*',delegate:'fullscreen'})}catch(e){tvWin.postMessage({ppncFull:1},'*')}
