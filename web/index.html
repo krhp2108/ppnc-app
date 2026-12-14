@@ -556,7 +556,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.13-2</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.14-1</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -799,18 +799,19 @@ function renderRundown(){
   $('#addRd').hidden=!adm;
   $('#rdDays').innerHTML=days.length>1||(days.length&&days[0]!==today)?days.map(x=>`<button aria-pressed="${x===rdDay}" data-rdday="${x}">${esc(tglTxt(x))}${x===today?' · Hari ini':''}</button>`).join(''):'';
   const it=rdItems(today),end=(x,i,a)=>hm(x.selesai)??(a[i+1]?hm(a[i+1].mulai):hm(x.mulai)+30);
-  const ci=it.findIndex((x,i)=>now>=hm(x.mulai)&&now<end(x,i,it)),ni=it.findIndex(x=>hm(x.mulai)>now);
+  /* beberapa sesi bisa berjalan bersamaan (mis. Open Registrasi 07:30–09:00 dan Open Gate 08:30): yang terakhir mulai jadi sorotan, semuanya ditandai Sekarang */
+  const act=it.filter((x,i)=>now>=hm(x.mulai)&&now<end(x,i,it)),ci=act.length?it.indexOf(act[act.length-1]):-1,ni=it.findIndex(x=>hm(x.mulai)>now);
   const nx=ni>=0?it[ni]:null,cu=ci>=0?it[ci]:null;
   const nd=days.find(x=>x>today),nf=nd?rdItems(nd)[0]:null;
   const nextDay=nf?`<div class="nx"><small>Berikutnya ${esc(tglTxt(nd,1))} · ${esc(nf.mulai)}</small><br><b>${esc(nf.acara)}</b></div>`:'';
   $('#rdNow').innerHTML=!S.rd.size?'<span class="hl">Rundown</span><h1>Belum ada rundown</h1><p class="hint">'+(adm?'Tambahkan acara dengan tombol di bawah.':'Director akan mengisi rundown.')+'</p>'
-    :cu?`<span class="hl">Sedang berlangsung</span><h1>${esc(cu.acara)}</h1><span class="tm">${esc(cu.mulai)}${cu.selesai?'–'+esc(cu.selesai):''}</span>${cu.pic?` <small>· ${esc(cu.pic)}</small>`:''}${nx?`<div class="nx"><small>Berikutnya ${esc(nx.mulai)}</small><br><b>${esc(nx.acara)}</b></div>`:nextDay}`
+    :cu?`<span class="hl">Sedang berlangsung</span><h1>${esc(cu.acara)}</h1><span class="tm">${esc(cu.mulai)}${cu.selesai?'–'+esc(cu.selesai):''}</span>${cu.pic?` <small>· ${esc(cu.pic)}</small>`:''}${act.length>1?`<p class="hint" style="margin-top:6px">Juga berlangsung: ${act.slice(0,-1).map(x=>esc(x.acara)+(x.selesai?' (s.d. '+esc(x.selesai)+')':'')).join(', ')}</p>`:''}${nx?`<div class="nx"><small>Berikutnya ${esc(nx.mulai)}</small><br><b>${esc(nx.acara)}</b></div>`:nextDay}`
     :nx?`<span class="hl">Berikutnya hari ini</span><h1>${esc(nx.acara)}</h1><span class="tm">${esc(nx.mulai)}${nx.selesai?'–'+esc(nx.selesai):''}</span>${nx.pic?` <small>· ${esc(nx.pic)}</small>`:''}<p class="hint" style="margin-top:8px">Mulai dalam ${(()=>{const m=hm(nx.mulai)-now;return m>=60?Math.floor(m/60)+' jam '+(m%60)+' menit':m+' menit'})()}</p>`
     :it.length?`<span class="hl">Rundown</span><h1>Acara hari ini sudah selesai</h1>${nextDay}`
     :nf?`<span class="hl">Acara berikutnya</span><h1>${esc(nf.acara)}</h1><span class="tm">${esc(tglTxt(nd,1))} · ${esc(nf.mulai)}${nf.selesai?'–'+esc(nf.selesai):''}</span>${nf.pic?` <small>· ${esc(nf.pic)}</small>`:''}`
     :'<span class="hl">Rundown</span><h1>Tidak ada acara hari ini</h1>';
-  const list=rdItems(rdDay),live=rdDay===today,lci=live?ci:-1;
-  $('#rdList').innerHTML=list.length?list.map((x,i)=>{const past=live?(i!==lci&&end(x,i,list)<=now):rdDay<today,cur=live&&list[i]===cu;
+  const list=rdItems(rdDay),live=rdDay===today;
+  $('#rdList').innerHTML=list.length?list.map((x,i)=>{const cur=live&&act.includes(x),past=live?(!cur&&end(x,i,list)<=now):rdDay<today;
     return `<div class="ti${cur?' cur':''}${past?' past':''}"><div class="h">${esc(x.mulai)}${x.selesai?`<small>${esc(x.selesai)}</small>`:''}</div><div class="ln"></div><div class="gl bx"><div class="row"><div>${cur?'<span class="badge-now">Sekarang</span>':''}<b>${esc(x.acara)}</b>${x.pic?`<div class="meta">${esc(x.pic)}</div>`:''}${!x.tanggal&&adm?'<div class="meta" style="color:var(--b)">Belum ada tanggal: ketuk Edit untuk mengisi</div>':''}</div>${adm?`<button class="ed" data-rd="${esc(x.id)}">Edit</button>`:''}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}</div></div>`}).join('')
     :'<div class="empty">Belum ada acara di tanggal ini.</div>';
 }
@@ -1144,7 +1145,9 @@ async function sync(){if(syncing||pending.size||!token||$('#app').hidden||docume
   try{const r=await call('sync',{rev:S.rev});if(!r.same)render()}catch(e){}finally{syncing=false}}
 setInterval(sync,6000);
 setInterval(()=>{if(S.me&&!$('#app').hidden&&document.visibilityState==='visible')loadVideo()},120000);
-document.addEventListener('visibilitychange',sync);
+document.addEventListener('visibilitychange',()=>{sync();if(document.visibilityState==='visible')render()});
+/* jam rundown ikut waktu nyata: gambar ulang tiap pergantian menit, juga saat app dibuka lagi */
+setTimeout(function tick(){if(!document.hidden)render();setTimeout(tick,60000-Date.now()%60000+200)},60000-Date.now()%60000+200);
 
 /* ---- versi baru: muat ulang tanpa memasang ulang ke Layar Utama ---- */
 const verOf=s=>(/Versi (\d{4}\.\d{2}\.\d{2}-\d+)/.exec(s)||[])[1]||'';
