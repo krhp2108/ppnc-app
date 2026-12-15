@@ -2,6 +2,15 @@
 
 `Rekognisi PPNC.html`: one offline file for the Recognition Awards / Graduation Night slides. It recreates the Canva "PPNC Recognition" design (blue starry cover, gold glitter, neon text). Names can be edited directly.
 
+## Impor dari spreadsheet "REKOGNISI PPNC" (hasil Google Form)
+Klik **📋 Impor dari Spreadsheet**. Buka tab PIN LEVEL / GELANG PERTUMBUHAN / TOP NC STAR, klik pojok kiri atas tabel, lalu Ctrl+C dan tempel. File CSV hasil download juga bisa.
+- **PIN LEVEL**: New World Team jadi daftar nama. WT 1% ke atas (GET, Millionaire, President) jadi slide judul + satu slide foto per orang. Foto diambil dari link form dan hanya tampil bila online dan Chrome login akun yang punya akses; kalau gagal, slide otomatis menampilkan badge + nama. Upload manual = tampil offline.
+- **GELANG PERTUMBUHAN**: kolom "N New Supervisor Firstline" jadi Sponsor New (N) SPV 1stline; kolom duplikasi jadi New Duplikasi (N) NC 1stline.
+- **TOP NC STAR**: per kategori 5K/7,5K/10K, nama owner & pasangan + TVP (diurutkan terbesar), muncul satu-satu.
+- Isian ganda (ID sama) diambil yang terbaru, dan nama dirapikan huruf besar-kecilnya. Kategori lama yang tidak ada di sheet disembunyikan. Periode, badge, dan foto yang sudah di-upload tetap.
+
+Background bergerak terus (loop): partikel emas mengalir, kilau menyapu, cincin partikel berputar, bintang jatuh.
+
 ## Cara pakai
 1. Buka file di Chrome (klik dua kali). Tidak perlu internet.
 2. Kiri: daftar blok. Tengah: form edit. Kanan: pratinjau + slide kecil.
