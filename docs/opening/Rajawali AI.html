@@ -11,7 +11,20 @@
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 body.cursorless{cursor:none}
 #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,133.333vh);aspect-ratio:4/3;background:#000;overflow:hidden;container-type:inline-size}
-#ring{position:absolute;inset:0;width:100%;height:100%}
+#ring{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s ease}
+#stage.yelon #ring{opacity:0}
+#yel{position:absolute;inset:0 0 9% 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9cqw;pointer-events:none;opacity:0;transition:opacity .4s ease;z-index:4}
+#stage.yelon #yel{opacity:1}
+#yel .t{font:800 italic 1.7cqw/1 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.14em;color:#cfe3ff;margin-bottom:.6cqw}
+#yel .l{font:900 3.3cqw/1.18 Montserrat,"Segoe UI",Arial,sans-serif;padding:.2cqw 1.1cqw;border-radius:.4cqw;color:#fff;transform:skewX(-6deg);box-shadow:0 .4cqw 1.6cqw #0008}
+#stage.yelon #yel .l{animation:yelin .45s cubic-bezier(.2,.8,.2,1) both}
+#yel .r{background:#E0263F}#yel .b{background:#1f4fe0}#yel .y{background:#f5d90a;color:#111}#yel .k{background:#111;outline:.15cqw solid #fff}
+@keyframes yelin{from{opacity:0;transform:translateY(1.4cqw) skewX(-6deg)}}
+#low{z-index:5}
+.yelbtn{display:none}.day2 .yelbtn{display:inline-flex;align-items:center;justify-content:center}
+.ctrl button.yelbtn{background:#f5d90a;color:#111;border-color:#f5d90a;font-weight:800}
+.ctrl button.yelbtn kbd{background:#111;color:#fff}
+#tbar button.yelbtn{background:#f5d90a;color:#111;border-color:#f5d90a}
 .txt{position:absolute;left:7%;right:7%;top:8%;height:22%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 3.6cqw/1.5 Montserrat,"Segoe UI",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.35);text-wrap:balance;opacity:0;filter:blur(8px);transform:translateY(1.2cqw);transition:opacity .8s ease,filter .8s ease,transform 1s cubic-bezier(.2,.8,.2,1),letter-spacing 1.2s ease}
 .txt.on{opacity:1;filter:none;transform:none}
 .txt.gone{opacity:0;filter:blur(10px);transform:translateY(-1cqw);transition-duration:.45s}
@@ -154,6 +167,7 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
   <div class="center"><div class="title" id="title" data-t="PPNC&#10;INDONESIA">PPNC<br>INDONESIA</div></div>
   <div class="center"><div class="plate" id="plate">GAGAL</div></div>
   <svg id="check" viewBox="0 0 100 100"><path pathLength="100" d="M26 53 L43 70 L76 33"/></svg>
+  <div id="yel"><div class="t">YEL-YEL PPNC · IKUTI MC</div><div class="l r">GO DUPLIKASI NC AKTIF</div><div class="l b">GO NEXT LEVEL UNSTOPPABLE</div><div class="l y">GO PRESIDENT TEAM</div><div class="l r">GO GO GO GO GO!!!!!!</div><div class="l b">WOOOOOOOOOOOOOOOOO</div><div class="l k">YEEEEEEEEEESSSSS</div><div class="l r">KITA PASTI BISA</div></div>
   <div class="low" id="low"></div>
 </div>
 <div id="fsHint">Layar proyektor · klik dua kali untuk layar penuh &amp; aktifkan suara</div>
@@ -168,6 +182,7 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
   <button data-k="restart">Restart</button>
   <button class="ng" data-k="g">Gagal</button>
   <button class="ok" data-k="l">Lolos</button>
+  <button class="yelbtn" data-k="y">Yel-yel</button>
   <button class="nx" data-k="video">Lanjut video</button>
   <button data-k="loop">Loop PPNC</button>
   <button class="gear" data-k="p" aria-label="Panel">⚙</button>
@@ -196,6 +211,7 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
     <button data-k="restart">Restart <kbd>0</kbd></button>
     <button class="bad" data-k="g">Gagal <kbd>G</kbd></button>
     <button class="okb" data-k="l">Lolos <kbd>L</kbd></button>
+    <button class="yelbtn" data-k="y">Teks yel-yel <kbd>Y</kbd></button>
     <button class="big" data-k="video">Lanjut video <kbd>Spasi</kbd></button>
     <button data-k="loop">Loop PPNC <kbd>O</kbd></button>
   </div>
@@ -241,6 +257,7 @@ body.sandboxed #btnStage,body.sandboxed #connDot,body.sandboxed #connTxt{display
     <div class="keys">
       <div>Semua scene lanjut <b>otomatis</b> setelah teks memudar. Berhenti hanya di validasi suara (07, 09) menunggu L / G, dan di WELCOME LEADERS! menunggu video.</div>
       <div><kbd>Spasi</kbd> mulai (di standby) · ke video (di WELCOME LEADERS!) · jeda/lanjut video</div>
+      <div><kbd>Y</kbd> hari 2: tampilkan/sembunyikan teks yel-yel saat mendengarkan (opsional)</div>
       <div><kbd>L</kbd> lolos (shot teriakan 07, 09)</div>
       <div><kbd>G</kbd> gagal: 07 → GAGAL, 09 → "Lebih keras!"</div>
       <div><kbd>0</kbd> restart dari "Sistem diaktifkan"</div>
@@ -319,7 +336,7 @@ const TTS_TEXT = {'05':'Sebelum memulai P P N C, saya perlu memastikan identitas
 const VTEXT = Object.fromEntries(VOICES_ALL);
 const idx = id => SHOTS.indexOf(id);
 const MODE = location.hash==='#stage' ? 'stage' : 'presenter';
-const BUILD = '20261214001800';
+const BUILD = '20261215012210';
 const INFO = {
  '01':['Standby','Lingkaran putih bernapas pelan. Spasi / Lanjut video → mulai, lalu jalan otomatis.'],
  '02':['PPNC INDONESIA','Judul menyala + braam, lalu lingkaran terbentuk.'],
@@ -350,7 +367,7 @@ const INFO = {
  'h2c':['Selamat pagi','“Selamat pagi, leaders.”'],
  'h2d':['Level berikutnya','“Hari ini, kita naik ke level berikutnya.”'],
  'h2e':['Validasi energi','“Sebelum memulai acara, saya harus validasi energi anda.”'],
- 'h2f':['Yel-yel MC','“MC, bantu saya untuk menyuarakan yel-yel PPNC.” → layar mendengarkan, MC ambil alih. G = “Energi tidak maksimal. Coba lagi.”, L = lolos.','L → Energi terverifikasi · G → “Energi tidak maksimal. Coba lagi.”'],
+ 'h2f':['Yel-yel MC','“MC, bantu saya untuk menyuarakan yel-yel PPNC.” → layar mendengarkan, MC ambil alih. Y = tampilkan/sembunyikan teks yel-yel (opsional). G = “Energi tidak maksimal. Coba lagi.”, L = lolos.','L → Energi terverifikasi · G → “Energi tidak maksimal. Coba lagi.”'],
  'h2g':['Energi terverifikasi','Centang hijau + bunyi sukses, “Energi terverifikasi.”'],
  'h2u':['Unlocked','Loading biru “Membuka level berikutnya…”, lalu UNLOCKED, lingkaran pecah.'],
  'h2w':['WELCOME BACK, LEADERS!','“Welcome back, leaders!” → langsung memudar hitam 2 detik → video opening diputar otomatis.'],
@@ -665,7 +682,7 @@ function clearStage(){
 /* ========= show flow ========= */
 let runId=0, cur=-1, force=null, listening=null, shout1=NaN, shout2=NaN, lastPeak=NaN, scanStop=true;
 const alive = t => t===runId;
-function go(i){ if(i<0||i>=SHOTS.length) return; hideLoop(); $('#vid').onended=null; cur=i; blue = DAY==='1' ? i>=idx('19') : DAY==='2' ? i>=idx('03') : (i>=idx('h3o') && i<=idx('h3l')); $('#stage').classList.toggle('blue',blue); $('#stage').classList.remove('scanok'); $('#grid').classList.remove('green'); $('#scan').classList.remove('green'); waiting=false; force=null; listening=null; stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
+function go(i){ if(i<0||i>=SHOTS.length) return; hideLoop(); $('#vid').onended=null; cur=i; blue = DAY==='1' ? i>=idx('19') : DAY==='2' ? i>=idx('03') : (i>=idx('h3o') && i<=idx('h3l')); $('#stage').classList.toggle('blue',blue); $('#stage').classList.remove('scanok'); $('#grid').classList.remove('green'); $('#scan').classList.remove('green'); waiting=false; force=null; listening=null; if(SHOTS[i]!=='h2f'){ yelOn=false; } yelPause=false; yelPaint(); stopVoice(); stopSfx(); stopRecog(); clearStage(); runShot(SHOTS[i], ++runId); }
 let waiting=false;
 /* ========= layar loop PPNC =========
    Utama: video 60 fps di folder yang sama (intro 11 dtk sekali, lalu loop 30 dtk diulang terus): paling mulus, sama persis dengan video.
@@ -899,9 +916,12 @@ async function runShot(id,t){
     let r=await listen(t); if(!alive(t))return;
     while(r.forced==='fail'){
       force=null;
+      yelPause=true; yelPaint();
       await voiceShot('h2x',t,{text:'Energi tidak maksimal. Coba lagi.'}); if(!alive(t))return;
+      yelPause=false; yelPaint();
       r=await listen(t); if(!alive(t))return;
     }
+    yelOn=false; yelPaint();
     return next(t);
   }
   case 'h2u': case 'h3l': {
@@ -975,7 +995,7 @@ async function runShot(id,t){
 }
 
 /* ========= keys ========= */
-const SHOW_KEYS=[' ','l','g','r','arrowleft','backspace','0','restart','video','o','loop'];
+const SHOW_KEYS=[' ','l','g','y','r','arrowleft','backspace','0','restart','video','o','loop'];
 document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   const inField = e.target.closest && e.target.closest('input,select,textarea');
@@ -1004,10 +1024,13 @@ function handleKey(k){
   else if(k==='0'){ handleKey('restart'); }
   else if(k==='l'){ force='pass'; opToast('Paksa lolos'); }
   else if(k==='g'){ force='fail'; opToast('Paksa gagal'); }
+  else if(k==='y'){ if(DAY!=='2'||!['h2f','h2x'].includes(SHOTS[cur])){ opToast('Teks yel-yel hanya di shot yel-yel MC hari 2'); return; } yelOn=!yelOn; yelPaint(); opToast(yelOn?'Teks yel-yel tampil':'Teks yel-yel disembunyikan'); }
   else if(k==='f'){ toggleFs(); }
   else if(k==='h'){ $('#hud').classList.toggle('hide'); }
   else if(k==='p'){ if(MODE!=='stage') openSetup(); }
 }
+let yelOn=false, yelPause=false;
+function yelPaint(){ $('#stage').classList.toggle('yelon', yelOn && !yelPause); }
 function opToast(m){ if(!$('#hud').classList.contains('hide')) toast(m); }
 function toggleFs(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }
 
@@ -1146,7 +1169,7 @@ function postState(){
   if(!window.opener || window.opener.closed) return;
   const v=$('#vid');
   window.opener.postMessage({type:'ppnc-state', build:BUILD, day:DAY, cur, id:SHOTS[cur], waiting, listening:!!listening, audio:ac.state, fs:!!document.fullscreenElement, fps:Math.round(fps),
-    vid:{on:v.classList.contains('on'), paused:v.paused, t:v.currentTime||0, d:v.duration||0}, loop:!!loopEl},'*');
+    vid:{on:v.classList.contains('on'), paused:v.paused, t:v.currentTime||0, d:v.duration||0}, loop:!!loopEl, yel:yelOn},'*');
 }
 window.addEventListener('message',e=>{
   const m=e.data||{};
@@ -1183,7 +1206,7 @@ function renderPresenter(){
   if(!st){ $('#pvNow').innerHTML='<div class="nt">Buka layar proyektor untuk mulai.</div>'; $('#pvNext').innerHTML=shotCard('01'); buildShotList(-1); return; }
   const i=st.cur, id=st.id;
   let chip='<span class="chip run">berjalan otomatis…</span>';
-  if(st.listening) chip='<span class="chip lg">menunggu L / G</span>';
+  if(st.listening) chip='<span class="chip lg">menunggu L / G'+(st.yel?' · teks yel-yel tampil (Y)':(DAY==="2"?' · Y = teks yel-yel':''))+'</span>';
   else if(st.waiting) chip='<span class="chip wait">selesai · tekan Spasi</span>';
   else if(id==='01') chip='<span class="chip wait">standby · Restart / Lanjut video untuk mulai</span>';
   if(id==='22') chip = st.vid.on ? `<span class="chip vid">video ${st.vid.paused?'dijeda':'diputar'} · ${fmtT(st.vid.t)} / ${fmtT(st.vid.d)}</span>` : '<span class="chip run">memudar…</span>';
@@ -1235,6 +1258,7 @@ function dayUI(){
   document.title = DAYNAME+(MODE==='stage' ? ' · Layar proyektor' : ' · RAJAWALI AI');
   $('#dayname').textContent=DAYNAME+' · presenter view';
   document.querySelectorAll('.daypick button').forEach(b=>b.classList.toggle('on',b.dataset.day===DAY));
+  document.body.classList.toggle('day2',DAY==='2');
   document.querySelectorAll('.vidname').forEach(e=>e.textContent=VIDEO_FILE);
   document.querySelectorAll('.viddir').forEach(e=>e.textContent=VIDEO_DIR);
 }
