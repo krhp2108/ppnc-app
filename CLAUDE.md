@@ -15,6 +15,9 @@ Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimp
 
 ## Deploy
 
+**Aturan pemilik (24 Des 2026): jangan deploy apa pun sebelum pemilik bilang fix.** Setiap perubahan cukup ditunjukkan sebagai mockup/preview (screenshot atau file) tanpa push ke `main`. Push ke `main` hanya setelah pemilik menyetujui revisinya secara eksplisit.
+
+
 Push ke `main` = deploy otomatis lewat GitHub Actions:
 - perubahan di `web/` → GitHub Pages;
 - perubahan di `apps-script/` → `clasp push` + update deployment Web App (URL tetap sama).
