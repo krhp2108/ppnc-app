@@ -22,4 +22,5 @@ Background bergerak terus (loop): partikel emas mengalir, kilau menyapu, cincin 
 4. Semua perubahan tersimpan otomatis di browser itu (localStorage). Pindah laptop: **Ekspor** → file .json → **Impor** di laptop lain.
 
 Isi bawaan di repo memakai nama dummy (repo publik). Versi berisi nama asli dikirim langsung ke pemilik, tidak di-commit.
-Rasio 16:9 atau 4:3 bisa dipilih di kanan atas.
+Rasio 16:9 atau 4:3 bisa dipilih di kanan atas. Jumlah nama per slide diatur per kategori (default 10).
+Setiap file punya `rev` data: kalau file baru dibuka di browser yang masih menyimpan data lama, data lama diganti isi file (cadangan di localStorage `ppnc-rekognisi-v1-lama`).
