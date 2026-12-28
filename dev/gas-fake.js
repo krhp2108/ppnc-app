@@ -20,6 +20,8 @@ function createGas(dataFile) {
       }
       return out;
     }
+    getValue() { return this.getValues()[0][0]; }
+    setValue(v) { return this.setValues([[v]]); }
     getDisplayValues() { return this.getValues().map(r => r.map(String)); }
     setValues(v) {
       if (v.length !== this.nr || v.some(r => r.length !== this.nc)) throw new Error('setValues: ukuran tidak cocok');
@@ -40,6 +42,7 @@ function createGas(dataFile) {
     getName() { return this.name; }
     getRange(r, c, nr = 1, nc = 1) { return new Range(this, r, c, nr, nc); }
     getLastRow() { let n = 0; this.rows.forEach((r, i) => { if (r && r.some(v => v !== '' && v !== null && v !== undefined)) n = i + 1; }); return n; }
+    getDataRange() { return new Range(this, 1, 1, Math.max(1, this.getLastRow()), Math.max(1, ...this.rows.map(r => (r || []).length))); }
     getMaxRows() { return Math.max(1000, this.rows.length); }
     setFrozenRows() { return this; }
     deleteRow(r) { this.rows.splice(r - 1, 1); }
@@ -98,13 +101,14 @@ function createGas(dataFile) {
     PropertiesService: { getScriptProperties: () => ({
       getProperty: k => (k in db.props ? db.props[k] : null),
       setProperty: (k, v) => { db.props[k] = String(v); },
+      getKeys: () => Object.keys(db.props),
       deleteProperty: k => { delete db.props[k]; }
     }) },
     CacheService: { getScriptCache: () => ({ get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
     Utilities: {
-      DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
-      computeDigest: (a, s) => Array.from(crypto.createHash('sha256').update(s, 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
+      DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5' }, base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), Charset: { UTF_8: 'utf8' },
+      computeDigest: (a, s) => Array.from(crypto.createHash(a).update(s, 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
       getUuid: () => crypto.randomUUID(), sleep() {}, formatDate: (d, tz, f) => fmt(d, f)
     },
     Session: { getScriptTimeZone: () => 'Asia/Jakarta' },

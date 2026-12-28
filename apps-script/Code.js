@@ -144,6 +144,7 @@ function ppncLimit_(hid) {
   return () => c.put(k, String(n + 1), 600);
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
+const ppncNeedDirector_ = me => { if (me.tim !== 'Director') throw new Error('Hanya Director'); };
 const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
 /** Check-in dibuka saat registrasi / open gate hari itu dimulai (dari Rundown); tanpa itu, saat acara pertama selain briefing crew. Tanpa rundown hari itu: tertutup.
  *  Config checkinHari (yyyy-MM-dd): check-in hanya di tanggal itu, sesudahnya ditutup. Config checkinManual = tanggal hari ini: dibuka Director/Prodco (ckManual).
@@ -152,6 +153,7 @@ function ppncCkOpen_() {
   const tz = Session.getScriptTimeZone(), now = new Date(), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd'), hh = Utilities.formatDate(now, tz, 'HH:mm');
   const cfg = ppncCfg_(), hari = cfg.checkinHari || '';
   if (cfg.checkinManual === ymd) return { open: true };
+  if (ppncMode_(cfg) === 'NCWS') return { open: false, msg: 'Mode NCWS tidak memakai check-in.' };
   if (hari && ymd > hari) return { open: false, msg: 'Sesi check-in sudah ditutup. Hanya Director yang bisa membukanya lagi.' };
   const rows = ppncRead_('rundown').rows.filter(r => /^\d{1,2}:\d{2}/.test(String(r.mulai)));
   const at = day => { const it = rows.filter(r => !r.tanggal || String(r.tanggal) === day).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai)); if (!it.length) return null; const g = it.find(r => /regist|open gate/i.test(String(r.acara))) || it.find(r => !/briefing|prepar/i.test(String(r.acara))) || it[0]; return String(g.mulai).slice(0, 5); };
@@ -204,6 +206,17 @@ function ppncCfgSet_(key, value) {
   const t = ppncRead_('config'), r = t.rows.find(x => x.key === key);
   if (r) ppncWriteRow_('config', t.sh, r._row, { key: key, value: value }); else ppncAppend_('config', t.sh, { key: key, value: value });
 }
+/* Hari acara: rundown dipakai ulang di tiap acara, jadi tiap hari punya nama tetap dan tanggalnya diatur Director (hariSet).
+   Kolom Tanggal di tab Rundown tetap tanggal asli: pengingat, check-in, dan tanda telat bergantung padanya.
+   Config mode = NCWS / PPNC: rundown mana yang tampil di semua HP crew. */
+function ppncAddDay_(ymd, n) { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function ppncHari_(cfg) {
+  const p = cfg.tglPPNC || '2026-12-14';
+  return [{ n: 'NCWS', mode: 'NCWS', tgl: cfg.tglNCWS || '2026-12-13' }].concat([0, 1, 2].map(i => ({ n: 'PPNC Day ' + (i + 1), mode: 'PPNC', tgl: ppncAddDay_(p, i) })));
+}
+const ppncMode_ = cfg => cfg.mode === 'NCWS' ? 'NCWS' : 'PPNC';
+/** Baris rundown milik mode yang sedang aktif; tanggal di luar hari acara tetap ikut supaya tidak hilang diam-diam. */
+function ppncInMode_(cfg, tanggal) { const h = ppncHari_(cfg).find(x => x.tgl === String(tanggal)); return !h || h.mode === ppncMode_(cfg); }
 /** Jam batas telat dari Rundown (sama dengan startOf() di web): selesainya registrasi / open gate; tanpa itu acara pertama selain briefing crew. */
 function ppncTelatBase_(day) {
   const it = ppncRead_('rundown').rows.filter(r => ppncHm_(r.mulai) !== null && (!r.tanggal || String(r.tanggal) === day)).sort((a, b) => ppncHm_(a.mulai) - ppncHm_(b.mulai));
@@ -219,7 +232,7 @@ function ppncData_() {
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
     rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
-    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '' }
+    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '', mode: ppncMode_(cfg), tglNCWS: ppncHari_(cfg)[0].tgl, tglPPNC: ppncHari_(cfg)[1].tgl }
   };
 }
 
@@ -414,6 +427,38 @@ const PPNC_ACTIONS = {
     });
   },
 
+  /** Director mengganti mode acara: menentukan rundown yang tampil di semua HP crew. */
+  modeSet(b) {
+    const me = ppncAuth_(b.token); ppncNeedDirector_(me);
+    if (['NCWS', 'PPNC'].indexOf(b.mode) < 0) throw new Error('Mode tidak valid.');
+    return ppncLock_(() => {
+      ppncCfgSet_('mode', b.mode);
+      ppncBump_();
+      return { data: ppncData_() };
+    });
+  },
+
+  /** Director mengatur tanggal NCWS dan PPNC Day 1 (Day 2 dan 3 mengikuti). Semua acara rundown ikut pindah, check-in pindah ke Day 1. */
+  hariSet(b) {
+    const me = ppncAuth_(b.token); ppncNeedDirector_(me);
+    const ncws = String(b.ncws || ''), ppnc = String(b.ppnc || ''), ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + 'T00:00:00Z'));
+    if (!ok(ncws) || !ok(ppnc)) throw new Error('Isi kedua tanggal.');
+    const baru = ppncHari_({ tglNCWS: ncws, tglPPNC: ppnc });
+    if (baru.slice(1).some(h => h.tgl === ncws)) throw new Error('Tanggal NCWS tidak boleh sama dengan hari PPNC.');
+    return ppncLock_(() => {
+      const map = {}; ppncHari_(ppncCfg_()).forEach((h, i) => { map[h.tgl] = baru[i].tgl; });
+      const t = ppncRead_('rundown'), n = t.sh.getLastRow();
+      if (n > 1) {
+        const col = Array.from({ length: n - 1 }, () => ['']);
+        t.rows.forEach(r => { const d = String(r.tanggal || ''); col[r._row - 2][0] = map[d] || d; });
+        t.sh.getRange(2, 7, n - 1, 1).setNumberFormat('@').setValues(col);
+      }
+      ppncCfgSet_('tglNCWS', ncws); ppncCfgSet_('tglPPNC', ppnc); ppncCfgSet_('checkinHari', ppnc);
+      ppncBump_(); ppncRdSig_(true);
+      return { data: ppncData_() };
+    });
+  },
+
   /** Director/Prodco membuka (open: true) sesi check-in untuk hari ini saja, atau menutupnya lagi. */
   ckManual(b) {
     const me = ppncAuth_(b.token);
@@ -445,7 +490,7 @@ const PPNC_ACTIONS = {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     const x = b.item || {}, hm = /^\d{2}:\d{2}$/;
     const o = { id: String(x.id || ('r' + Date.now().toString(36))), mulai: String(x.mulai || ''), selesai: String(x.selesai || ''), acara: String(x.acara || '').trim(), pic: String(x.pic || '').trim(), note: String(x.note || '').trim(), tanggal: String(x.tanggal || '') };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) throw new Error('Pilih tanggal acara.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.tanggal)) throw new Error('Pilih hari acara.');
     if (!hm.test(o.mulai) || !o.acara) throw new Error('Isi jam mulai dan nama acara.');
     if (o.selesai && (!hm.test(o.selesai) || o.selesai <= o.mulai)) throw new Error('Jam selesai harus setelah jam mulai.');
     const res = ppncLock_(() => {
@@ -702,6 +747,8 @@ function ppncPush_(hids, msg, title) {
 }
 /* push ke semua crew saat Prodco/Director menambah, mengubah, atau menghapus rundown (tidak ke HP pengubahnya sendiri) */
 function ppncRdWhen_(x) {
+  const h = ppncHari_(ppncCfg_()).find(y => y.tgl === String(x.tanggal));
+  if (h) return h.n + ', ' + String(x.mulai || '') + (x.selesai ? '–' + x.selesai : '');
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x.tanggal || '')), H = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
   return (d ? H[d.getDay()] + ' ' + (+m[3]) + ' ' + B[+m[2] - 1] + ', ' : '') + String(x.mulai || '') + (x.selesai ? '–' + x.selesai : '');
@@ -778,7 +825,8 @@ function ppncJobRundown() {
   const tz = Session.getScriptTimeZone(), now = new Date(), day = Utilities.formatDate(now, tz, 'yyyyMMdd'), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
   const hh = Utilities.formatDate(now, tz, 'HH:mm').split(':'), nowMin = +hh[0] * 60 + +hh[1];
   p.getKeys().forEach(k => { if (/^rem_/.test(k) && k.indexOf('rem_' + day + '_') !== 0) p.deleteProperty(k); });
-  ppncDue_(ppncRead_('rundown').rows.filter(r => !r.tanggal || String(r.tanggal) === ymd).map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
+  const cfg = ppncCfg_();
+  ppncDue_(ppncRead_('rundown').rows.filter(r => !r.tanggal || (String(r.tanggal) === ymd && ppncInMode_(cfg, ymd))).map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
     const k = 'rem_' + day + '_' + d.x.id + '_' + d.end;
     if (p.getProperty(k)) return;
     p.setProperty(k, '1');

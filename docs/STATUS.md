@@ -25,6 +25,8 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 - 11 Des: rundown PPNC hari 1–3 dan Mega NCWS Surabaya (13 Des) diisi ke tab Rundown dari kanvas A4 di claude.ai. Kanvas dan aplikasi disinkronkan Claude saat diminta: `docs/rundown-canvas.md`.
 - 13 Des: check-in hanya hari 1 PPNC (Config `checkinHari` = 2026-12-14, telat setelah 09:00). Hari 2–3 dan NCWS tertutup; Director bisa membuka sesi check-in lagi untuk hari itu dari tab Check-in.
 
+- 28 Des: tanggal diganti nama hari (NCWS, PPNC Day 1–3), mode NCWS / PPNC di HP Director, dan angka kehadiran PPNC 14 tidak tampil lagi di Beranda. Menjelang PPNC 15: Director mengisi tanggalnya di ⚙️ → Tanggal acara.
+
 ## Pengingat rundown
 
 - Banner merah di atas aplikasi muncul sendiri 15 menit sebelum sesi selesai (tanpa push, tanpa pengaturan).

@@ -44,6 +44,8 @@ Kerjakan di folder scratchpad. `S=dev/rundown-canvas.py`.
 
 ## Batasan
 
+- Sesudah Director mengganti tanggal acara di aplikasi (⚙️ → Tanggal acara), ganti dulu judul tanggal di kedua halaman
+  kanvas dan `tanggal` di baseline ke tanggal baru sebelum sinkron. Kalau tidak, tanggal lama dan baru tercampur.
 - Data yang ditulis langsung ke Sheet tidak menaikkan `rev`, jadi HP crew yang sedang membuka aplikasi
   baru melihatnya setelah aplikasi dibuka ulang, atau setelah ada perubahan lain lewat aplikasi.
 - Push "rundown berubah" ke HP crew hanya terkirim untuk perubahan yang dibuat lewat aplikasi.
