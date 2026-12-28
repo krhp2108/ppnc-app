@@ -19,6 +19,7 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 ## Logo
 
 - 28 Des: logo rajawali (huruf P pertama = rajawali dari logo baju, dengan lambang Pancasila) disetujui pemilik dan dipasang di ikon aplikasi, layar pembuka, dan halaman login. Sumber vektornya di `docs/logo/`: `logo-ppnc.svg` dan `ikon-ppnc.svg` untuk latar terang, versi `-garis-putih` untuk latar merah atau gelap.
+- 28 Des: header memakai `web/logo-header.webp` (tanpa tulisan Indonesia), sumbernya `docs/logo/logo-ppnc-tanpa-indonesia-garis-putih.svg`.
 
 ## Rundown
 
