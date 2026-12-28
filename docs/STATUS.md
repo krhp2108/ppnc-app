@@ -16,6 +16,10 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 - [x] Kirim video referensi highlight PPNC sebelumnya. Analisanya ada di laptop lab: `D:\ppnc-edit\referensi\analisa\ANALISA.md`.
 - [x] **Push pengingat rundown (OneSignal):** sudah jalan, `testPush` masuk ke iPhone Director (8 Des 2026). Script Properties `ONESIGNAL_APP_ID`/`ONESIGNAL_KEY` terisi dan trigger dari `setupPush` aktif. Penting: di dashboard OneSignal (Settings → Push & In-App → Web → Advanced Push Settings) jalur service worker diatur ke `/ppnc-app/` (file `OneSignalSDKWorker.js`, scope `/ppnc-app/`). Tanpa itu OneSignal mencari worker di akar situs dan init gagal. Crew cukup sekali: pasang ke Layar Utama, login, lalu ⚙️ → Pengingat rundown. Mulai Versi 2026.12.08-5 aplikasi memuat versi baru sendiri, jadi jangan pasang ulang (izin notifikasi ikut ter-reset).
 
+## Logo
+
+- 28 Des: logo rajawali (huruf P pertama = rajawali dari logo baju, dengan lambang Pancasila) disetujui pemilik dan dipasang di ikon aplikasi, layar pembuka, dan halaman login. Sumber vektornya di `docs/logo/`: `logo-ppnc.svg` dan `ikon-ppnc.svg` untuk latar terang, versi `-garis-putih` untuk latar merah atau gelap.
+
 ## Rundown
 
 - 11 Des: rundown PPNC hari 1–3 dan Mega NCWS Surabaya (13 Des) diisi ke tab Rundown dari kanvas A4 di claude.ai. Kanvas dan aplikasi disinkronkan Claude saat diminta: `docs/rundown-canvas.md`.

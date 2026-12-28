@@ -13,7 +13,7 @@ vm.runInContext(fs.readFileSync(path.join(root, 'apps-script', 'Code.js'), 'utf8
 vm.runInContext('setup()', ctx);
 gas.save();
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 http.createServer((req, res) => {
   if (req.method === 'POST' && req.url.startsWith('/api')) {
     let body = '';
