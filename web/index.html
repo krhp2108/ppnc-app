@@ -93,7 +93,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 
 <style>
 header.top{position:fixed;top:0;left:0;right:0;z-index:11;background-color:#b30d28;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
-header.top .hwm{font:800 26px/1 Sora,system-ui;letter-spacing:-.04em;color:#fff;flex:none}
+header.top .hwm{display:block;height:46px;width:auto;margin:-2px 0;flex:none}
 header.top small{color:rgba(255,255,255,.8)}
 header.top .hd{flex:1;line-height:1.15}@media(max-width:520px){header.top .hd small{display:none}}header.top b{font:700 16px Sora,system-ui;display:block}
 #setBtn{width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;padding:0}
@@ -130,8 +130,8 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 </style>
 <div id="app" hidden>
 <header class="top">
-  <span class="hwm">PPNC</span>
-  <div class="hd"><b>Indonesia</b><small>Pelatihan Pemimpin Nutrition Club</small></div>
+  <img class="hwm" src="logo-header.webp" width="457" height="184" alt="PPNC">
+  <div class="hd"></div>
   <button id="setBtn" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main>
@@ -565,7 +565,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.28-3</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.28-4</p>
    </div>
    <div id="stHari" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
