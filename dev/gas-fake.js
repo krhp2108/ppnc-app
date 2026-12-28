@@ -69,6 +69,7 @@ function createGas(dataFile) {
     getDescription() { try { return fs.readFileSync(this.p + '.desc', 'utf8'); } catch (e) { return ''; } }
     getSharingAccess() { return 'ANYONE_WITH_LINK'; }
     setSharing() { return this; }
+    setTrashed() { fs.rmSync(this.p, { force: true }); fs.rmSync(this.p + '.desc', { force: true }); return this; }
   }
   class DFolder {
     constructor(p) { this.p = p; fs.mkdirSync(p, { recursive: true }); }

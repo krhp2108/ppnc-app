@@ -348,88 +348,34 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .up .pb i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
 .up.done .pb i{background:var(--g)}.up.err .pb i{background:var(--b)}
 .chips.wrap{flex-wrap:wrap;overflow:visible}.chips.wrap button{min-height:32px;padding:0 12px;font-size:12.5px;border-color:color-mix(in srgb,var(--b) 28%,transparent)}
-#rvCat,#rnTxt{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);font:16px/1.4 system-ui;color:inherit;resize:vertical}
 .lwho{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.lwho button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--gl);font:600 15px system-ui}.lwho button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
-.accd{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,#16a34a 15%,transparent);color:#15803d;font:700 12px system-ui}
-#vAcc{margin-left:8px}
 .qbar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,transparent);overflow:hidden}.qbar i{display:block;height:100%;background:var(--grad);border-radius:99px}
-.rvt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#rvForm .rvt input,#rvForm .rvin{min-height:36px;height:36px;padding:0 14px;border-radius:99px;font-size:15px}
-#rvForm .rvin{margin-top:8px}
-#rvCat,#rnTxt{font-size:15px}
-.rvb{position:relative;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px dashed color-mix(in srgb,var(--b) 40%,transparent);border-radius:99px;font:600 12.5px system-ui;color:var(--tx);cursor:pointer;margin:0}
-.rvb input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}.rvb:focus-within{outline:2px solid var(--b)}
-.rvf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding:6px 6px 6px 12px;border:1px solid var(--ln);border-radius:99px;font-size:13px}
-.rvf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvf button{border:0;background:none;color:var(--b);font:700 16px system-ui;padding:0 8px}
-.rv .lp{margin-top:6px;font-size:13px;color:var(--mu);overflow-wrap:anywhere}
-#rvForm .go{display:block;flex:none;width:auto;min-height:40px;margin:4px 0 0 auto;padding:0 22px;border-radius:99px;font-size:14px;box-shadow:0 6px 14px var(--sh)}
-.rv{padding:12px 0;border-top:1px solid var(--ln)}.rv:first-child{border-top:0;padding-top:0}.rv:last-child{padding-bottom:0}
-.rv .hd{display:flex;justify-content:space-between;gap:8px;align-items:center}.rv p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.rst{display:inline-block;padding:2px 9px;border-radius:99px;font:700 11px system-ui;color:#fff;background:var(--b)}.rst.Dikerjakan{background:#d99a00}.rst.Selesai{background:#14935a}
-.rv .bl{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--g) 12%,transparent);font-size:14px}
-.vold{margin-top:12px;font-size:14px}.vold summary{cursor:pointer;color:var(--mu)}
-.vrow.vh{display:block}.vrow.vh iframe,.vrow.vh video{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:#000;display:block;margin:8px 0 4px;object-fit:contain}.vrow.vh .act{display:flex;gap:8px;flex-wrap:wrap}.vrow.vh .act>*{flex:1 1 0;justify-content:center;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font:700 14px Sora,system-ui;box-shadow:none}
-.dl.ghost{background:var(--gl);color:var(--b);border:1px solid color-mix(in srgb,var(--b) 35%,transparent)}
-.vtag{display:inline-block;font:700 10px system-ui;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;margin-bottom:3px;background:color-mix(in srgb,var(--mu) 18%,transparent);color:var(--mu)}
-.vtag.fin{background:var(--grad);color:#fff}
-.wait{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(224,38,63,.12);color:var(--tx);font-size:14px;font-weight:600}
-.sub{margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--ln);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
-.stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat2 .num{font-size:24px;font-weight:700;display:block}
+.vrow.vh{display:block}.vbox{position:relative;display:grid;place-items:center;aspect-ratio:4/3;max-height:70vh;width:100%;margin:8px 0 10px;border-radius:14px;overflow:hidden;background:#000}
+.vbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.vbox i{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}.vbox svg{width:34px;height:34px}
+.vrow.vh .act{display:flex;gap:8px}.vrow.vh .dl{flex:1;justify-content:center;min-height:44px}.vrow.vh .undo{min-height:44px}
+.vsel{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.vsel b{font:600 15px system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsel small{white-space:nowrap}
+.vact{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 </style>
 <section id="v-video" style="display:grid;gap:12px" hidden>
-  <h2 class="sec">Video highlight</h2>
-  <div class="gl">
-    <div id="vHasil"><div class="empty">Memuat…</div></div>
-    <div id="rvWrap" hidden>
-      <h3 class="sub">Revisi video</h3>
-      <form id="rvForm" novalidate>
-      <p class="hint" style="margin:0">Untuk video yang sedang tampil: <b id="rvVid">—</b>. Revisi langsung masuk ke daftar kerja editor.</p>
-      <div class="rvt"><div><label for="rvDari">Dari menit</label><input id="rvDari" inputmode="decimal" placeholder="0:45" autocomplete="off"></div><div><label for="rvSampai">Sampai</label><input id="rvSampai" inputmode="decimal" placeholder="1:10" autocomplete="off"></div></div>
-      <label>Jenis revisi <small>(boleh lebih dari satu)</small></label>
-      <div class="chips wrap" id="rvJenis"></div>
-      <label for="rvCat">Catatan revisi</label>
-      <textarea id="rvCat" rows="3" placeholder="mis. Ganti klip opening dengan yang ada bendera. Musik lebih pelan saat testimoni."></textarea>
-      <div id="rvFiles" hidden></div>
-      <input id="rvLink" class="rvin" type="url" inputmode="url" placeholder="Link contoh (opsional: YouTube, Spotify, Drive)" autocomplete="off">
-      <p class="hint" style="margin:0">File video, lagu atau foto contoh diunggah di bagian <b>Upload referensi</b> di bawah.</p>
-      <div class="err" id="rvErr"></div>
-      <button class="go" type="submit" id="rvSend">Kirim revisi</button>
-    </form>
-      <div id="rvList"><p class="hint">Belum ada revisi.</p></div>
+  <div id="vUpWrap" hidden style="display:grid;gap:12px">
+    <h2 class="sec">Upload video final</h2>
+    <div class="gl upbox">
+      <label class="pick" id="vPick"><input type="file" id="vFile" accept="video/*">＋ Pilih video final</label>
+      <form id="vForm" novalidate hidden>
+        <div class="vsel"><b id="vfName"></b><small id="vfSize"></small></div>
+        <label for="vfTitle">Judul video</label>
+        <input id="vfTitle" maxlength="80" autocomplete="off" placeholder="mis. Highlight PPNC 15">
+        <div class="vact"><button type="button" class="undo" id="vfNo">Batal</button><button type="submit" class="cap">Upload ke semua crew</button></div>
+      </form>
+      <div id="vQueue"></div>
     </div>
   </div>
-  <div id="vUpWrap" hidden style="display:grid;gap:12px">
-    <h2 class="sec">Upload referensi</h2>
-    <div class="gl upbox">
-      <p class="hint" style="margin:0">Contoh konsep untuk editor: video contoh, lagu, foto atau elemen. Referensi berlaku untuk semua bagian video (H-1 Preparing, hari 1, 2, 3). Editor baru mulai mengedit setelah ada minimal satu video atau lagu referensi.</p>
-      <label class="pick"><input type="file" id="rFile" accept="video/*,audio/*,image/*" multiple>＋ Pilih referensi</label>
-      <div id="rQueue"></div>
-      <div id="rList" style="margin-top:4px"></div>
-      <h3 class="sub">Catatan referensi</h3>
-      <form id="rnForm" novalidate style="display:grid;gap:8px">
-        <textarea id="rnTxt" rows="3" placeholder="Sebutkan dari tiap referensi yang diambil gayanya atau lagunya. Mis. video A: ambil lagunya saja untuk H-1; video B: ambil gaya transisinya saja untuk hari pertama."></textarea>
-        <div class="err" id="rnErr"></div>
-        <button class="cap" type="submit" id="rnSend" style="justify-self:end">Simpan catatan</button>
-      </form>
-      <div id="rnList"></div>
-    </div>
-    <h2 class="sec">Upload cuplikan</h2>
-    <div class="gl upbox">
-      <p class="hint" style="margin:0">Pilih video dari galeri HP. Video masuk ke Google Drive PPNC (folder Mentah), lalu diedit menjadi highlight. Biarkan aplikasi tetap terbuka sampai upload selesai.</p>
-      <label class="pick"><input type="file" id="vFile" accept="video/*" multiple>＋ Pilih video</label>
-      <p class="hint" style="margin:0">Setelah menekan <b>✓</b>, iPhone menyiapkan video dulu, dan layarnya seperti diam. Itu normal, upload belum mulai. Tunggu di layar itu dan jangan ditutup: bisa ½–1 menit per video, lebih lama kalau videonya masih di iCloud. Supaya cepat, pilih paling banyak 10 video sekali kirim.</p>
-      <div id="vQueue"></div>
-    
-      <h3 class="sub">Cuplikan terkumpul</h3>
-      <div class="stat2"><div><span class="num" id="vN">0</span><small>video</small></div><div><span class="num" id="vSize">0 MB</span><small>total ukuran</small></div></div>
-      <p class="hint" style="margin:8px 0 0">Tetap tercatat walau file sudah dihapus dari Drive.</p>
-      <div id="vMentah" style="margin-top:12px"></div>
-    </div>
-    <div id="qWrap" hidden>
-      <h2 class="sec">Penyimpanan Google</h2>
-      <div class="gl" id="qBox"><p class="hint" style="margin:0">Memuat…</p></div>
-    </div>
+  <h2 class="sec">Video highlight</h2>
+  <div class="gl" id="vHasil"><div class="empty">Memuat…</div></div>
+  <div id="qWrap" hidden style="display:grid;gap:12px">
+    <h2 class="sec">Penyimpanan Google</h2>
+    <div class="gl" id="qBox"><p class="hint" style="margin:0">Memuat…</p></div>
   </div>
 </section>
 
@@ -554,7 +500,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
       </div>
     </div>
     <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.28-2</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.28-3</p>
    </div>
    <div id="stData" class="stp" hidden>
     <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
@@ -833,7 +779,7 @@ $('#frd').addEventListener('submit',async e=>{e.preventDefault();const item={id:
   try{const r=await act(e.submitter,()=>call('rdSave',{item}));toast(r&&r.moved?`Rundown disimpan · ${r.moved} acara berikutnya ikut bergeser`:'Rundown disimpan');rdDay=item.tanggal;closeRd();renderRundown()}catch(x){$('#rErr').textContent=x.message}});
 
 
-/* ---- video: upload cuplikan (Creative, Director, Prodco) & download highlight (semua crew) ---- */
+/* ---- video: upload video final (Creative, Director, Prodco), tonton & download (semua crew) ---- */
 let vid=null;
 const fmtB=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':n>=1048576?Math.round(n/1048576)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const fmtD=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -841,36 +787,25 @@ const fmtD=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',ho
 const vidKey=()=>'ppnc-vid-'+((S.me&&S.me.hid)||'');let vidBusy=null;
 function loadVideo(){if(vidBusy)return vidBusy;vidBusy=(async()=>{try{vid=await call('videoList');ls.set(vidKey(),vid);if(view==='video')renderVideo()}catch(e){if(!vid&&view==='video')$('#vHasil').innerHTML=`<div class="empty">${esc(e.message)}</div>`}finally{vidBusy=null}})();return vidBusy}
 function warmVideo(){if(!vid)vid=ls.get(vidKey(),null);loadVideo()}
+/* gambar ulang hanya kalau isinya berubah, supaya gambar video tidak berkedip */
+let vidHtml='',vSure='';
 function renderVideo(){
   if(!vid)return;
-  const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
-    const all=[...vid.hasil].sort((a,b)=>vStage(b)-vStage(a)||b.t-a.t),hs=all.slice(0,1),old=all.slice(1),anyFin=hs.some(v=>v.final);
-  $('#vHasil').innerHTML=hs.length?hs.map(v=>`<div class="vrow vh"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small>${v.final&&vid.acc?`<span class="accd">✓ Di-ACC ${esc(tc(vid.acc.oleh))} · ${esc(vid.acc.waktu)}</span>`:''}</div><video controls playsinline preload="metadata"${v.poster?` poster="${esc(v.poster)}"`:''}${v.src?` src="${esc(v.src)}"`:''}${v.preview?` data-fb="${esc(v.preview)}"`:''} title="${esc(v.name)}"></video>${v.url?`<div class="act"><a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a>${v.final&&vid.canUpload&&!vid.acc?'<button class="cap" id="vAcc" type="button">ACC video final</button>':''}</div>`:''}</div>`).join('')
-      +(hs.some(v=>v.final)&&vid.canUpload&&!vid.acc?'<p class="hint" style="margin-top:8px">ACC kalau video final sudah oke dan semua revisi selesai. Setelah ACC, semua cuplikan dan referensi dihapus permanen dari Drive; yang tersisa hanya video Final.</p>':'')
-      +(!anyFin?'<p class="hint" style="margin-top:10px">Video ini masih preview, jadi hanya bisa ditonton. Tombol download muncul begitu video highlight final selesai di hari ketiga.</p>':'')
-      +(vid.canUpload&&old.length?`<details class="vold"><summary>Versi sebelumnya (${old.length}), hanya terlihat oleh Creative, Prodco, Director</summary>${old.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}</small></div></div>`).join('')}</details>`:'')
-    :'<div class="empty">Belum ada video highlight. Begitu tim Creative selesai mengedit, videonya muncul di sini.</div>';
-  if(vid.waitRef)$('#vHasil').insertAdjacentHTML('afterbegin','<p class="wait">Tim Creative belum upload video referensi. Video highlight mulai diedit setelah ada video atau lagu referensi.</p>');
-  if(vid.canUpload&&vid.ref)paintNotes(vid.ref.notes||[]);
-  if(vid.canUpload&&vid.ref)$('#rList').innerHTML=vid.ref.latest.length?`<p class="hint" style="margin:0 0 6px">${vid.ref.n} referensi tersimpan</p>`+vid.ref.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+.*? - /,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.by?' · '+esc(tc(v.by)):''}</small></div></div>`).join(''):'<p class="hint" style="margin:0">Belum ada referensi.</p>';
-  $('#vUpWrap').hidden=!vid.canUpload;$('#rvWrap').hidden=!vid.canUpload;
-  if(vid.canUpload){$('#rvVid').textContent=hs.length?hs[0].name.replace(/\.[^.]+$/,''):'belum ada video';if(!rvData)loadRev()}
-  if(vid.canUpload&&vid.mentah){$('#vN').textContent=vid.mentah.n;$('#vSize').textContent=fmtB(vid.mentah.bytes);
-    $('#vMentah').innerHTML=vid.mentah.latest.length?vid.mentah.latest.map(v=>`<div class="vrow"><div><b>${esc(v.name.replace(/^\d{8}-\d{6}\s+/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${v.by?' · '+esc(tc(v.by.replace(/\s*\(.*$/,''))):''}${v.lok&&v.lok!=='Drive'?' · sudah di laptop editor':''}</small></div></div>`).join(''):'<p class="hint">Belum ada cuplikan.</p>'}
-  if(isAdmin(me())){$('#qWrap').hidden=false;if(!qInfo&&!qBusy)loadQuota()}
+  const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
+  const hs=[...vid.hasil].sort((a,b)=>b.t-a.t),by=v=>v.by?' · '+esc(tc(v.by.replace(/\s*\(.*$/,''))):'';
+  const h=hs.length?hs.map(v=>`<div class="vrow vh"><div><b>${esc(v.name.replace(/\.[^.]+$/,''))}</b><small>${esc(fmtD(v.t))} · ${esc(fmtB(v.size))}${by(v)}</small></div><a class="vbox" href="${esc(v.preview)}" target="_blank" rel="noopener" aria-label="Putar ${esc(v.name.replace(/\.[^.]+$/,''))}">${v.poster?`<img src="${esc(v.poster)}" alt="" referrerpolicy="no-referrer">`:''}<i>${PLAY}</i></a><div class="act">${v.url?`<a class="dl" href="${esc(v.url)}" target="_blank" rel="noopener">${DL}Download</a>`:''}${vid.canUpload?`<button type="button" class="undo${vSure===v.id?' sure':''}" data-vdel="${esc(v.id)}">${vSure===v.id?'Yakin hapus?':'Hapus'}</button>`:''}</div></div>`).join(''):'<div class="empty">Belum ada video.</div>';
+  if(h!==vidHtml||!$('#vHasil').querySelector('.vrow,.empty')){vidHtml=h;$('#vHasil').innerHTML=h}
+  $('#vUpWrap').hidden=!vid.canUpload;
+  $('#qWrap').hidden=!isAdmin(me());if(isAdmin(me())&&!qInfo&&!qBusy)loadQuota();
 }
-/* cadangan: kalau HP tidak bisa memutar file langsung, pakai pemutar Google Drive */
-document.addEventListener('error',e=>{const v=e.target;if(v.tagName!=='VIDEO'||!v.dataset.fb)return;const f=document.createElement('iframe');f.src=v.dataset.fb;f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.title=v.title;v.replaceWith(f)},true);
-let rnSure='';
-function paintNotes(L){const u=me();$('#rnList').innerHTML=L.map(n=>`<div class="rv"><div class="hd"><small>${esc(tc(n.oleh))} · ${esc(n.waktu)}</small>${u&&(u.admin||n.oleh===u.nama)?`<button class="undo${rnSure===n.id?' sure':''}" data-rndel="${esc(n.id)}">${rnSure===n.id?'Yakin hapus?':'Hapus'}</button>`:''}</div><p>${esc(n.catatan)}</p></div>`).join('')}
-$('#rnForm').addEventListener('submit',async e=>{e.preventDefault();$('#rnErr').textContent='';const c=$('#rnTxt').value.trim();if(!c){$('#rnErr').textContent='Tulis catatannya dulu.';return}
-  const b=$('#rnSend');b.disabled=true;try{const r=await call('refNoteSave',{catatan:c});if(vid&&vid.ref)vid.ref.notes=r.notes;paintNotes(r.notes);$('#rnTxt').value='';toast('Catatan referensi tersimpan')}catch(x){$('#rnErr').textContent=x.message}finally{b.disabled=false}});
-$('#rnList').addEventListener('click',async e=>{const b=e.target.closest('[data-rndel]');if(!b)return;const id=b.dataset.rndel;if(rnSure!==id){rnSure=id;paintNotes(vid.ref.notes);return}rnSure='';
-  try{const r=await call('refNoteDel',{id});vid.ref.notes=r.notes;paintNotes(r.notes)}catch(x){toast(x.message)}});
-let accSure=false;
-document.addEventListener('click',async e=>{if(e.target.id!=='vAcc')return;const b=e.target;
-  if(!accSure){accSure=true;b.textContent='Yakin? Bahan dihapus permanen';setTimeout(()=>{accSure=false;if(b.isConnected&&!b.disabled)b.textContent='ACC video final'},5000);return}
-  b.disabled=true;b.textContent='Memproses…';try{const r=await call('videoAcc');vid.acc=r.acc;renderVideo();qInfo=null;toast('Video final di-ACC · '+r.n+' file bahan dihapus')}catch(x){b.disabled=false;accSure=false;b.textContent='ACC video final';toast(x.message)}});
+/* Google menolak memutar file Drive langsung di situs lain, dan pemutar sisipannya menggeser video ke bawah.
+   Jadi yang tampil gambar videonya dengan tombol putar tepat di tengah; ketukan membuka pemutar Google Drive. */
+$('#vHasil').addEventListener('load',e=>{const m=e.target;if(m.tagName==='IMG'&&m.naturalWidth)m.closest('.vbox').style.aspectRatio=m.naturalWidth+'/'+m.naturalHeight},true);
+$('#vHasil').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+$('#vHasil').addEventListener('click',async e=>{const b=e.target.closest('[data-vdel]');if(!b)return;const id=b.dataset.vdel;
+  if(vSure!==id){document.querySelectorAll('[data-vdel].sure').forEach(x=>{x.classList.remove('sure');x.textContent='Hapus'});vSure=id;b.classList.add('sure');b.textContent='Yakin hapus?';return}
+  vSure='';b.disabled=true;b.textContent='Menghapus…';
+  try{await call('videoDel',{id});vid.hasil=vid.hasil.filter(v=>v.id!==id);ls.set(vidKey(),vid);renderVideo();toast('Video dihapus')}catch(x){b.disabled=false;b.classList.remove('sure');b.textContent='Hapus';toast(x.message)}});
 /* ---- penyimpanan Google (Director/Prodco): kuota akun dan tombol kosongkan Sampah ---- */
 let qInfo=null,qBusy=false,qSure=false;
 async function loadQuota(){qBusy=true;try{qInfo=(await call('driveInfo')).quota}catch(e){$('#qBox').innerHTML=`<p class="hint" style="margin:0">${esc(e.message)}</p>`;return}finally{qBusy=false}paintQuota()}
@@ -882,55 +817,23 @@ function paintQuota(){const q=qInfo;if(!q)return;const pct=q.limit?Math.min(100,
 document.addEventListener('click',async e=>{if(e.target.id!=='qEmpty')return;const b=e.target;
   if(!qSure){qSure=true;b.textContent='Yakin? Semua isi Sampah hilang permanen';return}
   b.disabled=true;b.textContent='Mengosongkan…';try{qInfo=(await call('driveEmptyTrash')).quota;paintQuota();toast('Sampah Drive dikosongkan')}catch(x){b.disabled=false;b.textContent=x.message}});
-/* tahap video: Final (3) > Hari 1+2 (2) > Hari 1 (1); yang tampil hanya tahap tertinggi */
-const vStage=v=>v.final||/final/i.test(v.name)?3:/(hari|day)\s*1\s*[+&,\-]\s*2|(hari|day)\s*2/i.test(v.name)?2:1;
-/* ---- revisi video (Creative, Prodco, Director) → tab Revisi di Sheet, dibaca editor ---- */
-const RV_JENIS=['Potong / buang bagian','Ganti klip','Tambah klip','Ubah urutan','Musik','Suara / volume','Teks / judul','Warna / terang','Kecepatan','Durasi','Lainnya'];
-let rvData=null,rvSure='',rvFiles=[];
-const paintRvFiles=()=>{$('#rvFiles').innerHTML=rvFiles.map((f,i)=>`<div class="rvf"><span>${esc(f.name)} · ${esc(fmtB(f.size))}</span><button type="button" data-rvx="${i}" aria-label="Hapus lampiran">×</button></div>`).join('')};
-$('#rvFiles').addEventListener('click',e=>{const b=e.target.closest('[data-rvx]');if(b){rvFiles.splice(+b.dataset.rvx,1);paintRvFiles()}});
-$('#rvJenis').innerHTML=RV_JENIS.map(j=>`<button type="button" aria-pressed="false">${esc(j)}</button>`).join('');
-$('#rvJenis').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
-async function loadRev(){try{const r=await call('revisiList');rvData=r.revisi;renderRev()}catch(e){$('#rvList').innerHTML=`<p class="hint">${esc(e.message)}</p>`}}
-function renderRev(){const L=rvData||[],u=me();
-  $('#rvList').innerHTML=L.length?L.map(r=>`<div class="rv"><div class="hd"><span><span class="rst ${esc(r.status)}">${esc(r.status)}</span> <small>${esc(r.video)}${r.dari?' · '+esc(r.dari)+(r.sampai?'–'+esc(r.sampai):''):''}</small></span>${r.status==='Baru'&&u&&(u.admin||r.oleh===u.nama)?`<button class="undo${rvSure===r.id?' sure':''}" data-rvdel="${esc(r.id)}">${rvSure===r.id?'Yakin hapus?':'Hapus'}</button>`:''}</div>${r.jenis?`<small>${esc(r.jenis)}</small>`:''}<p>${esc(r.catatan)}</p>${r.link?`<div class="lp">🔗 <a href="${esc(/^https?:/i.test(r.link)?r.link:'https://'+r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>`:''}${r.lampiran?`<div class="lp">📎 ${r.lampiran.split('\n').map(n=>esc(n.replace(/^\d{8}-\d{6} [^-]+- /,''))).join(', ')}</div>`:''}<small>${esc(tc(r.oleh))} · ${esc(r.waktu)}</small>${r.balasan?`<div class="bl"><b>Editor:</b> ${esc(r.balasan)}</div>`:''}</div>`).join(''):'<p class="hint">Belum ada revisi.</p>'}
-$('#rvForm').addEventListener('submit',async e=>{e.preventDefault();$('#rvErr').textContent='';
-  const revisi={video:$('#rvVid').textContent,link:$('#rvLink').value,lampiran:[],dari:$('#rvDari').value,sampai:$('#rvSampai').value,jenis:[...document.querySelectorAll('#rvJenis [aria-pressed=true]')].map(b=>b.textContent).join(', '),catatan:$('#rvCat').value};
-  if(!revisi.catatan.trim()){$('#rvErr').textContent='Tulis catatan revisinya.';return}
-  const b=$('#rvSend');b.disabled=true;b.textContent='Mengirim…';
-  try{for(let i=0;i<rvFiles.length;i++){const f=rvFiles[i];b.textContent=`Mengunggah lampiran ${i+1}/${rvFiles.length}…`;
-      const u=await call('videoUploadUrl',{kind:'ref',name:f.name,size:f.size,mime:f.type||'application/octet-stream',origin:location.origin});
-      if(u.url!=='demo:')await putFile(u.url,f,p=>{b.textContent=`Mengunggah lampiran ${i+1}/${rvFiles.length} · ${Math.round(p*100)}%`});revisi.lampiran.push(u.name)}
-    b.textContent='Mengirim…';const r=await call('revisiSave',{revisi});rvData=r.revisi;renderRev();$('#rvCat').value='';$('#rvDari').value='';$('#rvSampai').value='';$('#rvLink').value='';rvFiles=[];paintRvFiles();document.querySelectorAll('#rvJenis button').forEach(x=>x.setAttribute('aria-pressed','false'));toast('Revisi terkirim ke editor')}
-  catch(x){$('#rvErr').textContent=x.message}b.disabled=false;b.textContent='Kirim revisi'});
-$('#rvList').addEventListener('click',async e=>{const b=e.target.closest('[data-rvdel]');if(!b)return;const id=b.dataset.rvdel;if(rvSure!==id){rvSure=id;renderRev();return}rvSure='';
-  try{const r=await call('revisiDel',{id});rvData=r.revisi;renderRev()}catch(x){toast(x.message)}});
 function putFile(url,file,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error('Upload gagal ('+x.status+')'));x.onerror=()=>no(new Error('Koneksi terputus'));x.send(file)})}
 let uploading=0;
-$('#vFile').addEventListener('change',async e=>{
-  const files=[...e.target.files];e.target.value='';if(!files.length)return;
-  const q=$('#vQueue');
-  const rows=files.map(f=>{const d=document.createElement('div');d.className='up';d.innerHTML=`<div class="nm2"><span></span><small>${esc(fmtB(f.size))}</small></div><div class="pb"><i></i></div><small class="st">Menunggu…</small>`;d.querySelector('span').textContent=f.name;q.prepend(d);return d});
-  uploading++;
-  for(let i=0;i<files.length;i++){const f=files[i],row=rows[i],st=row.querySelector('.st'),bar=row.querySelector('i');
-    try{st.textContent='Menyiapkan…';
-      const r=await call('videoUploadUrl',{name:f.name,size:f.size,mime:f.type||'video/mp4',origin:location.origin});
-      await putFile(r.url,f,p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent='Mengunggah '+Math.round(p*100)+'%'});
-      bar.style.width='100%';row.classList.add('done');st.textContent='✓ Terkirim ke Google Drive'}
-    catch(x){row.classList.add('err');st.textContent='✕ '+x.message}}
-  uploading--;toast(files.length+' video selesai diproses');loadVideo();
-});
-$('#rFile').addEventListener('change',async e=>{
-  const files=[...e.target.files];e.target.value='';if(!files.length)return;const q=$('#rQueue');
-  const rows=files.map(f=>{const d=document.createElement('div');d.className='up';d.innerHTML=`<div class="nm2"><span></span><small>${esc(fmtB(f.size))}</small></div><div class="pb"><i></i></div><small class="st">Menunggu…</small>`;d.querySelector('span').textContent=f.name;q.prepend(d);return d});
-  uploading++;
-  for(let i=0;i<files.length;i++){const f=files[i],row=rows[i],st=row.querySelector('.st'),bar=row.querySelector('i');
-    try{st.textContent='Menyiapkan…';
-      const r=await call('videoUploadUrl',{kind:'ref',name:f.name,size:f.size,mime:f.type||'application/octet-stream',origin:location.origin});
-      if(r.url!=='demo:')await putFile(r.url,f,p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent='Mengunggah '+Math.round(p*100)+'%'});
-      bar.style.width='100%';row.classList.add('done');st.textContent='✓ Referensi tersimpan'}
-    catch(x){row.classList.add('err');st.textContent='✕ '+x.message}}
-  uploading--;toast(files.length+' referensi selesai diproses');loadVideo();
+let vFileSel=null;
+const vPickReset=()=>{vFileSel=null;$('#vForm').hidden=true;$('#vPick').hidden=false};
+$('#vfNo').addEventListener('click',vPickReset);
+$('#vFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  vFileSel=f;$('#vfName').textContent=f.name;$('#vfSize').textContent=fmtB(f.size);$('#vfTitle').value='';$('#vForm').hidden=false;$('#vPick').hidden=true});
+$('#vForm').addEventListener('submit',async e=>{e.preventDefault();const f=vFileSel,title=$('#vfTitle').value.trim();if(!f)return;
+  if(!title){toast('Isi judul videonya dulu.');$('#vfTitle').focus();return}
+  vPickReset();
+  const row=document.createElement('div');row.className='up';row.innerHTML=`<div class="nm2"><span></span><small>${esc(fmtB(f.size))}</small></div><div class="pb"><i></i></div><small class="st">Menyiapkan…</small>`;row.querySelector('span').textContent=title;$('#vQueue').prepend(row);
+  const st=row.querySelector('.st'),bar=row.querySelector('i');uploading++;
+  try{const r=await call('videoUploadUrl',{title,name:f.name,size:f.size,mime:f.type||'video/mp4',origin:location.origin});
+    if(r.url!=='demo:')await putFile(r.url,f,p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent='Mengunggah '+Math.round(p*100)+'% · jangan tutup aplikasi'});
+    bar.style.width='100%';row.classList.add('done');st.textContent='✓ Terkirim ke semua crew';toast('Video terkirim ke semua crew');if(vidBusy)await vidBusy;loadVideo()}
+  catch(x){row.classList.add('err');st.textContent='✕ '+x.message}
+  finally{uploading--}
 });
 window.addEventListener('beforeunload',e=>{if(uploading){e.preventDefault();e.returnValue=''}});
 

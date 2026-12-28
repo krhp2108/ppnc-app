@@ -8,7 +8,6 @@ Proyek ini adalah aplikasi crew untuk acara **PPNC Indonesia** (Pelatihan Pemimp
 - `apps-script/` adalah server Google Apps Script yang menempel di Google Sheet "PPNC Indonesia". Tab Sheet-nya Peserta, Crew, Rundown, Config. Urutan kolom dibaca berdasarkan posisi, jadi jangan ubah nama tab atau urutan kolom.
   Satu ID Herbalife bisa dipakai suami-istri: peserta dikenali dari **ID + nama** (`ppncPesFind_`), bukan ID saja. Crew juga: satu ID boleh dua crew di tim berbeda (`ppncCrewFind_`); saat login dengan ID itu, crew memilih namanya lalu memakai PIN sendiri.
 - `dev/` berisi server lokal yang menjalankan `Code.js` dengan Sheet dan Drive tiruan (`npm run dev` → http://localhost:8787).
-- `docs/highlight-video.md` adalah panduan membuat video highlight dari cuplikan crew. **Baca dulu sebelum mengedit video.**
 - `docs/opening/` berisi opening interaktif RAJAWALI AI: storyboard final, naskah suara, dan keputusan.
 - `docs/rundown-canvas.md` menjelaskan sinkron rundown antara kanvas desain A4 di claude.ai dan tab Rundown (`dev/rundown-canvas.py`). Kalau pemilik minta "sinkronkan rundown", ikuti langkahnya.
 - `docs/STATUS.md` berisi progres terakhir dan langkah berikutnya. **Baca ini dulu di awal sesi baru.**
@@ -29,11 +28,11 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Registration (general): check-in SPV, WT. Registrasi TAB: check-in PT, MT, GET. Help Desk: check-in Tamu. Prodco & Director: semua level. Riwayat check-in ikut level tim itu (Prodco, Director, Help Desk melihat semua).
 - Membatalkan check-in: hanya Director dan Help Desk.
 - Help Desk (+ Prodco/Director): tambah dan edit data peserta di menu Check-in.
-- Creative (+ Prodco/Director): upload cuplikan video.
+- Creative (+ Prodco/Director): upload dan hapus video final di tab Video.
 - Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
 - Check-in hanya di tanggal `checkinHari` di tab Config (PPNC 2026: `2026-12-14`, hari 1; NCWS tidak memakai check-in). Di hari itu check-in dibuka saat acara registrasi atau open gate mulai menurut Rundown (tanpa itu: acara pertama selain briefing/prepare crew), dan tanda telat dihitung dari jam selesainya (`startOf()`, hari 1: telat setelah 09:00). Sesudah tanggal itu check-in tertutup, dan tim registrasi hanya melihat riwayat. Director/Prodco bisa membuka sesi check-in lagi, untuk hari itu saja (tombol di tab Check-in, Config `checkinManual`), dan memperpanjang registrasi 15 menit per ketukan supaya batas telat mundur (Config `telatJam`, aksi `regExt`; berlaku hari itu saja, bisa dikembalikan). Tanpa `checkinHari`: setiap hari yang punya rundown. Kode: `ppncCkOpen_`, `ckManual`, dan `ckOpen()`.
 - Rundown ditambah, diubah, atau dihapus Prodco/Director → push ke HP semua crew (kecuali pengubahnya).
-- Semua crew: melihat data dan menonton video highlight; download hanya untuk video yang namanya mengandung "Final".
+- Semua crew: melihat data, menonton dan download semua video final.
 
 Level peserta: PT, MT, GET (Global Expansion Team; "GT" di data dibaca GET), WT, SPV, Tamu (juga untuk level kosong/tak dikenal). Gambar pin di `web/pins/*.webp`.
 Check-in di HP memakai keypad sendiri (D1, D2, DM, angka, ABC untuk keyboard biasa).
@@ -42,6 +41,8 @@ Mode demo dengan data dummy: buka `index.html?demo` (`web/demo.js`, server tirua
 
 Pengecekan hak akses ada di server (`Code.js`), bukan hanya di tampilan.
 
-## Video highlight
+## Video final
 
-Cuplikan dari HP crew masuk ke Google Drive `PPNC Video/Mentah`. Hasil edit disimpan ke `PPNC Video/Hasil`, dan otomatis muncul di tab Video aplikasi untuk didownload semua crew. Detailnya di `docs/highlight-video.md`.
+Tim Creative mengedit video sendiri, tanpa AI (keputusan pemilik, 28 Des 2026). Video yang diunggah dari HP lewat tab Video masuk ke Google Drive `PPNC Video/Hasil` dan langsung tampil di semua HP crew, tanpa sistem ACC, revisi, referensi, atau cuplikan. Menghapus video di aplikasi memindahkannya ke Sampah Drive, lalu server menghapusnya permanen (`ppncPurgeTrash_`).
+
+Google menolak file Drive diputar langsung di situs lain (403), dan pemutar sisipannya (iframe `/preview`) menggeser video ke bawah. Karena itu aplikasi menampilkan gambar video dengan tombol putar di tengah yang membuka pemutar Google Drive. Tab Sheet lama `Revisi`, `Catatan Referensi`, dan `Cuplikan` tidak dipakai lagi oleh aplikasi; isinya dibiarkan.

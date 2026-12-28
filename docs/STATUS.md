@@ -8,7 +8,7 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
   - Fiturnya: splash, login ID Herbalife + PIN, Beranda (kehadiran per level PT/MT/GET/WT/SPV), Check-in (satu kotak ID, info peserta, jam dan tanda telat), Rundown, Video, Crew (kartu ID per tim, sesuai chain of command), dan Pengaturan (tema, upload SQL/CSV dari phpMyAdmin, jam mulai acara, ekspor/reset).
   - Desain mengikuti aplikasi Antler Faith milik pemilik (kartu kaca, Sora, menu bawah melayang) dengan aksen merah PPNC. Header berupa pita merah, dan seluruh aplikasi dimulai di bawah status bar iPhone.
 - **Deploy otomatis** dari GitHub Actions: Pages + clasp. Script ID dan Deployment ID sudah tersimpan di workflow.
-- **Tab Video** (8 Des): tim Creative mengunggah cuplikan langsung ke Google Drive `PPNC Video/Mentah`, dan semua crew mendownload hasilnya dari `PPNC Video/Hasil`.
+- **Tab Video** (28 Des): tim Creative mengedit sendiri dan mengunggah video final dari HP ke Google Drive `PPNC Video/Hasil`; semua crew langsung bisa menonton dan mendownload. Referensi, cuplikan, revisi, dan ACC dihapus.
 
 ## Menunggu tindakan pemilik
 
@@ -33,7 +33,6 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 ## Berikutnya
 
 1. **Opening RAJAWALI AI**: lihat `docs/opening/README.md`. Storyboard sudah final. Langkahnya: buat suara AI di ElevenLabs (kirim satu kalimat dulu untuk dicoba), pilih musik, lalu bangun halaman opening interaktif (canvas + Web Audio + kontrol operator).
-2. **Video highlight**: dikerjakan Claude Code di laptop lab dengan bahan dari `PPNC Video/Mentah`, mengikuti `docs/highlight-video.md`.
 
 ## Catatan kerja dengan pemilik
 

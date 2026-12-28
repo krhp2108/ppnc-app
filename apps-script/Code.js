@@ -24,12 +24,7 @@ const PPNC_TABLES = {
   peserta: { name: 'Peserta', keys: ['hid', 'nama', 'level', 'pt', 'kota', 'hadir', 'waktu', 'jam', 'oleh'], heads: ['ID Herbalife', 'Nama', 'Level', 'President Team', 'Kota', 'Hadir', 'Waktu (ms)', 'Jam Hadir', 'Petugas'], text: [1, 2, 3, 4, 5, 8, 9] },
   crew: { name: 'Crew', keys: ['hid', 'nama', 'tim', 'pic', 'hp', 'pinHash', 'salt'], heads: ['ID Herbalife', 'Nama', 'Tim', 'PIC', 'No HP', 'PIN Hash', 'Salt'], text: [1, 2, 3, 5, 6, 7] },
   rundown: { name: 'Rundown', keys: ['id', 'mulai', 'selesai', 'acara', 'pic', 'note', 'tanggal'], heads: ['ID', 'Mulai', 'Selesai', 'Acara', 'Pengisi / PIC', 'Catatan', 'Tanggal'], text: [1, 2, 3, 4, 5, 6, 7] },
-  config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] },
-  revisi: { name: 'Revisi', keys: ['id', 'waktu', 'oleh', 'video', 'dari', 'sampai', 'jenis', 'catatan', 'status', 'balasan', 'link', 'lampiran'], heads: ['ID', 'Waktu', 'Dari crew', 'Video', 'Mulai (m:ss)', 'Sampai (m:ss)', 'Jenis', 'Catatan revisi', 'Status', 'Balasan editor', 'Link referensi', 'Lampiran (Drive PPNC Video/Referensi)'], text: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
-  // catatan tetap semua cuplikan yang pernah masuk; baris tidak dihapus walau file sudah dipindah dari Drive ke laptop editor
-  // catatan referensi dari tim Creative (mis. lagu mana untuk hari berapa); dibaca editor untuk analisa
-  refnote: { name: 'Catatan Referensi', keys: ['id', 'waktu', 'oleh', 'catatan'], heads: ['ID', 'Waktu', 'Dari crew', 'Catatan referensi'], text: [1, 2, 3, 4] },
-  cuplikan: { name: 'Cuplikan', keys: ['id', 'nama', 'mb', 'waktu', 'oleh', 'lokasi'], heads: ['ID file Drive', 'Nama file', 'Ukuran (MB)', 'Waktu upload', 'Diunggah oleh', 'Lokasi sekarang'], text: [1, 2, 4, 5, 6] }
+  config: { name: 'Config', keys: ['key', 'value'], heads: ['Kunci', 'Nilai'], text: [1, 2] }
 };
 
 /* ---------- spreadsheet & tables ---------- */
@@ -476,7 +471,7 @@ const PPNC_ACTIONS = {
 };
 
 
-/* ---------- video: Google Drive "PPNC Video/Mentah" (cuplikan) dan "PPNC Video/Hasil" (highlight) ---------- */
+/* ---------- video final: tim Creative upload dari HP ke Google Drive "PPNC Video/Hasil", semua crew menonton dan download ---------- */
 const PPNC_VIDEO_ROOT = 'PPNC Video';
 const PPNC_ORIGINS = ['https://krhp2108.github.io', 'http://localhost:8787'];
 function ppncFolder_(name, parent) {
@@ -503,66 +498,22 @@ function ppncFiles_(folder, max) {
 }
 PPNC_ACTIONS.videoList = function (b) {
   const me = ppncAuth_(b.token), d = ppncVideoFolders_();
+  // url = file asli langsung, tanpa halaman peringatan ukuran dari Drive
   const hasil = ppncFiles_(d.hasil, 50).map(x => {
     try { if (x.f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) x.f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* abaikan */ }
-    // preview hanya bisa ditonton; tombol download untuk semua crew baru muncul di video final (nama file berisi "Final")
-    const fin = /final/i.test(x.name), dl = fin;
-    // diputar langsung dari file aslinya (1080p, tanpa pilihan kualitas dan tanpa layar hitam pemutar Drive)
-    return { id: x.id, name: x.name, size: x.size, t: x.t, final: fin, url: dl ? 'https://drive.google.com/uc?export=download&id=' + x.id : '', src: 'https://drive.usercontent.google.com/download?id=' + x.id + '&export=download&confirm=t', poster: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w1440', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
+    return { id: x.id, name: x.name, size: x.size, t: x.t, by: x.by.replace(/\s*\(.*$/, ''), url: 'https://drive.usercontent.google.com/download?id=' + x.id + '&export=download&confirm=t', poster: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w1440', preview: 'https://drive.google.com/file/d/' + x.id + '/preview' };
   });
-  const rf = d.root.getFoldersByName('Referensi'), refs = [];
-  if (rf.hasNext()) { const it = rf.next().getFiles(); while (it.hasNext() && refs.length < 300) { const f = it.next(); refs.push({ name: f.getName(), size: f.getSize(), t: f.getDateCreated().getTime(), by: String(f.getDescription() || '').replace(/^Referensi( revisi)? dari /, '').replace(/\s*\(.*$/, '') }); } }
-  refs.sort((a, b) => b.t - a.t);
-  // cuplikan sudah ada tapi belum ada referensi: editor menunggu, aplikasi memberi tahu semua crew
-  const out = { hasil: hasil, canUpload: ppncCanUpload_(me), acc: ppncAcc_(), waitRef: !refs.length && d.mentah.getFiles().hasNext() };
-  if (out.canUpload) out.ref = { n: refs.length, latest: refs.slice(0, 30), notes: ppncRefNotes_() };
-  if (out.canUpload) {
-    const rows = ppncLogClips_(ppncFiles_(d.mentah));
-    const tOf = w => { const t = Date.parse(String(w).replace(' ', 'T') + '+07:00'); return isNaN(t) ? 0 : t; };
-    const list = rows.map(r => ({ name: String(r.nama), size: Number(r.mb || 0) * 1048576, t: tOf(r.waktu), by: String(r.oleh || ''), lok: String(r.lokasi || '') })).sort((a, b) => b.t - a.t);
-    out.mentah = { n: list.length, bytes: list.reduce((a, x) => a + x.size, 0), latest: list.slice(0, 30) };
-  }
   if (me.admin) { try { ppncPurgeTrash_(d); } catch (e) { /* tidak menghalangi daftar video */ } }
-  return out;
+  return { hasil: hasil, canUpload: ppncCanUpload_(me) };
 };
-/* ---------- ACC video final: tim Creative menyetujui, lalu semua bahan dihapus permanen (hanya video Final yang tersisa) ---------- */
-function ppncAcc_() { const r = ppncRead_('config').rows.find(x => x.key === 'acc'); try { return r ? JSON.parse(String(r.value)) : null; } catch (e) { return null; } }
-function ppncAllFiles_(folder) { const out = [], it = folder.getFiles(); while (it.hasNext()) out.push(it.next()); return out; }
-PPNC_ACTIONS.videoAcc = function (b) {
-  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('ACC video hanya untuk tim Creative, Director atau Prodco.');
-  const d = ppncVideoFolders_(), fin = ppncFiles_(d.hasil).filter(x => /final/i.test(x.name));
-  if (!fin.length) throw new Error('Video Final belum ada.');
-  const open = ppncRead_('revisi').rows.filter(r => String(r.status || 'Baru') !== 'Selesai');
-  if (open.length) throw new Error('Masih ada ' + open.length + ' revisi yang belum selesai. ACC setelah semua revisi selesai.');
-  return ppncLock_(() => {
-    if (ppncAcc_()) return { acc: ppncAcc_(), n: 0 };
-    const acc = { oleh: me.nama, waktu: Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm'), file: fin[0].name };
-    const t = ppncRead_('config'); ppncAppend_('config', t.sh, { key: 'acc', value: JSON.stringify(acc) });
-    // hapus permanen: semua cuplikan (Mentah), semua referensi, dan versi Hasil selain Final
-    const ref = d.root.getFoldersByName('Referensi'), files = ppncAllFiles_(d.mentah).concat(ref.hasNext() ? ppncAllFiles_(ref.next()) : [], ppncAllFiles_(d.hasil).filter(f => !/final/i.test(f.getName())));
-    let n = 0;
-    files.forEach(f => { try { Drive.Files.remove(f.getId()); n++; } catch (e) { try { f.setTrashed(true); n++; } catch (e2) { /* lewati */ } } });
-    const ct = ppncRead_('cuplikan'); ct.rows.forEach(r => { if (String(r.lokasi) === 'Drive') ppncWriteRow_('cuplikan', ct.sh, r._row, Object.assign(r, { lokasi: 'Dihapus setelah ACC ' + acc.waktu })); });
-    acc.n = n;
-    ppncWriteRow_('config', t.sh, ppncRead_('config').rows.find(x => x.key === 'acc')._row, { key: 'acc', value: JSON.stringify(acc) });
-    return { acc: acc, n: n };
-  });
+PPNC_ACTIONS.videoDel = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Hapus video hanya untuk tim Creative, Director atau Prodco.');
+  // hanya file di folder Hasil yang bisa dihapus lewat aplikasi
+  const x = ppncFiles_(ppncVideoFolders_().hasil).find(v => v.id === String(b.id));
+  if (!x) throw new Error('Video tidak ditemukan.');
+  x.f.setTrashed(true);
+  return { ok: true };
 };
-/* catat cuplikan baru di tab Cuplikan (nama file unik karena berawalan waktu upload) */
-function ppncLogClips_(files) {
-  // kunci = ID file Drive (nama asli dari HP bisa kembar); baris lama tanpa ID dicocokkan dengan nama
-  const have = ppncRead_('cuplikan').rows, keys = {}, kOf = x => x.id ? 'i' + x.id : 'n' + x.name;
-  have.forEach(r => { keys[r.id ? 'i' + r.id : 'n' + r.nama] = 1; keys['n' + r.nama + '|' + r.mb] = 1; });
-  const fresh = files.filter(x => !keys[kOf(x)]);
-  if (!fresh.length) return have;
-  return ppncLock_(() => {
-    const t = ppncRead_('cuplikan'), seen = {};
-    t.rows.forEach(r => { seen[r.id ? 'i' + r.id : 'n' + r.nama] = 1; });
-    const add = fresh.filter(x => !seen[kOf(x)]).sort((a, b) => a.t - b.t).map(x => ({ id: x.id, nama: x.name, mb: Math.round(x.size / 1048576 * 10) / 10, waktu: Utilities.formatDate(new Date(x.t), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), oleh: x.by, lokasi: 'Drive' }));
-    if (add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, add.length, PPNC_TABLES.cuplikan.keys.length).setValues(add.map(o => ppncRowVals_('cuplikan', o)));
-    return ppncRead_('cuplikan').rows;
-  });
-}
 /* ---------- penyimpanan Google: file PPNC di Sampah dihapus permanen otomatis; Sampah lain hanya lewat tombol admin ---------- */
 function ppncPpncFolderIds_(d) {
   const ids = [d.root.getId(), d.mentah.getId(), d.hasil.getId()], r = d.root.getFoldersByName('Referensi');
@@ -599,64 +550,18 @@ PPNC_ACTIONS.driveEmptyTrash = function (b) {
   Drive.Files.emptyTrash();
   return { quota: ppncQuota_() };
 };
-/* ---------- revisi video: tim Creative (+ Prodco/Director) menulis, editor membaca tab Revisi ---------- */
-const ppncRevOut_ = () => ppncRead_('revisi').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), video: String(r.video), dari: String(r.dari), sampai: String(r.sampai), jenis: String(r.jenis), catatan: String(r.catatan), status: String(r.status || 'Baru'), balasan: String(r.balasan || ''), link: String(r.link || ''), lampiran: String(r.lampiran || '') })).reverse().slice(0, 100);
-PPNC_ACTIONS.revisiList = function (b) {
-  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
-  return { revisi: ppncRevOut_() };
-};
-PPNC_ACTIONS.revisiSave = function (b) {
-  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
-  const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':');
-  const o = { id: 'v' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, video: String(x.video || '').slice(0, 120), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || '').slice(0, 200), catatan: String(x.catatan || '').trim().slice(0, 2000), status: 'Baru', balasan: '', link: String(x.link || '').trim().slice(0, 500), lampiran: (Array.isArray(x.lampiran) ? x.lampiran : []).map(String).join('\n').slice(0, 2000) };
-  if (!o.catatan) throw new Error('Tulis catatan revisinya.');
-  [o.dari, o.sampai].forEach(v => { if (v && !/^\d{1,2}:\d{2}$/.test(v)) throw new Error('Tulis waktu seperti 1:05 (menit:detik).'); });
-  return ppncLock_(() => {
-    const t = ppncRead_('revisi'), def = PPNC_TABLES.revisi;
-    if (!t.sh.getRange(1, def.heads.length).getValue()) t.sh.getRange(1, 1, 1, def.heads.length).setValues([def.heads]).setFontWeight('bold'); // tab lama: tambah kolom baru
-    ppncAppend_('revisi', t.sh, o); return { revisi: ppncRevOut_() };
-  });
-};
-const ppncRefNotes_ = () => ppncRead_('refnote').rows.map(r => ({ id: String(r.id), waktu: String(r.waktu), oleh: String(r.oleh), catatan: String(r.catatan) })).reverse().slice(0, 100);
-PPNC_ACTIONS.refNoteSave = function (b) {
-  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Catatan referensi hanya untuk tim Creative, Director atau Prodco.');
-  const c = String(b.catatan || '').trim().slice(0, 2000); if (!c) throw new Error('Tulis catatannya dulu.');
-  return ppncLock_(() => { const t = ppncRead_('refnote'); ppncAppend_('refnote', t.sh, { id: 'n' + Date.now().toString(36), waktu: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'), oleh: me.nama, catatan: c }); return { notes: ppncRefNotes_() }; });
-};
-PPNC_ACTIONS.refNoteDel = function (b) {
-  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Catatan referensi hanya untuk tim Creative, Director atau Prodco.');
-  return ppncLock_(() => {
-    const t = ppncRead_('refnote'), r = t.rows.find(y => String(y.id) === String(b.id));
-    if (!r) throw new Error('Catatan tidak ditemukan.');
-    if (String(r.oleh) !== me.nama && !me.admin) throw new Error('Hanya penulisnya yang bisa menghapus catatan ini.');
-    t.sh.deleteRow(r._row); return { notes: ppncRefNotes_() };
-  });
-};
-PPNC_ACTIONS.revisiDel = function (b) {
-  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Revisi video hanya untuk tim Creative, Director atau Prodco.');
-  return ppncLock_(() => {
-    const t = ppncRead_('revisi'), r = t.rows.find(y => String(y.id) === String(b.id));
-    if (!r) throw new Error('Revisi tidak ditemukan.');
-    if (String(r.status || 'Baru') !== 'Baru') throw new Error('Revisi ini sudah dikerjakan editor, tidak bisa dihapus.');
-    if (String(r.oleh) !== me.nama && !me.admin) throw new Error('Hanya pengirimnya yang bisa menghapus revisi ini.');
-    t.sh.deleteRow(r._row);
-    return { revisi: ppncRevOut_() };
-  });
-};
 PPNC_ACTIONS.videoUploadUrl = function (b) {
   const me = ppncAuth_(b.token);
   if (!ppncCanUpload_(me)) throw new Error('Upload video hanya untuk tim Creative, Director atau Prodco.');
-  const ref = b.kind === 'ref', size = Number(b.size), mime = String(b.mime || (ref ? 'application/octet-stream' : 'video/mp4')), origin = String(b.origin || '');
+  const size = Number(b.size), mime = String(b.mime || 'video/mp4'), origin = String(b.origin || '');
   if (!(size > 0)) throw new Error('Ukuran file tidak valid.');
-  if (size > (ref ? 1 : 5) * 1024 * 1024 * 1024) throw new Error(ref ? 'Lampiran terlalu besar (maks 1 GB).' : 'File terlalu besar (maks 5 GB).');
-  if (!ref && !/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
+  if (size > 5 * 1024 * 1024 * 1024) throw new Error('File terlalu besar (maks 5 GB).');
+  if (!/^video\//.test(mime)) throw new Error('Hanya file video yang bisa diunggah.');
   if (PPNC_ORIGINS.indexOf(origin) < 0) throw new Error('Asal aplikasi tidak dikenal.');
-  const d = ppncVideoFolders_();
-  const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
-  const clean = String(b.name || (ref ? 'lampiran' : 'video.mp4')).replace(/[^\w.\- ]+/g, '').slice(-80) || (ref ? 'lampiran' : 'video.mp4');
-  const folder = ref ? ppncFolder_('Referensi', d.root) : d.mentah;
-  // cuplikan memakai nama asli dari HP (mis. IMG_1234.MOV); referensi tetap diberi cap waktu + nama pengirim
-  const meta = { name: ref ? stamp + ' ' + me.nama.replace(/[^\w ]+/g, '') + ' - ' + clean : clean, parents: [folder.getId()], description: (ref ? 'Referensi dari ' : 'Diunggah oleh ') + me.nama + ' (' + me.hid + ')' };
+  const title = String(b.title || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!title) throw new Error('Isi judul videonya dulu.');
+  const ext = (/\.(mp4|mov|m4v|webm)$/i.exec(String(b.name || '')) || ['.mp4'])[0].toLowerCase();
+  const meta = { name: title + ext, parents: [ppncVideoFolders_().hasil.getId()], description: 'Diunggah oleh ' + me.nama + ' (' + me.hid + ')' };
   const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(meta), muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size), Origin: origin }

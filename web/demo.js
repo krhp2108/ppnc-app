@@ -140,32 +140,13 @@
     },
     rdDel(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.rundown = db.rundown.filter(r => r.id !== b.id); save(); return { data: data() }; },
     videoList(b, me) {
-      const up = me.admin || me.tim === 'Creative', t = Date.now();
-      const hasil = [
-        { id: 'p1', name: 'Highlight PPNC Hari 1 (preview).mp4', size: 412e6, t: t - 36e5 * 30, final: false },
-        { id: 'p2', name: 'Highlight PPNC Hari 1+2 (preview).mp4', size: 690e6, t: t - 36e5 * 14, final: false },
-        { id: 'f1', name: 'Highlight PPNC Final.mp4', size: 1.21e9, t: t - 36e5, final: true }
-      ].filter(v => !db.vStage || Number(v.id.slice(1)) <= db.vStage && (db.vStage < 3 ? v.id[0] === 'p' : true)).map(v => Object.assign(v, { url: v.final ? '#demo-download' : '', src: '', poster: '' }));
-      const out = { hasil, canUpload: up, acc: db.acc || null, waitRef: !(db.refs || []).length };
-      if (up) out.ref = { n: (db.refs || []).length, latest: (db.refs || []).slice().reverse(), notes: (db.notes || []).slice().reverse() };
-      if (up) out.mentah = { n: 46, bytes: 3.4e9, latest: ['Opening crowd.mp4', 'Testimoni peserta Medan.mov', 'Rekognisi panggung.mp4', 'Coffee break candid.mp4'].map((name, i) => ({ name, size: (80 + i * 55) * 1e6, t: t - i * 54e5, by: 'Citra Purnomo', lok: i > 1 ? 'D:\\ppnc-edit\\mentah\\day1\\day1_0' + i + '.mp4' : 'Drive' })) };
-      return out;
+      if (!db.videos) { db.videos = [{ id: 'f1', name: 'Highlight PPNC 14.mp4', size: 285e6, t: Date.now() - 36e5, by: 'Citra Purnomo' }]; save(); }
+      return { hasil: db.videos.map(v => Object.assign({ url: '#demo-download', preview: '#demo-download', poster: '' }, v)), canUpload: me.admin || me.tim === 'Creative' };
     },
-    videoAcc(b, me) { need(me.admin || me.tim === 'Creative', 'ACC video hanya untuk tim Creative, Director atau Prodco.'); need(!(db.revisi || []).some(r => r.status !== 'Selesai'), 'Masih ada revisi yang belum selesai. ACC setelah semua revisi selesai.'); db.acc = { oleh: me.nama, waktu: '2026-12-16 21:30', file: 'Highlight PPNC Final.mp4', n: 48 }; save(); return { acc: db.acc, n: 48 }; },
+    videoDel(b, me) { need(me.admin || me.tim === 'Creative', 'Hapus video hanya untuk tim Creative, Director atau Prodco.'); db.videos = (db.videos || []).filter(v => v.id !== b.id); save(); return { ok: true }; },
     driveInfo(b, me) { need(me.admin, 'Hanya Director atau Prodco'); return { quota: db.quota || (db.quota = { limit: 16106127360, usage: 15890000000, drive: 2100000000, trash: 1800000000 }) }; },
     driveEmptyTrash(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const q = A.driveInfo(b, me).quota; q.usage -= q.trash; q.drive -= q.trash; q.trash = 0; save(); return { quota: q }; },
-    videoUploadUrl(b, me) { if (b.kind === 'ref') { (db.refs = db.refs || []).push({ name: b.name, size: b.size, t: Date.now(), by: me.nama }); save(); return { url: 'demo:', name: 'DEMO ' + b.name }; } throw new Error('Mode demo: video tidak benar-benar diunggah.'); },
-    refNoteSave(b, me) { need(me.admin || me.tim === 'Creative', 'Catatan referensi hanya untuk tim Creative, Director atau Prodco.'); need(String(b.catatan || '').trim(), 'Tulis catatannya dulu.'); (db.notes = db.notes || []).push({ id: 'n' + Date.now().toString(36), waktu: new Date().toISOString().slice(0, 16).replace('T', ' '), oleh: me.nama, catatan: String(b.catatan).trim() }); save(); return { notes: db.notes.slice().reverse() }; },
-    refNoteDel(b, me) { db.notes = (db.notes || []).filter(n => n.id !== b.id); save(); return { notes: db.notes.slice().reverse() }; },
-    revisiList(b, me) { need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.'); return { revisi: (db.revisi || []).slice().reverse() }; },
-    revisiSave(b, me) {
-      need(me.admin || me.tim === 'Creative', 'Revisi video hanya untuk tim Creative, Director atau Prodco.');
-      const x = b.revisi || {}, tm = v => String(v || '').trim().replace('.', ':'), d = new Date(), p = n => String(n).padStart(2, '0');
-      const o = { id: 'v' + Date.now().toString(36), waktu: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()), oleh: me.nama, video: String(x.video || ''), dari: tm(x.dari), sampai: tm(x.sampai), jenis: String(x.jenis || ''), catatan: String(x.catatan || '').trim(), status: 'Baru', balasan: '', link: String(x.link || '').trim(), lampiran: (x.lampiran || []).join('\n') };
-      need(o.catatan, 'Tulis catatan revisinya.'); [o.dari, o.sampai].forEach(v => need(!v || /^\d{1,2}:\d{2}$/.test(v), 'Tulis waktu seperti 1:05 (menit:detik).'));
-      (db.revisi = db.revisi || []).push(o); save(); return A.revisiList(b, me);
-    },
-    revisiDel(b, me) { const r = (db.revisi || []).find(y => y.id === b.id); need(r, 'Revisi tidak ditemukan.'); need(r.status === 'Baru', 'Revisi ini sudah dikerjakan editor, tidak bisa dihapus.'); db.revisi = db.revisi.filter(y => y !== r); save(); return A.revisiList(b, me); }
+    videoUploadUrl(b, me) { need(me.admin || me.tim === 'Creative', 'Upload video hanya untuk tim Creative, Director atau Prodco.'); need(String(b.title || '').trim(), 'Isi judul videonya dulu.'); (db.videos = db.videos || []).push({ id: 'v' + Date.now().toString(36), name: b.title.trim() + '.mp4', size: b.size, t: Date.now(), by: me.nama }); save(); return { url: 'demo:', name: b.title }; }
   };
 
   const realFetch = window.fetch.bind(window);
@@ -194,6 +175,6 @@
     bar.querySelector('select').addEventListener('change', e => { sessionStorage.setItem(ASK, e.target.value); localStorage.setItem('ppnc-demo-token', JSON.stringify('demo')); location.reload(); });
     bar.querySelector('button').addEventListener('click', () => { sessionStorage.removeItem(DBK); sessionStorage.removeItem(ASK); location.reload(); });
     setTimeout(() => document.body.appendChild(bar), 2300);
-    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#demo-download"]'); if (a) { e.preventDefault(); alert('Mode demo: di aplikasi asli tombol ini mendownload video dari Google Drive.'); } }, true);
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#demo-download"]'); if (a) { e.preventDefault(); alert('Mode demo: di aplikasi asli tombol ini memutar atau mendownload video dari Google Drive.'); } }, true);
   });
 })();
