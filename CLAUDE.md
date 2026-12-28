@@ -31,8 +31,11 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Creative (+ Prodco/Director): upload dan hapus video final di tab Video.
 - Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
 - Check-in hanya di tanggal `checkinHari` di tab Config (PPNC 2026: `2026-12-14`, hari 1; NCWS tidak memakai check-in). Di hari itu check-in dibuka saat acara registrasi atau open gate mulai menurut Rundown (tanpa itu: acara pertama selain briefing/prepare crew), dan tanda telat dihitung dari jam selesainya (`startOf()`, hari 1: telat setelah 09:00). Sesudah tanggal itu check-in tertutup, dan tim registrasi hanya melihat riwayat. Director/Prodco bisa membuka sesi check-in lagi, untuk hari itu saja (tombol di tab Check-in, Config `checkinManual`), dan memperpanjang registrasi 15 menit per ketukan supaya batas telat mundur (Config `telatJam`, aksi `regExt`; berlaku hari itu saja, bisa dikembalikan). Tanpa `checkinHari`: setiap hari yang punya rundown. Kode: `ppncCkOpen_`, `ckManual`, dan `ckOpen()`.
+- Mode NCWS / PPNC (⚙️ → Mode acara, hanya Director; Config `mode`, aksi `modeSet`): menentukan rundown yang tampil dan pengingat yang jalan di HP semua crew. Mode NCWS: check-in tertutup.
+- Hari acara bernama tetap: NCWS, PPNC Day 1, Day 2, Day 3 (`ppncHari_`, `hariAll()`). Kolom Tanggal di tab Rundown tetap berisi tanggal asli karena pengingat, check-in, dan tanda telat bergantung padanya. Untuk acara baru, Director mengisi tanggal NCWS dan PPNC Day 1 di ⚙️ → Tanggal acara (Config `tglNCWS`, `tglPPNC`, aksi `hariSet`): semua baris rundown dan `checkinHari` ikut pindah, isi rundown dipakai lagi.
+- Angka kehadiran di Beranda hanya tampil di hari PPNC Day 1–3 dalam mode PPNC (`dashOn()`); di luar itu Beranda menampilkan acara berikutnya. Data peserta dan riwayat tidak dihapus.
 - Rundown ditambah, diubah, atau dihapus Prodco/Director → push ke HP semua crew (kecuali pengubahnya).
-- Semua crew: melihat data, menonton dan download semua video final.
+- Semua crew: melihat data, menonton dan download video final terbaru.
 
 Level peserta: PT, MT, GET (Global Expansion Team; "GT" di data dibaca GET), WT, SPV, Tamu (juga untuk level kosong/tak dikenal). Gambar pin di `web/pins/*.webp`.
 Check-in di HP memakai keypad sendiri (D1, D2, DM, angka, ABC untuk keyboard biasa).
@@ -43,6 +46,6 @@ Pengecekan hak akses ada di server (`Code.js`), bukan hanya di tampilan.
 
 ## Video final
 
-Tim Creative mengedit video sendiri, tanpa AI (keputusan pemilik, 28 Des 2026). Video yang diunggah dari HP lewat tab Video masuk ke Google Drive `PPNC Video/Hasil` dan langsung tampil di semua HP crew, tanpa sistem ACC, revisi, referensi, atau cuplikan. Menghapus video di aplikasi memindahkannya ke Sampah Drive, lalu server menghapusnya permanen (`ppncPurgeTrash_`).
+Tim Creative mengedit video sendiri, tanpa AI (keputusan pemilik, 28 Des 2026). Video yang diunggah dari HP lewat tab Video masuk ke Google Drive `PPNC Video/Hasil` dan langsung tampil di semua HP crew, tanpa sistem ACC, revisi, referensi, atau cuplikan. Hanya video terbaru yang tampil; video lama tetap tersimpan di Drive dan tampil lagi kalau yang terbaru dihapus. Menghapus video di aplikasi memindahkannya ke Sampah Drive, lalu server menghapusnya permanen (`ppncPurgeTrash_`).
 
 Google menolak file Drive diputar langsung di situs lain (403), dan pemutar sisipannya (iframe `/preview`) menggeser video ke bawah. Karena itu aplikasi menampilkan gambar video dengan tombol putar di tengah yang membuka pemutar Google Drive. Tab Sheet lama `Revisi`, `Catatan Referensi`, dan `Cuplikan` tidak dipakai lagi oleh aplikasi; isinya dibiarkan.
