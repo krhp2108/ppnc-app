@@ -69,7 +69,8 @@
   const lvOf = v => { const l = K(v); return /^PT$|PRES/.test(l) ? 'PT' : /^MT$|MILL/.test(l) ? 'MT' : /^GE?T$|^G\.?E\.?T|GLOBAL/.test(l) ? 'GET' : /^WT$|WORLD/.test(l) ? 'WT' : /^SPV$|SUPERV/.test(l) ? 'SPV' : 'TAMU'; };
   const crewF = (hid, nama) => { const l = db.crew.filter(x => x.hid === K(hid)); if (nama) { const c = l.find(x => N(x.nama) === N(nama)); if (c) return c; } return l.length === 1 ? l[0] : null; };
   const meOf = (hid, nama) => { const c = crewF(hid, nama) || db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, cnama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || !!REG[c.tim], lv: admin ? LEVELS.slice() : (REG[c.tim] || []), undo: ['Director', 'Help Desk'].includes(c.tim), peserta: admin || c.tim === 'Help Desk' }; };
-  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '', checkinHari: '', checkinManual: db.ckManual || '', telatJam: db.telatJam || '', mode: db.mode, tglNCWS: db.tglNCWS, tglPPNC: db.tglPPNC, libur: db.libur || { on: false, msg: '' }, rem: notif().sys.rem.on }, ...kabarMe() });
+  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '', checkinHari: '', checkinManual: db.ckManual || '', telatJam: db.telatJam || '', mode: db.mode, tglNCWS: db.tglNCWS, tglPPNC: db.tglPPNC, libur: db.libur || { on: false, msg: '' }, rem: notif().sys.rem.on, rekap: db.rekap || null }, ...kabarMe() });
+  const rekapSave = () => { const lv = {}; let n = 0, t = 0; db.pes.forEach(p => { const x = lv[p.level] = lv[p.level] || [0, 0]; x[1]++; if (p.hadir) { x[0]++; n++; t = Math.max(t, p.waktu); } }); if (n >= 20) db.rekap = { t, lv }; }; // sama dengan ppncRekapSave_
   // sama dengan ppncNotif_ dan ppncKabarFor_ di Code.js
   const SYS = { rem: '{acara} selesai pukul {jam} ({menit} menit lagi). Berikutnya: {berikutnya}.', rd: '{acara} · {perubahan}', vid: 'Video highlight terbaru sudah bisa ditonton di aplikasi.' };
   const notif = () => { if (!db.notif) db.notif = { sys: Object.fromEntries(Object.entries(SYS).map(([k, m]) => [k, { on: true, m }])), jad: [{ id: 'n1', t: 'Briefing crew', m: 'Halo {nama}, besok briefing crew pukul 06.30 di lobby.', to: '*', k: 'h1', tgl: '', jam: '19:00', on: true, s: '' }] }; return db.notif; };
@@ -136,7 +137,7 @@
       need(me.admin, 'Hanya Director atau Prodco');
       const rows = (b.rows || []).map(r => ({ hid: K(r.hid), nama: String(r.nama || '').trim(), level: K(r.level), pt: String(r.pt || '').trim(), kota: String(r.kota || '').trim() })).filter(r => r.hid && r.nama);
       need(rows.length, 'Tidak ada baris yang bisa diimpor.');
-      if (b.replace) { const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)); }
+      if (b.replace) { rekapSave(); const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)); }
       const cnt = {}; rows.forEach(r => { cnt[r.hid] = (cnt[r.hid] || 0) + 1; });
       rows.forEach(r => {
         let p = db.pes.find(q => q.hid === r.hid && N(q.nama) === N(r.nama));
@@ -145,8 +146,8 @@
       });
       save(); return { n: rows.length, data: data() };
     },
-    resetCheckin(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.pes.forEach(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
-    resetPeserta(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)).map(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
+    resetCheckin(b, me) { need(me.admin, 'Hanya Director atau Prodco'); rekapSave(); db.pes.forEach(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
+    resetPeserta(b, me) { need(me.admin, 'Hanya Director atau Prodco'); rekapSave(); const keep = new Set(db.crew.map(crewP).filter(Boolean)); db.pes = db.pes.filter(p => keep.has(p)).map(p => Object.assign(p, { hadir: false, waktu: 0, oleh: '' })); save(); return { data: data() }; },
     cfgSet() { return { data: data() }; },
     regExt(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const d = new Date(), p = n => String(n).padStart(2, '0'), day = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); if (b.reset) db.telatJam = ''; else { const cur = (db.telatJam || '').slice(0, 10) === day ? db.telatJam.slice(11, 16) : '09:00', h = s => +s.slice(0, 2) * 60 + +s.slice(3, 5), m = Math.min(Math.max(h(cur), d.getHours() * 60 + d.getMinutes()) + 15, 1439); db.telatJam = day + ' ' + p(Math.floor(m / 60)) + ':' + p(m % 60); } save(); return { data: data() }; },
     ckManual(b, me) { need(me.admin, 'Hanya Director atau Prodco yang bisa membuka atau menutup sesi check-in.'); const d = new Date(); db.ckManual = b.open ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : ''; save(); return { data: data() }; },

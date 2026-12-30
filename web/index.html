@@ -493,7 +493,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <div class="gl" style="margin:8px 0 12px"><div class="acc" style="margin-top:0"><span class="av" id="stAv"></span><div style="flex:1;min-width:0"><b id="stNama"></b><small id="stRole"></small></div></div></div>
     <div class="gl stlist" id="stRows"></div>
     <button type="button" class="out" id="logout">Keluar</button>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.30-2</p>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.30-3</p>
    </div>
    <div id="stAkun" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Akun</h3>
     <div class="gl" id="akBox" style="margin-top:10px;padding:4px 16px"></div>
@@ -744,23 +744,27 @@ function go(v){view=v;
 $$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>slide(b.dataset.v)));
 
 /* ---- beranda ---- */
-/* jumlah dan persentase hadir hanya tampil selama hari-hari PPNC. Sesudahnya kehadiran per level PPNC lalu tetap tampil dengan kartu "PPNC sudah selesai", sampai data peserta diganti */
+/* jumlah dan persentase hadir hanya tampil selama hari-hari PPNC. Di luar itu kehadiran per level PPNC lalu tetap tampil di mode apa pun, sampai data peserta diganti; kartu atasnya "PPNC sudah selesai" (mode PPNC) atau acara berikutnya (mode NCWS) */
 const dashOn=()=>{const t=ymd(new Date());return modeNow()==='PPNC'&&hariAll().some(h=>h.mode==='PPNC'&&h.tgl===t)};
-const doneOn=()=>modeNow()==='PPNC'&&!dashOn()&&[...S.pes.values()].some(p=>p.hadir);
+/* rekap per level: data check-in yang masih ada; kalau sudah direset atau baru uji coba (<20 hadir), dari Config rekap yang disimpan server (ppncRekapSave_) */
+const hadirN=()=>[...S.pes.values()].filter(p=>p.hadir).length,rekapSim=()=>{const r=(S.cfg||{}).rekap;return!dashOn()&&r&&r.lv&&hadirN()<20?r:null};
+const rekapOn=()=>!dashOn()&&(hadirN()>0||!!rekapSim()),doneOn=()=>modeNow()==='PPNC'&&rekapOn();
 /* tanggal PPNC berikutnya dari Pengaturan (tglPPNC); yang sudah lewat berarti belum diatur */
 const nextPPNC=()=>{const t=hariAll()[1].tgl;return`<p class="nxp">Next PPNC: <b>${t>ymd(new Date())?new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal belum diatur'}</b></p>`};
 /* nomor PPNC data yang tampil: Des 2026 = PPNC XIV, lalu naik satu tiap 4 bulan. Dihitung dari tanggal check-in, jadi tetap XIV walau tanggal PPNC berikutnya sudah diisi */
 const romawi=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((o,[v,c])=>{while(n>=v){o+=c;n-=v}return o},'');
-function noPPNC(){const w=Math.max(0,...[...S.pes.values()].filter(p=>p.hadir).map(p=>+p.waktu||0)),d=w?new Date(w):new Date(hariAll()[1].tgl+'T00:00');return Math.max(1,14+Math.round(((d.getFullYear()-2026)*12+d.getMonth()-11)/4))}
+function noPPNC(){const rk=rekapSim(),w=rk?+rk.t||0:Math.max(0,...[...S.pes.values()].filter(p=>p.hadir).map(p=>+p.waktu||0)),d=w?new Date(w):new Date(hariAll()[1].tgl+'T00:00');return Math.max(1,14+Math.round(((d.getFullYear()-2026)*12+d.getMonth()-11)/4))}
 const BRG='<img class="wmi" src="burung.svg?v=1" alt="">';
 function renderBeranda(){greet();
-  const dn=doneOn(),on=dn||dashOn();$('#hDash').hidden=!on;$('#hNow').hidden=on;$('#hNum').hidden=dn;$('#hDone').hidden=!dn;
+  const dn=doneOn(),day=dashOn(),on=day||rekapOn(),nw=!day&&!dn;$('#hDash').hidden=!on;$('#hNow').hidden=!nw;$('#hNum').hidden=!day;$('#hDone').hidden=!dn;
   if(on)$('#lvT').textContent='Peserta per level (PPNC '+romawi(noPPNC())+')';
   if(dn)$('#hDone').innerHTML=BRG+'<h1>PPNC sudah selesai</h1>'+nextPPNC();
-  if(!on){$('#hNow').innerHTML=BRG+nowHtml();return}
+  if(nw)$('#hNow').innerHTML=BRG+nowHtml();
+  if(!on)return;
   const all=[...S.pes.values()],inn=all.filter(p=>p.hadir),pct=all.length?Math.round(inn.length/all.length*100):0,crew=crewList().map(e=>e[1]);
   $('#hN').innerHTML=`${inn.length} <span>/ ${all.length}</span>`;$('#hBar').style.width=pct+'%';$('#hPct').textContent=pct+'%';$('#hLeft').textContent=all.length-inn.length;$('#hCrew').textContent=crew.filter(c=>c.hadir).length+'/'+crew.length;
-  $('#lvgrid').innerHTML=LEVELS.map(L=>{const t=all.filter(p=>(lvOf(p.level)||'TAMU')===L.c),h=t.filter(p=>p.hadir).length;return `<div class="gl lvc"><img class="pin" src="${pinOf(L.c)}" alt="${L.c}" width="64" height="64"><div class="l">${L.n}</div><div class="v">${h} / ${t.length} hadir</div><div class="mbar"><i style="width:${t.length?h/t.length*100:0}%"></i></div></div>`}).join('');
+  const rk=rekapSim(),src=rk?Object.entries(rk.lv).map(([k,v])=>[k,+v[0]||0,+v[1]||0]):all.map(p=>[p.level,p.hadir?1:0,1]);
+  $('#lvgrid').innerHTML=LEVELS.map(L=>{let h=0,n=0;src.forEach(x=>{if((lvOf(x[0])||'TAMU')===L.c){h+=x[1];n+=x[2]}});return `<div class="gl lvc"><img class="pin" src="${pinOf(L.c)}" alt="${L.c}" width="64" height="64"><div class="l">${L.n}</div><div class="v">${h} / ${n} hadir</div><div class="mbar"><i style="width:${n?h/n*100:0}%"></i></div></div>`}).join('');
 }
 
 /* ---- check-in ---- */
@@ -886,6 +890,7 @@ function renderRundown(){
   const adm=isAdmin(me()),d=new Date(),today=ymd(d),now=d.getHours()*60+d.getMinutes(),days=rdHari();
   if(!days.includes(rdDay))rdDay=days.includes(today)?today:(days.find(x=>x>today)||days[0]);
   $('#addRd').hidden=!adm;
+  $('#rdDays').hidden=days.length<2;
   $('#rdDays').innerHTML=days.map(x=>`<button aria-pressed="${x===rdDay}" data-rdday="${x}">${esc(hariNm(x))}</button>`).join('');
   $('#rdNow').innerHTML=nowHtml();
   /* diredupkan hanya selama acara berjalan; rundown acara yang sudah lewat dipakai lagi untuk acara berikutnya */

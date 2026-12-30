@@ -202,6 +202,18 @@ function ppncCfgSet_(key, value) {
   const t = ppncRead_('config'), r = t.rows.find(x => x.key === key);
   if (r) ppncWriteRow_('config', t.sh, r._row, { key: key, value: value }); else ppncAppend_('config', t.sh, { key: key, value: value });
 }
+/* Rekap kehadiran per level PPNC terakhir (Config rekap): disimpan sebelum check-in direset atau data peserta diganti,
+   supaya Beranda tetap menampilkannya sampai PPNC berikutnya. Kurang dari 20 yang hadir dianggap uji coba, tidak menimpa rekap. */
+const PPNC_REKAP_MIN = 20;
+function ppncRekapSave_(rows) {
+  const lv = {}; let n = 0, t = 0;
+  rows.forEach(r => {
+    const k = String(r.level || '').trim().toUpperCase() || 'TAMU', x = lv[k] = lv[k] || [0, 0]; x[1]++;
+    if (ppncBool_(r.hadir)) { x[0]++; n++; t = Math.max(t, Number(r.waktu) || 0); }
+  });
+  if (n >= PPNC_REKAP_MIN) ppncCfgSet_('rekap', JSON.stringify({ t: t, lv: lv }));
+}
+function ppncRekap_(cfg) { try { return JSON.parse(cfg.rekap || 'null'); } catch (e) { return null; } }
 /* Hari acara: rundown dipakai ulang di tiap acara, jadi tiap hari punya nama tetap dan tanggalnya diatur Director/Prodco (hariSet).
    Kolom Tanggal di tab Rundown tetap tanggal asli: pengingat, check-in, dan tanda telat bergantung padanya.
    Config mode = NCWS / PPNC: rundown mana yang tampil di semua HP crew. */
@@ -228,7 +240,7 @@ function ppncData_() {
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
     rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
-    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '', mode: ppncMode_(cfg), tglNCWS: ppncHari_(cfg)[0].tgl, tglPPNC: ppncHari_(cfg)[1].tgl, libur: ppncLibur_(cfg), rem: ppncNotif_(cfg).sys.rem.on },
+    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '', mode: ppncMode_(cfg), tglNCWS: ppncHari_(cfg)[0].tgl, tglPPNC: ppncHari_(cfg)[1].tgl, libur: ppncLibur_(cfg), rem: ppncNotif_(cfg).sys.rem.on, rekap: ppncRekap_(cfg) },
     kabar: ppncKabarFor_(cfg, ppncMe_),
     notif: ppncMe_ && ppncMe_.admin ? ppncNotif_(cfg) : null
   };
@@ -390,7 +402,7 @@ const PPNC_ACTIONS = {
       // satu orang = ID + nama, jadi suami-istri dengan ID yang sama tersimpan dua-duanya
       const cur = ppncRead_('peserta').rows, byId = {}, kOf = r => ppncKey_(r.hid) + '|' + ppncNm_(r.nama);
       if (!b.replace) cur.forEach(r => { byId[kOf(r)] = r; });
-      else { // crew tetap ada di data peserta saat data lama dihapus
+      else { ppncRekapSave_(cur); // crew tetap ada di data peserta saat data lama dihapus
         ppncRead_('crew').rows.forEach(c => { const p = ppncCrewPes_(cur, c); if (p) byId[kOf(p)] = Object.assign({}, p, { hadir: false, waktu: '', jam: '', oleh: '' }); });
       }
       const cnt = {}; rows.forEach(r => { cnt[r.hid] = (cnt[r.hid] || 0) + 1; });
@@ -411,7 +423,7 @@ const PPNC_ACTIONS = {
   resetPeserta(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     return ppncLock_(() => { // crew tetap ada di data peserta
-      const cur = ppncRead_('peserta').rows, keep = new Set();
+      const cur = ppncRead_('peserta').rows, keep = new Set(); ppncRekapSave_(cur);
       ppncRead_('crew').rows.forEach(c => { const p = ppncCrewPes_(cur, c); if (p) keep.add(p); });
       ppncWriteAll_('peserta', cur.filter(r => keep.has(r)).map(r => Object.assign(r, { hadir: false, waktu: '', jam: '', oleh: '' })));
       ppncBump_();
@@ -422,7 +434,8 @@ const PPNC_ACTIONS = {
   resetCheckin(b) {
     const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     return ppncLock_(() => {
-      ppncWriteAll_('peserta', ppncRead_('peserta').rows.map(r => Object.assign(r, { hadir: false, waktu: '', jam: '', oleh: '' })));
+      const cur = ppncRead_('peserta').rows; ppncRekapSave_(cur);
+      ppncWriteAll_('peserta', cur.map(r => Object.assign(r, { hadir: false, waktu: '', jam: '', oleh: '' })));
       ppncBump_();
       return { data: ppncData_() };
     });
