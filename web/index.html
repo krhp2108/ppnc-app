@@ -747,13 +747,13 @@ $$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>slide(b.datase
 /* jumlah dan persentase hadir hanya tampil selama hari-hari PPNC. Di luar itu kehadiran per level PPNC lalu tetap tampil di mode apa pun, sampai data peserta diganti; kartu atasnya "PPNC sudah selesai" (mode PPNC) atau acara berikutnya (mode NCWS) */
 const dashOn=()=>{const t=ymd(new Date());return modeNow()==='PPNC'&&hariAll().some(h=>h.mode==='PPNC'&&h.tgl===t)};
 /* rekap per level: data check-in yang masih ada; kalau sudah direset atau baru uji coba (<20 hadir), dari Config rekap yang disimpan server (ppncRekapSave_) */
-const hadirN=()=>[...S.pes.values()].filter(p=>p.hadir).length,rekapSim=()=>{const r=(S.cfg||{}).rekap;return!dashOn()&&r&&r.lv&&hadirN()<20?r:null};
-const rekapOn=()=>!dashOn()&&(hadirN()>0||!!rekapSim()),doneOn=()=>modeNow()==='PPNC'&&rekapOn();
+const hadirN=()=>[...S.pes.values()].filter(p=>p.hadir).length,rekapSim=()=>{const r=(S.cfg||{}).rekap;return!dashOn()&&r&&r.lv&&hadirN()<20?r:null}; /* tanpa rekap: tampil 0 hadir */
+const rekapOn=()=>!dashOn(),doneOn=()=>modeNow()==='PPNC'&&rekapOn();
 /* tanggal PPNC berikutnya dari Pengaturan (tglPPNC); yang sudah lewat berarti belum diatur */
 const nextPPNC=()=>{const t=hariAll()[1].tgl;return`<p class="nxp">Next PPNC: <b>${t>ymd(new Date())?new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal belum diatur'}</b></p>`};
 /* nomor PPNC data yang tampil: Des 2026 = PPNC XIV, lalu naik satu tiap 4 bulan. Dihitung dari tanggal check-in, jadi tetap XIV walau tanggal PPNC berikutnya sudah diisi */
 const romawi=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((o,[v,c])=>{while(n>=v){o+=c;n-=v}return o},'');
-function noPPNC(){const rk=rekapSim(),w=rk?+rk.t||0:Math.max(0,...[...S.pes.values()].filter(p=>p.hadir).map(p=>+p.waktu||0)),d=w?new Date(w):new Date(hariAll()[1].tgl+'T00:00');return Math.max(1,14+Math.round(((d.getFullYear()-2026)*12+d.getMonth()-11)/4))}
+function noPPNC(){const rk=rekapSim(),w=rk?+rk.t||0:Math.max(0,...[...S.pes.values()].filter(p=>p.hadir).map(p=>+p.waktu||0)),tg=hariAll()[1].tgl,d=w?new Date(w):new Date(tg+'T00:00'),n=14+Math.round(((d.getFullYear()-2026)*12+d.getMonth()-11)/4);/* tanpa data check-in: PPNC terakhir yang sudah lewat */return Math.max(1,!w&&tg>ymd(new Date())?n-1:n)}
 const BRG='<img class="wmi" src="burung.svg?v=1" alt="">';
 function renderBeranda(){greet();
   const dn=doneOn(),day=dashOn(),on=day||rekapOn(),nw=!day&&!dn;$('#hDash').hidden=!on;$('#hNow').hidden=!nw;$('#hNum').hidden=!day;$('#hDone').hidden=!dn;
