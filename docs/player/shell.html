@@ -18,7 +18,11 @@ header img{height:36px;display:block}
 .seg{display:flex;gap:2px;background:#0000003d;border-radius:10px;padding:3px}
 .seg button{border:0;background:none;border-radius:8px;padding:0 15px;min-height:40px;font-weight:650;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#fff;color:#a51524}
-#ev{margin-left:auto}
+#ev{margin-bottom:10px;background:#1b1c25}#ev button{flex:1;padding:0 6px}#ev button[aria-pressed=true]{background:#f1f1f4}
+#decks{max-height:32vh;overflow:auto;padding:2px}
+#bgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 2px 10px}
+#bgs button{border:0;padding:0;background:none;cursor:pointer;font-size:13px;text-align:left;color:#d5d6e0;border-radius:7px}
+#bgs canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:7px;margin-bottom:3px;background:#000}#bgs button[aria-pressed=true] canvas{outline:3px solid #e0263f}#bgs button[aria-pressed=true]{color:#fff;font-weight:650}
 #wrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
 #tabs-body{min-width:0;min-height:0;position:relative}
 .tab{position:absolute;inset:0}
@@ -98,7 +102,7 @@ details textarea{min-height:130px;resize:vertical}
 body.win{overflow:hidden;background:#000;cursor:none}
 @media(prefers-reduced-motion:reduce){.tvn.blink,.scr .over{animation:none}}
 @media(max-width:900px){
- #app{height:auto;display:block}header{gap:8px}#ev{margin-left:auto}.seg button{padding:0 11px}#tabs{order:3;width:100%;overflow-x:auto}#tabs button{flex:1}
+ #app{height:auto;display:block}header{gap:8px}#decks{max-height:none}#bgs{grid-template-columns:1fr 1fr 1fr}.seg button{padding:0 11px}#tabs{order:3;width:100%;overflow-x:auto}#tabs button{flex:1}
  #wrap{display:block}#tabs-body{min-height:0}.tab{position:static}.tab iframe{height:78vh}
  #t-materi{display:flex;flex-direction:column}#left,#right{border:0;overflow:visible}#mid{overflow:visible;min-width:0}#left{order:2}
 }
@@ -107,13 +111,12 @@ body.win{overflow:hidden;background:#000;cursor:none}
 <body>
 <div id="app">
  <header><img alt="PPNC" src="__LOGO__">
-  <div class="seg" id="tabs"><button data-t="materi">Materi</button><button data-t="rek">Rekognisi</button><button data-t="raj">Rajawali AI</button><button data-t="timer">Timer</button></div>
-  <div class="seg" id="ev"><button data-e="ppnc">PPNC</button><button data-e="ncws">NC Workshop</button></div></header>
+  <div class="seg" id="tabs"><button data-t="materi">Materi</button><button data-t="rek">Rekognisi</button><button data-t="raj">Rajawali AI</button><button data-t="timer">Timer</button></div></header>
  <div id="wrap">
   <div id="tabs-body">
    <div class="tab" id="t-materi">
-    <div id="left"><button class="b r w" id="imp">Impor PowerPoint</button><input type="file" id="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden>
-     <div class="lbl" id="dl">Materi</div><div id="decks"></div></div>
+    <div id="left"><div class="seg" id="ev"><button data-e="ppnc">PPNC</button><button data-e="ncws">NC Workshop</button></div><button class="b r w" id="imp">Impor PowerPoint</button><input type="file" id="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden>
+     <div class="lbl" id="dl">Materi</div><div id="decks"></div><div class="lbl">Animasi latar</div><div id="bgs"></div></div>
     <div id="mid"><div id="pv" class="view"></div>
      <div id="info"><span id="cnt"></span><span id="warn"></span></div>
      <div id="ctrl"><button class="b" id="prev">Sebelumnya</button><button class="b" id="next">Berikutnya</button><button class="b" id="black">Layar hitam</button><button class="b r" id="air">Tayangkan di proyektor</button></div>
@@ -149,8 +152,23 @@ body.win{overflow:hidden;background:#000;cursor:none}
 const R=(()=>{
 let deck=null;
 /*__ENGINE__*/
-return {Viewport,buildSlides,dims,esc};
+return {Viewport,buildSlides,dims,esc,paint};
 })();
+/* ===== animasi latar tambahan: digambar terus tanpa putus, t dalam detik ===== */
+const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);},TAU=Math.PI*2,mod1=x=>x-Math.floor(x);
+const glow=(c,x,y,rx,ry,col,a)=>{c.save();c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(-rx,-rx,rx*2,rx*2);c.restore();};
+const fill=(c,W,H,a,b)=>{const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H);};
+const BG={
+ sutra(c,W,H,t){fill(c,W,H,'#4a0610','#120206');glow(c,W*.75,H*.25,W*.6,H*.7,'200,32,47',.55);c.globalCompositeOperation='lighter';
+  for(let i=0;i<34;i++){const p=i/34;c.beginPath();for(let x=0;x<=W;x+=W/40){const u=x/W,y=H*(.62+.2*Math.sin(u*4.2+t*.35+p*1.9)+.1*Math.sin(u*8.5-t*.27+p*3.4)+(p-.5)*.34*Math.sin(u*2.6+t*.2));x?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle=`rgba(255,${70+p*90|0},${70+p*50|0},${.1+.16*Math.sin(p*Math.PI)})`;c.lineWidth=2.2;c.stroke();}c.globalCompositeOperation='source-over';},
+ aurora(c,W,H,t){fill(c,W,H,'#04121f','#0a0f2c');c.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const x=W*(.5+.48*Math.sin(t*.11*(1+i*.13)+i*1.7)),y=H*(.38+.2*Math.sin(t*.17+i*2.3));glow(c,x,y,W*.27,H*(.5+.14*Math.sin(t*.3+i)),['30,200,170','60,120,255','150,70,240'][i%3],.34);}c.globalCompositeOperation='source-over';
+  for(let i=0;i<90;i++){c.globalAlpha=.15+.6*Math.abs(Math.sin(t*(.3+rnd(i,3))+i));c.fillStyle='#fff';c.fillRect(rnd(i,1)*W,rnd(i,2)*H,2,2);}c.globalAlpha=1;},
+ jaringan(c,W,H,t){fill(c,W,H,'#071a33','#030a16');glow(c,W*.5,H*1.05,W*.7,H*.7,'28,96,190',.45);const P=[];for(let i=0;i<64;i++)P.push([W*(rnd(i,1)+.05*Math.sin(t*(.16+rnd(i,3)*.2)+i)),H*(rnd(i,2)+.07*Math.cos(t*(.14+rnd(i,4)*.2)+i*2))]);
+  const D=W*.13;c.lineWidth=1.5;for(let i=0;i<64;i++)for(let j=i+1;j<64;j++){const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);if(d<D){c.strokeStyle=`rgba(110,190,255,${.5*(1-d/D)})`;c.beginPath();c.moveTo(...P[i]);c.lineTo(...P[j]);c.stroke();}}
+  P.forEach(([x,y],i)=>{const g=i%9===0;c.fillStyle=g?'#ffd27a':'#9fd4ff';c.beginPath();c.arc(x,y,g?6:3.2,0,TAU);c.fill();if(g)glow(c,x,y,34,34,'255,200,110',.45);});},
+ lorong(c,W,H,t){c.globalAlpha=1;c.fillStyle='#05050d';c.fillRect(0,0,W,H);glow(c,W/2,H/2,W*.5,H*.6,'70,50,170',.5);const R=Math.hypot(W,H)/2;c.lineCap='round';for(let i=0;i<230;i++){const z=mod1(rnd(i,2)+t*(.07+.05*rnd(i,3))),a=rnd(i,1)*TAU,r0=R*z*z,r1=r0+6+R*.09*z*z;c.strokeStyle=`rgba(${i%5?'190,205,255':'255,205,120'},${Math.min(1,z*1.5)*Math.min(1,(1-z)*8)})`;c.lineWidth=1+3*z*z;c.beginPath();c.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0);c.lineTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1);c.stroke();}},
+ bokeh(c,W,H,t){fill(c,W,H,'#2a1405','#0b0503');glow(c,W*.5,H,W*.7,H*.8,'190,100,25',.4);c.globalCompositeOperation='lighter';for(let i=0;i<38;i++){const s=H*(.03+.09*rnd(i,3)),y=H+s-(H+2*s)*mod1(rnd(i,2)+t*(.012+.02*rnd(i,4))),x=W*rnd(i,1)+W*.03*Math.sin(t*.3+i),a=.1+.16*Math.abs(Math.sin(t*.35+i));c.fillStyle=`rgba(255,${170+50*rnd(i,5)|0},90,${a})`;c.beginPath();c.arc(x,y,s,0,TAU);c.fill();c.strokeStyle=`rgba(255,220,150,${a*.9})`;c.lineWidth=2;c.stroke();}c.globalCompositeOperation='source-over';}};
+const BGS=[['blue','Bintang biru'],['sutra','Sutra merah'],['gold','Partikel emas'],['neon','Panggung neon'],['aurora','Aurora'],['jaringan','Jaringan'],['lorong','Lorong bintang'],['bokeh','Bokeh hangat']];
 /* ===== slide materi ===== */
 function matHTML(b,d){
   const {W,H}=R.dims(d),e=R.esc,im=b.imgs||[],it=b.items||[],tb=b.table,has=it.length||tb;
@@ -261,9 +279,15 @@ if(WIN&&window.opener){
     $('air').textContent=on?'Sedang tayang':'Tayangkan di proyektor';$('air').disabled=!d||on;$('black').textContent=black?'Tampilkan lagi':'Layar hitam';
     if(full!==false){$('decks').innerHTML=mine().map(x=>`<button class="dk" data-d="${R.esc(x.id)}" aria-pressed="${x.id===view.id}">${R.esc(x.name)}<small>${x.deck.blocks.length} slide${src==='materi'&&live.id===x.id?', <span class="on-air">sedang tayang</span>':''}</small></button>`).join('')||'<small>Belum ada materi.</small>';}
     if(full===true){clearTimeout(thT);const box=$('thumbs');box.innerHTML='';const jobs=[];(d?d.deck.blocks:[]).forEach((bl,i)=>{const t=document.createElement('button');t.className='tm'+(bl.warn?' wn':'')+(bl.hide?' hd':'');t.dataset.b=i;t.setAttribute('aria-label','Slide '+(i+1));const v=document.createElement('div');v.className='view';v.style.cssText='position:absolute;inset:0';const n=document.createElement('i');n.textContent=i+1;t.append(v,n);box.append(t);jobs.push([v,bl]);});
-      const run=()=>{for(const [v,bl] of jobs.splice(0,5)){const vp=new R.Viewport(v,{static:true}),dk={aspect:d.deck.aspect,blocks:[{...bl,hide:false}]};vp.d=dk;vp.show(dk,R.buildSlides(dk),{s:0,step:0},{animate:false});vp.draw(0);}if(jobs.length)thT=setTimeout(run,20);};run();}
+      const run=()=>{for(const [v,bl] of jobs.splice(0,5)){const vp=new R.Viewport(v,{static:true}),dk={aspect:d.deck.aspect,bg:d.deck.bg,blocks:[{...bl,hide:false}]};vp.d=dk;vp.show(dk,R.buildSlides(dk),{s:0,step:0},{animate:false});vp.draw(0);}if(jobs.length)thT=setTimeout(run,20);};run();}
+    pick('bgs','g',d?d.deck.bg||'blue':'');
     const bi=sl.length?sl[view.pos.s].bi:-1;document.querySelectorAll('.tm').forEach(t=>{const on=+t.dataset.b===bi;if(on&&t.getAttribute('aria-pressed')!=='true'){const x=$('thumbs');x.scrollLeft=t.offsetLeft-x.clientWidth/2;}t.setAttribute('aria-pressed',on);});
     if(!$('ed').contains(document.activeElement)||full===true||anim)fillEd(b);}
+  /* ---- animasi latar ---- */
+  $('bgs').innerHTML=BGS.map(([k,n])=>`<button data-g="${k}"><canvas width="208" height="117"></canvas>${n}</button>`).join('');
+  const tiles=[...document.querySelectorAll('#bgs canvas')].map((c,i)=>[c.getContext('2d'),BGS[i][0]]);
+  setInterval(()=>{if(tab!=='materi'||document.hidden)return;for(const [c,k] of tiles){c.setTransform(.13,0,0,.13,0,0);R.paint(c,k,1600,900,performance.now()/1000,'cover');}},90);
+  $('bgs').onclick=e=>{const b=e.target.closest('[data-g]'),d=byId(view.id);if(!b||!d)return;d.deck.bg=b.dataset.g;ls.set('bg',b.dataset.g);edited();drawView(false,true);b.blur();};
   function fillEd(b){$('ed').hidden=!b;if(!b)return;$('e-title').value=b.title||'';$('e-items').value=(b.items||[]).map(p=>'- '.repeat(p.l||0)+p.t.replace(/\n/g,' ')).join('\n');
     $('e-imgs').innerHTML=(b.imgs||[]).map((s,i)=>`<button data-i="${i}"><img src="${R.esc(s)}" alt="">Hapus gambar</button>`).join('');}
   function move(n){const d=byId(view.id),c=slidesOf(d).length;if(!c)return;const s=Math.max(0,Math.min(c-1,n));if(s===view.pos.s)return;view.pos={s,step:0};
@@ -295,7 +319,7 @@ if(WIN&&window.opener){
   /* ---- impor ---- */
   $('imp').onclick=()=>$('file').click();$('file').onchange=e=>{take([...e.target.files]);e.target.value='';};
   async function take(fs){for(const f of fs){if(!/\.pptx$/i.test(f.name)){say(/\.ppt$/i.test(f.name)?'File .ppt lama belum bisa. Simpan ulang sebagai .pptx dulu.':f.name+' bukan file PowerPoint (.pptx).');continue;}
-    say('Membaca '+f.name+'…');try{const deck=await readPptx(f),d={id:'m'+Date.now()+Math.random().toString(36).slice(2,6),ev,name:f.name.replace(/\.pptx$/i,''),at:Date.now(),deck};all.unshift(d);await put(d);view={id:d.id,pos:{s:0,step:0}};setTab('materi');drawView(false,true);
+    say('Membaca '+f.name+'…');try{const deck=await readPptx(f);deck.bg=ls.get('bg','blue');const d={id:'m'+Date.now()+Math.random().toString(36).slice(2,6),ev,name:f.name.replace(/\.pptx$/i,''),at:Date.now(),deck};all.unshift(d);await put(d);view={id:d.id,pos:{s:0,step:0}};setTab('materi');drawView(false,true);
       const w=deck.blocks.filter(b=>b.warn).length;say(`${deck.blocks.length} slide masuk.`+(w?` ${w} slide perlu dicek (nomor kuning).`:''));}catch(e){console.error(e);say('File tidak bisa dibaca: '+(e.message||e));}}}
   addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false;});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true;});addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;take([...e.dataTransfer.files]);});
   /* ---- jendela layar ---- */

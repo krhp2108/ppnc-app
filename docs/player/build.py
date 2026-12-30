@@ -13,7 +13,9 @@ css = '\n'.join(l for l in css.split('\n') if not l.startswith(('html,body{', 'b
 pick = lambda a, b: rek0[rek0.index(a):rek0.index(b)]
 engine = pick('const PINS=', 'const DEFAULT=') + pick('const esc=', 'const IS_STAGE') + pick('function parseNames', '/* ================= state & nav')
 engine = sub(engine, ('function slideHTML(sl,d){', "function slideHTML(sl,d){if(sl.k==='m')return matHTML(d.blocks[sl.bi],d);"),
-             ("k==='cover'||k==='person'?'blue'", "k==='cover'||k==='person'||k==='m'?'blue'"))
+             ("layer._kind=bgOf(sl.k);layer._var=sl.k;", "layer._kind=sl.k==='m'?(d.bg||'blue'):bgOf(sl.k);layer._var=sl.k==='m'?'cover':sl.k;"),
+             ('JSON.stringify([d.aspect,', 'JSON.stringify([d.aspect,d.bg,'),
+             ('  const P=particles(kind,W,H);', '  if(BG[kind])return BG[kind](ctx,W,H,t);\n  const P=particles(kind,W,H);'))
 rek = sub(rek0, ("location.hash==='#stage'", 'false'), ("const KEY='ppnc-rekognisi-v1'", "const KEY=window.__KEY+'-rekognisi-v1'"),
           ('stageWin=null,', 'stageWin=window.__PEER,') if 'stageWin=null,' in rek0 else ('stageWin=null', 'stageWin=window.__PEER'),
           ('e.source===stageWin', 'true'), ('confirm(', '__confirm('),
