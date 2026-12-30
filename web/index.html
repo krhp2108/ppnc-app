@@ -184,7 +184,7 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
       <div><span class="num" id="hCrew">0/0</span><small>crew bertugas</small></div>
     </div>
   </div>
-  <h2 class="sec">Peserta per level</h2>
+  <h2 class="sec" id="lvT">Peserta per level</h2>
   <div class="lvgrid" id="lvgrid"></div>
   </div>
 </section>
@@ -749,9 +749,13 @@ const dashOn=()=>{const t=ymd(new Date());return modeNow()==='PPNC'&&hariAll().s
 const doneOn=()=>modeNow()==='PPNC'&&!dashOn()&&[...S.pes.values()].some(p=>p.hadir);
 /* tanggal PPNC berikutnya dari Pengaturan (tglPPNC); yang sudah lewat berarti belum diatur */
 const nextPPNC=()=>{const t=hariAll()[1].tgl;return`<p class="nxp">Next PPNC: <b>${t>ymd(new Date())?new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal belum diatur'}</b></p>`};
+/* nomor PPNC data yang tampil: Des 2026 = PPNC XIV, lalu naik satu tiap 4 bulan. Dihitung dari tanggal check-in, jadi tetap XIV walau tanggal PPNC berikutnya sudah diisi */
+const romawi=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((o,[v,c])=>{while(n>=v){o+=c;n-=v}return o},'');
+function noPPNC(){const w=Math.max(0,...[...S.pes.values()].filter(p=>p.hadir).map(p=>+p.waktu||0)),d=w?new Date(w):new Date(hariAll()[1].tgl+'T00:00');return Math.max(1,14+Math.round(((d.getFullYear()-2026)*12+d.getMonth()-11)/4))}
 const BRG='<img class="wmi" src="burung.svg?v=1" alt="">';
 function renderBeranda(){greet();
   const dn=doneOn(),on=dn||dashOn();$('#hDash').hidden=!on;$('#hNow').hidden=on;$('#hNum').hidden=dn;$('#hDone').hidden=!dn;
+  if(on)$('#lvT').textContent='Peserta per level (PPNC '+romawi(noPPNC())+')';
   if(dn)$('#hDone').innerHTML=BRG+'<h1>PPNC sudah selesai</h1>'+nextPPNC();
   if(!on){$('#hNow').innerHTML=BRG+nowHtml();return}
   const all=[...S.pes.values()],inn=all.filter(p=>p.hadir),pct=all.length?Math.round(inn.length/all.length*100):0,crew=crewList().map(e=>e[1]);
