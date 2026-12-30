@@ -31,11 +31,19 @@ Setelah menambah scope baru di `appsscript.json`, pemilik harus membuka editor A
 - Creative (+ Prodco/Director): upload dan hapus video final di tab Video.
 - Check-in terkunci untuk tim selain Registration, Registrasi TAB, Help Desk, Prodco, Director.
 - Check-in hanya di tanggal `checkinHari` di tab Config (PPNC 2026: `2026-12-14`, hari 1; NCWS tidak memakai check-in). Di hari itu check-in dibuka saat acara registrasi atau open gate mulai menurut Rundown (tanpa itu: acara pertama selain briefing/prepare crew), dan tanda telat dihitung dari jam selesainya (`startOf()`, hari 1: telat setelah 09:00). Sesudah tanggal itu check-in tertutup, dan tim registrasi hanya melihat riwayat. Director/Prodco bisa membuka sesi check-in lagi, untuk hari itu saja (tombol di tab Check-in, Config `checkinManual`), dan memperpanjang registrasi 15 menit per ketukan supaya batas telat mundur (Config `telatJam`, aksi `regExt`; berlaku hari itu saja, bisa dikembalikan). Tanpa `checkinHari`: setiap hari yang punya rundown. Kode: `ppncCkOpen_`, `ckManual`, dan `ckOpen()`.
-- Mode NCWS / PPNC (⚙️ → Mode acara, hanya Director; Config `mode`, aksi `modeSet`): menentukan rundown yang tampil dan pengingat yang jalan di HP semua crew. Mode NCWS: check-in tertutup.
-- Hari acara bernama tetap: NCWS, PPNC Day 1, Day 2, Day 3 (`ppncHari_`, `hariAll()`). Kolom Tanggal di tab Rundown tetap berisi tanggal asli karena pengingat, check-in, dan tanda telat bergantung padanya. Untuk acara baru, Director mengisi tanggal NCWS dan PPNC Day 1 di ⚙️ → Tanggal acara (Config `tglNCWS`, `tglPPNC`, aksi `hariSet`): semua baris rundown dan `checkinHari` ikut pindah, isi rundown dipakai lagi.
+- Mode NCWS / PPNC (⚙️ → Menu Prodco → Mode & tanggal acara, Prodco dan Director; Config `mode`, aksi `modeSet`): menentukan rundown yang tampil dan pengingat yang jalan di HP semua crew. Mode NCWS: check-in tertutup.
+- Hari acara bernama tetap: NCWS, PPNC Day 1, Day 2, Day 3 (`ppncHari_`, `hariAll()`). Kolom Tanggal di tab Rundown tetap berisi tanggal asli karena pengingat, check-in, dan tanda telat bergantung padanya. Untuk acara baru, Prodco/Director mengisi tanggal NCWS dan PPNC Day 1 di menu yang sama (Config `tglNCWS`, `tglPPNC`, aksi `hariSet`): semua baris rundown dan `checkinHari` ikut pindah, isi rundown dipakai lagi.
 - Angka kehadiran di Beranda hanya tampil di hari PPNC Day 1–3 dalam mode PPNC (`dashOn()`); di luar itu Beranda menampilkan acara berikutnya. Data peserta dan riwayat tidak dihapus.
 - Rundown ditambah, diubah, atau dihapus Prodco/Director → push ke HP semua crew (kecuali pengubahnya).
-- Semua crew: melihat data, menonton dan download video final terbaru.
+- Semua crew: melihat data, menonton dan download video final terbaru, mengganti PIN sendiri (⚙️ → Akun, aksi `pinGanti`), dan membaca lonceng notifikasi.
+- **Menu Prodco** (⚙️, hanya Prodco dan Director): mode & tanggal acara, notifikasi crew, mode libur, data peserta.
+  - Notifikasi crew: pesan otomatis (pengingat rundown, perubahan rundown, video baru) bisa diedit atau dimatikan; notifikasi buatan sendiri dikirim sekarang, sekali di waktu tertentu, atau H-1 acara. Config `notif` (JSON), aksi `notifSave`, `notifOn`, `notifDel`. Yang terjadwal dikirim trigger `ppncJobRundown` (tiap 5 menit).
+  - Semua kiriman lewat `ppncKirim_`: push ke HP + dicatat di lonceng (Config `kabar`, 30 terakhir). Tanda sudah dibaca disimpan di HP masing-masing.
+  - Mode libur (Config `libur`, aksi `liburSet`): pengingat rundown dan notifikasi terjadwal berhenti, pesannya tampil di Beranda.
+
+## Tampilan
+
+Mengikuti Antler Faith, disetujui pemilik 30 Des 2026: hanya mode terang (tanpa mode malam), dasar netral hangat `#f9f3f2`, merah redam `#a92a35` hanya untuk aksen. Warna `theme-color`, html, body, dan header harus sama supaya status bar iPhone menyatu. Ukuran: textbox 36px, tombol form 40px; kotak ID, keypad, dan tombol check-in sengaja besar. Nama tim ditampilkan "Team X" / "PIC X" (`roleTxt`), nama di Sheet tidak berubah.
 
 Level peserta: PT, MT, GET (Global Expansion Team; "GT" di data dibaca GET), WT, SPV, Tamu (juga untuk level kosong/tak dikenal). Gambar pin di `web/pins/*.webp`.
 Check-in di HP memakai keypad sendiri (D1, D2, DM, angka, ABC untuk keyboard biasa).

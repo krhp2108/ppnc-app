@@ -69,7 +69,11 @@
   const lvOf = v => { const l = K(v); return /^PT$|PRES/.test(l) ? 'PT' : /^MT$|MILL/.test(l) ? 'MT' : /^GE?T$|^G\.?E\.?T|GLOBAL/.test(l) ? 'GET' : /^WT$|WORLD/.test(l) ? 'WT' : /^SPV$|SUPERV/.test(l) ? 'SPV' : 'TAMU'; };
   const crewF = (hid, nama) => { const l = db.crew.filter(x => x.hid === K(hid)); if (nama) { const c = l.find(x => N(x.nama) === N(nama)); if (c) return c; } return l.length === 1 ? l[0] : null; };
   const meOf = (hid, nama) => { const c = crewF(hid, nama) || db.crew.find(x => x.hid === K(hid)); if (!c) return null; const admin = ADMIN.includes(c.tim); return { hid: c.hid, nama: c.nama, cnama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, admin, check: admin || !!REG[c.tim], lv: admin ? LEVELS.slice() : (REG[c.tim] || []), undo: ['Director', 'Help Desk'].includes(c.tim), peserta: admin || c.tim === 'Help Desk' }; };
-  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '', checkinHari: '', checkinManual: db.ckManual || '', telatJam: db.telatJam || '', mode: db.mode, tglNCWS: db.tglNCWS, tglPPNC: db.tglPPNC } });
+  const data = () => ({ rev: db.rev, peserta: db.pes, crew: db.crew.map(c => ({ hid: c.hid, nama: c.nama, tim: c.tim, pic: c.pic, hp: c.hp, hasPin: c.pin })), rundown: db.rundown, cfg: { mulai: '', checkinHari: '', checkinManual: db.ckManual || '', telatJam: db.telatJam || '', mode: db.mode, tglNCWS: db.tglNCWS, tglPPNC: db.tglPPNC, libur: db.libur || { on: false, msg: '' }, rem: notif().sys.rem.on }, ...kabarMe() });
+  // sama dengan ppncNotif_ dan ppncKabarFor_ di Code.js
+  const SYS = { rem: '{acara} selesai pukul {jam} ({menit} menit lagi). Berikutnya: {berikutnya}.', rd: '{acara} · {perubahan}', vid: 'Video highlight terbaru sudah bisa ditonton di aplikasi.' };
+  const notif = () => { if (!db.notif) db.notif = { sys: Object.fromEntries(Object.entries(SYS).map(([k, m]) => [k, { on: true, m }])), jad: [{ id: 'n1', t: 'Briefing crew', m: 'Halo {nama}, besok briefing crew pukul 06.30 di lobby.', to: '*', k: 'h1', tgl: '', jam: '19:00', on: true, s: '' }] }; return db.notif; };
+  const kabarMe = () => { const me = meOf(db.as, db.asN); if (!db.kabar) db.kabar = [{ i: 'k1', t: Date.now() - 72e4, j: 'Rundown diubah', m: 'Sesi 2 · Kepemimpinan · waktu: 10:30–12:00 → 10:45–12:00', to: '*' }, { i: 'k2', t: Date.now() - 36e5, j: 'Video baru', m: SYS.vid, to: '*' }]; return { kabar: me ? db.kabar.filter(k => k.to === '*' || (k.to === 'PIC' ? me.pic && !me.admin : k.to === me.tim)) : [], notif: me && me.admin ? notif() : null }; };
   const need = (ok, msg) => { if (!ok) throw new Error(msg); };
   const N = v => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
   const findP = (hid, nama, k) => { // sama dengan ppncPesFind_ di Code.js
@@ -84,6 +88,19 @@
     login(b) { const l = db.crew.filter(x => x.hid === K(b.hid)); need(l.length, 'ID ini belum terdaftar sebagai crew. Hubungi Director atau Prodco.'); const c = crewF(b.hid, b.nama); if (!c) return { pick: l.map(x => x.nama) }; db.as = c.hid; db.asN = c.nama; sessionStorage.setItem(ASK, db.as); sessionStorage.setItem(ASK + 'n', c.nama); return { token: 'demo' }; },
     setPin(b) { return A.login(b); },
     logout() { return { ok: true }; },
+    pinGanti(b) { need(/^\d{4,6}$/.test(b.pin || ''), 'PIN baru harus 4–6 angka.'); return { ok: true }; },
+    liburSet(b, me) { need(me.admin, 'Hanya Director atau Prodco'); db.libur = { on: !!b.on, msg: String(b.msg || '') }; save(); return { data: data() }; },
+    notifOn(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const x = notif().sys[b.id] || notif().jad.find(j => j.id === b.id); need(x, 'Notifikasi tidak ditemukan.'); x.on = !!b.on; save(); return { data: data() }; },
+    notifDel(b, me) { need(me.admin, 'Hanya Director atau Prodco'); notif().jad = notif().jad.filter(j => j.id !== b.id); save(); return { data: data() }; },
+    notifSave(b, me) {
+      need(me.admin, 'Hanya Director atau Prodco'); const x = b.item || {}; need(x.m, 'Isi pesannya dulu.');
+      if (x.sys) { notif().sys[x.sys] = { on: x.on !== false, m: x.m }; save(); return { data: data() }; }
+      need(x.t, 'Isi judulnya dulu.');
+      if (x.k === 'now') { const n = db.crew.filter(c => x.to === '*' || (x.to === 'PIC' ? c.pic && !ADMIN.includes(c.tim) : c.tim === x.to)).length; kabarMe(); db.kabar.unshift({ i: 'k' + Date.now(), t: Date.now(), j: x.t, m: x.m, to: x.to }); save(); return { n, data: data() }; }
+      const o = { id: x.id || 'n' + Date.now().toString(36), t: x.t, m: x.m, to: x.to, k: x.k, tgl: x.k === 'once' ? x.tgl : '', jam: x.jam, on: true, s: '' }, i = notif().jad.findIndex(j => j.id === o.id);
+      if (i < 0) notif().jad.push(o); else notif().jad[i] = o; save(); return { data: data() };
+    },
+    videoDone() { return { ok: true }; },
     boot() { return { me: meOf(db.as, db.asN), data: data(), push: null }; },
     sync(b) { return Number(b.rev) === db.rev ? { same: true, rev: db.rev, me: meOf(db.as, db.asN) } : { me: meOf(db.as, db.asN), data: data() }; },
     checkin(b, me) { need(me.check, 'Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); const p = findP(b.hid, b.nama, b.k); need(p, 'Peserta tidak ditemukan. Muat ulang aplikasi lalu coba lagi.'); need(me.lv.includes(lvOf(p.level)), ({ 'Registrasi TAB': 'Registrasi TAB hanya mengabsen PT, MT, dan GET.', 'Help Desk': 'Help Desk hanya mengabsen Tamu.' })[me.tim] || 'Registration hanya mengabsen SPV dan WT. PT, MT, GET diabsen Registrasi TAB; Tamu oleh Help Desk.'); if (!p.hadir) { p.hadir = true; p.waktu = Date.now(); p.oleh = me.nama; save(); } return { ok: true, hid: p.hid, nama: p.nama, waktu: p.waktu, oleh: p.oleh }; },
@@ -133,9 +150,9 @@
     cfgSet() { return { data: data() }; },
     regExt(b, me) { need(me.admin, 'Hanya Director atau Prodco'); const d = new Date(), p = n => String(n).padStart(2, '0'), day = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); if (b.reset) db.telatJam = ''; else { const cur = (db.telatJam || '').slice(0, 10) === day ? db.telatJam.slice(11, 16) : '09:00', h = s => +s.slice(0, 2) * 60 + +s.slice(3, 5), m = Math.min(Math.max(h(cur), d.getHours() * 60 + d.getMinutes()) + 15, 1439); db.telatJam = day + ' ' + p(Math.floor(m / 60)) + ':' + p(m % 60); } save(); return { data: data() }; },
     ckManual(b, me) { need(me.admin, 'Hanya Director atau Prodco yang bisa membuka atau menutup sesi check-in.'); const d = new Date(); db.ckManual = b.open ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : ''; save(); return { data: data() }; },
-    modeSet(b, me) { need(me.tim === 'Director', 'Hanya Director'); need(['NCWS', 'PPNC'].includes(b.mode), 'Mode tidak valid.'); db.mode = b.mode; save(); return { data: data() }; },
+    modeSet(b, me) { need(me.admin, 'Hanya Director atau Prodco'); need(['NCWS', 'PPNC'].includes(b.mode), 'Mode tidak valid.'); db.mode = b.mode; save(); return { data: data() }; },
     hariSet(b, me) {
-      need(me.tim === 'Director', 'Hanya Director'); need(b.ncws && b.ppnc, 'Isi kedua tanggal.');
+      need(me.admin, 'Hanya Director atau Prodco'); need(b.ncws && b.ppnc, 'Isi kedua tanggal.');
       const add = (t, n) => { const d = new Date(t + 'T00:00'); d.setDate(d.getDate() + n); return ymd(d); }, hari = (n, p) => [n, p, add(p, 1), add(p, 2)];
       const lama = hari(db.tglNCWS, db.tglPPNC), baru = hari(b.ncws, b.ppnc);
       need(!baru.slice(1).includes(b.ncws), 'Tanggal NCWS tidak boleh sama dengan hari PPNC.');

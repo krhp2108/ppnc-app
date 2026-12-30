@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>PPNC Indonesia</title>
-<meta name="theme-color" content="#b30d28">
+<meta name="theme-color" content="#f9f3f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,21 +13,21 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <script src="config.js?v=2"></script>
-<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=12"><\/script>')</script>
+<script>if(/[?&]demo(=|&|$)/.test(location.search))document.write('<script src="demo.js?v=13"><\/script>')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: event-crew app, calm glass surfaces, firm red actions; same family as the crew's earlier app.
    IDEA: frosted glass cards over a soft red glow, with the crew's physical ID cards (black = PIC, white = member) kept as they are printed.
-   PICTURE: red splash with a floating PPNC mark; dashboard hero with the live attendance figure in red gradient type.
-   COLOUR and TYPE: PPNC red #c8102e to #ff4d5e gradient as the only accent, ink navy-black, glass white; Sora for headings and numbers, system UI for text.
+   PICTURE: light splash with a soft red glow and a floating PPNC mark; dashboard hero with the live attendance figure and the eagle cropped into the card.
+   COLOUR and TYPE: light only; muted PPNC red #a92a35 as the accent, warm neutral ground #f9f3f2, charcoal ink, coloured icon tiles in settings only; Sora for headings and numbers, system UI for text.
    LAYOUT: sticky blurred header, one 640px column of cards, floating pill tab bar: Beranda / Check-in / Crew. */
-:root{color-scheme:light;--bg:light-dark(#fff7f7,#14070a);--tx:light-dark(#2b0b12,#fbedef);--mu:light-dark(#8b6870,#c79aa3);--b:light-dark(#c8102e,#ff5a6e);--g:light-dark(#14935a,#4cc38a);--gl:light-dark(rgba(255,255,255,.74),rgba(46,16,22,.7));--gb:light-dark(rgba(255,255,255,.95),rgba(255,140,155,.18));--sh:light-dark(rgba(200,16,46,.12),rgba(0,0,0,.4));--ln:light-dark(rgba(200,16,46,.11),rgba(255,140,155,.14));--c1:light-dark(#ffd3da,#5a1020);--c2:light-dark(#ffe8eb,#3a0a14);--grad:linear-gradient(135deg,#c8102e,#ff4d5e)}
+:root{color-scheme:light;--bg:#f9f3f2;--tx:#242022;--mu:#736c6d;--b:#a92a35;--g:#2c8a5b;--r:#c0392b;--gl:rgba(255,255,255,.86);--gb:#ffffff;--sh:rgba(45,30,28,.08);--ln:rgba(45,30,28,.1);--c1:#f6deda;--c2:#f5e9e6;--grad:linear-gradient(135deg,#9c2530,#bb3d47)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
-html{background:#b30d28}body{min-height:100vh;min-height:100dvh}
-body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#b30d28;min-height:100vh;overflow-x:clip;isolation:isolate}
-/* latar terang aplikasi di lapisan sendiri; body tetap merah supaya iOS mewarnai status bar merah */
+html{background:var(--bg)}body{min-height:100vh;min-height:100dvh}
+body{margin:0;color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);min-height:100vh;overflow-x:clip;isolation:isolate}
+/* latar terang aplikasi di lapisan sendiri; warna html, body, header, dan theme-color harus sama supaya status bar iOS menyatu */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(800px 460px at 90% -8%,var(--c1),transparent 62%),radial-gradient(640px 420px at -12% 26%,var(--c2),transparent 58%),var(--bg)}
 h1,h2,h3,.num{font-family:Sora,system-ui,sans-serif;margin:0}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
@@ -59,8 +59,8 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 </style>
 <div id="splash" aria-label="Memuat PPNC Indonesia">
   <div>
-    <img class="wmk" src="logo.webp" width="1105" height="492" alt="PPNC Indonesia">
-    <div class="sp-sub">Pelatihan Pemimpin Nutrition Club</div>
+    <img class="wmk" src="logo-splash.svg?v=1" width="1105" height="492" alt="PPNC Indonesia">
+    <div class="sp-sub">Pelatihan <b>Pemimpin</b> Nutrition Club</div>
   </div>
 </div>
 
@@ -75,7 +75,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 </style>
 <section id="login" hidden>
   <div class="lgw">
-    <div class="lg-head"><img class="lwm" src="logo.webp" width="1105" height="492" alt="PPNC Indonesia"><small>Aplikasi crew</small></div>
+    <div class="lg-head"><img class="lwm" src="logo-splash.svg?v=1" width="1105" height="492" alt="PPNC Indonesia"><small>Aplikasi crew</small></div>
     <form class="gl lg" id="flogin" autocomplete="off">
       <h2 id="lgTitle">Masuk crew</h2>
       <p class="mu" id="lgHint" style="margin:4px 0 0">Pakai ID Herbalife yang sudah didaftarkan sebagai crew.</p>
@@ -92,7 +92,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-top:10px}
 </section>
 
 <style>
-header.top{position:fixed;top:0;left:0;right:0;z-index:11;background-color:#b30d28;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(120deg,light-dark(#b30d28,#6e0818),light-dark(#e0263f,#a50e26));color:#fff;box-shadow:0 8px 24px light-dark(rgba(200,16,46,.25),rgba(0,0,0,.45));border-radius:0 0 20px 20px}
+header.top{position:fixed;top:0;left:0;right:0;z-index:11;background-color:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(120deg,#b30d28,#e0263f);color:#fff;box-shadow:0 8px 24px rgba(45,30,28,.25);border-radius:0 0 20px 20px}
 header.top .hwm{display:block;height:46px;width:auto;margin:-2px 0;flex:none}
 header.top small{color:rgba(255,255,255,.8)}
 header.top .hd{flex:1;line-height:1.15}@media(max-width:520px){header.top .hd small{display:none}}header.top b{font:700 16px Sora,system-ui;display:block}
@@ -100,15 +100,15 @@ header.top .hd{flex:1;line-height:1.15}@media(max-width:520px){header.top .hd sm
 #setBtn svg{width:20px;height:20px}
 main{display:grid;gap:12px;padding:calc(var(--hh,64px) + 14px) 14px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:auto;animation:up .35s ease}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
-nav.tabbar{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:11;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 10px 30px rgba(70,5,15,.18),inset 0 1px 0 rgba(255,255,255,.5)}
+nav.tabbar{position:fixed;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:11;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 10px 30px rgba(45,30,28,.18),inset 0 1px 0 rgba(255,255,255,.5)}
 nav.tabbar button{flex:1;border:0;background:none;opacity:.78;padding:8px 0 7px;border-radius:999px;font:600 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;transition:.2s}
 nav.tabbar svg{width:23px;height:23px}
 /* keypad ID (check-in): D1 D2 DM + angka, tanpa keyboard qwerty */
-.kp{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,#fff);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(70,5,15,.16);animation:up .18s ease}
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,#fff);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(45,30,28,.16);animation:up .18s ease}
 .kp .kh{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:0 auto 6px;padding:0 4px;font-size:12px;color:var(--mu)}
 .kp .kh button{border:0;background:none;color:var(--b);font:700 15px system-ui;padding:6px 4px}
 .kpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:0 auto}
-.kpg button{height:54px;border:0;border-radius:14px;background:#fff;color:var(--ink,#2a0a10);font:700 24px Sora,system-ui;box-shadow:0 1px 0 rgba(60,0,10,.14);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kpg button{height:54px;border:0;border-radius:14px;background:#fff;color:var(--ink,#2a0a10);font:700 24px Sora,system-ui;box-shadow:0 1px 0 rgba(30,20,20,.14);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .kpg button:active{transform:scale(.96);background:#f6e3e7}
 .kpg .pf{background:var(--grad);color:#fff;font-size:22px}
 .kpg .fn{background:color-mix(in srgb,var(--b) 10%,#fff);font:700 16px system-ui}
@@ -118,8 +118,8 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .tt{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;max-width:480px;margin:auto;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;box-shadow:0 10px 30px var(--sh);animation:up .25s ease}
 .em,.empty{text-align:center;padding:22px 10px;color:var(--mu)}
 .hint{font-size:13px;color:var(--mu);margin:0}.muted{color:var(--mu)}.small{font-size:13px}
-.rem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#b80e2a,#e0263f);color:#fff;box-shadow:0 10px 24px var(--sh)}
-#alarm{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(120,6,24,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--grad);color:#fff;box-shadow:0 10px 24px var(--sh)}
+#alarm{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(110,24,32,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #alarm .alb{width:min(100%,380px);border-radius:26px;padding:26px 22px 20px;background:var(--bg);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:alp 1s ease-in-out infinite alternate}
 #alarm .ali{font-size:40px;display:block;animation:alr .5s ease-in-out infinite alternate}
 #alarm .alm{font:800 64px/1 Sora,system-ui;color:var(--b);margin-top:6px}#alarm small{color:var(--mu);font-size:13px}
@@ -130,16 +130,16 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 </style>
 <div id="app" hidden>
 <header class="top">
-  <img class="hwm" src="logo-header.webp" width="457" height="184" alt="PPNC">
-  <div class="hd"></div>
+  <button class="hic" id="hic" aria-label="Muat ulang"><img class="lt" src="logo.svg?v=1" alt="PPNC"></button><div class="hd"></div><button id="bell" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bdg" class="bdg" hidden></span></button>
   <button id="setBtn" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
+<div id="npb" hidden></div><div id="np" hidden></div>
 <main>
 <div class="rem" id="rem" role="status" hidden></div>
 <div id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="alT"><div class="alb"><span class="ali">⏰</span><div class="alm" id="alM"></div><small>menit lagi</small><h3 id="alT"></h3><p id="alN"></p><button type="button" class="bt" id="alOk">Oke, mengerti</button></div></div>
 
 <style>
-.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--gl),transparent),linear-gradient(160deg,rgba(200,16,46,.16),rgba(255,77,94,.05))}
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--gl),transparent),linear-gradient(160deg,rgba(169,42,53,.05),rgba(169,42,53,.05))}
 .hero .wm{position:absolute;right:-10px;top:-14px;font:800 96px/1 Sora,system-ui;letter-spacing:-.05em;color:var(--b);opacity:.08;pointer-events:none}
 .hl{font:700 11px Sora,system-ui;letter-spacing:.14em;color:var(--b);text-transform:uppercase}
 .hero h1{font-size:clamp(46px,14vw,64px);font-weight:800;line-height:1;margin:6px 0 2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
@@ -152,7 +152,7 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .hg small{font-size:12px}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
 .lvc{padding:14px}
-.lvc .pin{display:block;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(80,10,20,.18))}
+.lvc .pin{display:block;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(45,30,28,.18))}
 .lvc .l{font-size:13px;color:var(--mu);margin:6px 0 4px;line-height:1.25}
 .lvc .v{font:700 15px Sora,system-ui}
 .lvc .mbar{height:6px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:6px}
@@ -160,7 +160,7 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
 .rk:first-child{border-top:0;padding-top:0}.rk:last-child{padding-bottom:0}
 .rk .n{width:44px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--grad);color:#fff;font:700 12px Sora,system-ui}
-.rk .pn{width:44px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(80,10,20,.18))}
+.rk .pn{width:44px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(45,30,28,.18))}
 .rk b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk small{display:block}
 .teamsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
@@ -169,10 +169,11 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .ts span{flex:1}.ts b{font-family:Sora,system-ui}
 </style>
 <section id="v-beranda" style="display:grid;gap:12px">
+  <div class="greet" id="greet"></div><div class="lib" id="libBan" hidden></div>
   <div class="gl now hero" id="hNow" hidden></div>
   <div id="hDash" style="display:grid;gap:12px">
   <div class="gl hero">
-    <span class="wm" aria-hidden="true">PPNC</span>
+    <img class="wmi" src="burung.svg?v=1" alt="">
     <span class="hl">Peserta sudah hadir</span>
     <h1 id="hN">0 <span>/ 0</span></h1>
     <div class="pbar"><i id="hBar"></i></div>
@@ -304,7 +305,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 </style>
 <style>
-.now{background:linear-gradient(140deg,var(--gl),transparent),linear-gradient(160deg,rgba(200,16,46,.16),rgba(255,77,94,.05))}
+.now{background:linear-gradient(140deg,var(--gl),transparent),linear-gradient(160deg,rgba(169,42,53,.05),rgba(169,42,53,.05))}
 .now h1{font-size:clamp(22px,6vw,28px);font-weight:800;line-height:1.15;margin:6px 0 4px}
 .now .tm{font:700 15px Sora,system-ui;color:var(--b)}
 .now .nx{margin-top:12px;padding-top:12px;border-top:1px solid var(--ln);font-size:14px}
@@ -407,7 +408,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 </div>
 
 <style>
-#sheet{position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto}
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(20,14,14,.45);display:flex;align-items:flex-end;overflow:auto}
 .sh{width:100%;max-width:640px;margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom));background:var(--bg);animation:up .25s ease}
 .sh h3{font-size:20px;font-weight:800}
 .msel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 14px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:var(--tx);font:16px system-ui;text-align:left}
@@ -418,7 +419,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 .shb{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .shb .bt{flex:1;margin:0;width:auto}
 </style>
-<div id="rdSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rdT" style="position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto">
+<div id="rdSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rdT" style="position:fixed;inset:0;z-index:30;background:rgba(20,14,14,.45);display:flex;align-items:flex-end;overflow:auto">
   <form class="sh" id="frd">
     <h3 id="rdT">Tambah acara</h3>
     <label for="rTgl">Hari</label><select id="rTgl" required></select>
@@ -434,7 +435,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     <div class="shb"><button type="button" class="ib" id="rCancel">Batal</button><button type="button" class="ib r" id="rDel" hidden>Hapus</button><button type="submit" class="bt">Simpan</button></div>
   </form>
 </div>
-<div id="pSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pT" style="position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto">
+<div id="pSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pT" style="position:fixed;inset:0;z-index:30;background:rgba(20,14,14,.45);display:flex;align-items:flex-end;overflow:auto">
   <form class="sh" id="fpes">
     <h3 id="pT">Tambah peserta</h3>
     <label for="pHid">ID Herbalife</label><input id="pHid" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="mis. D2587237" required>
@@ -460,10 +461,10 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 </div>
 
 <style>
-#settings{position:fixed;inset:0;z-index:30;background:rgba(30,5,10,.45);display:flex;align-items:flex-end;overflow:auto}
+#settings{position:fixed;inset:0;z-index:30;background:rgba(20,14,14,.45);display:flex;align-items:flex-end;overflow:auto}
 .acc{display:flex;gap:12px;align-items:center;margin-top:12px}
 .av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--grad);color:#fff;font:800 20px Sora,system-ui;flex:none}
-.av.pin{background:none;border-radius:50%;overflow:visible}.av.pin img{display:block;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(80,10,20,.2))}
+.av.pin{background:none;border-radius:50%;overflow:visible}.av.pin img{display:block;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(45,30,28,.2))}
 .cpk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .acc b{display:block;font:700 16px Sora,system-ui;text-transform:uppercase}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--ln);font-size:14px}
@@ -484,47 +485,43 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
 #pMsg:empty{display:none}
 .ok{color:var(--g)}
 </style>
-<div id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="stNama">
+<div id="settings" hidden role="dialog" aria-modal="true" aria-label="Pengaturan">
   <div class="sh">
    <div id="stMain" class="stp">
-    <div class="gl">
-      <div class="acc" style="margin-top:0"><span class="av" id="stAv"></span><div style="flex:1;min-width:0"><b id="stNama"></b><small id="stRole"></small></div><button type="button" class="ib r" id="logout" style="min-height:38px;padding:0 12px">Keluar</button></div>
-    </div>
-    <div id="stPush" hidden>
-      <h4 class="sec" style="margin:18px 4px 8px">Notifikasi</h4>
-      <div class="gl stlist">
-        <button type="button" class="strow" id="pushBtn"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="stx"><b>Pengingat rundown</b><small id="pushSub">15 menit sebelum sesi selesai</small></span></button>
-      </div>
-      <p class="hint" id="pushDiag" style="margin:8px 4px 0;font-size:11px;overflow-wrap:anywhere" hidden></p>
-    </div>
-    <div id="stMode" hidden>
-      <h4 class="sec" style="margin:18px 4px 8px">Mode acara</h4>
-      <div class="gl stlist" style="padding-top:14px">
-        <div class="seg" id="modeSeg" role="group" aria-label="Mode acara"><button type="button" data-mode="NCWS">NCWS</button><button type="button" data-mode="PPNC">PPNC</button></div>
-        <button type="button" class="strow" data-panel="stHari" style="margin-top:6px"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="stx"><b>Tanggal acara</b><small id="stHariSub"></small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-      </div>
-    </div>
-    <div id="stAdmin" hidden>
-      <h4 class="sec" style="margin:18px 4px 8px">Kelola acara</h4>
-      <div class="gl stlist">
-        <button type="button" class="strow" data-panel="stData"><span class="sti"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span class="stx"><b>Data peserta</b><small id="stUpSub">Upload, ekspor, reset</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-      </div>
-    </div>
-    <div class="shb"><button type="button" class="bt" id="stClose">Kembali</button></div>
-    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.28-5</p>
+    <div class="sthd"><h2>Pengaturan</h2><button type="button" class="cls" id="stClose">Tutup</button></div>
+    <div class="gl" style="margin:8px 0 12px"><div class="acc" style="margin-top:0"><span class="av" id="stAv"></span><div style="flex:1;min-width:0"><b id="stNama"></b><small id="stRole"></small></div></div></div>
+    <div class="gl stlist" id="stRows"></div>
+    <button type="button" class="out" id="logout">Keluar</button>
+    <p class="hint" id="appVer" style="text-align:center;margin-top:12px">Versi 2026.12.30-1</p>
    </div>
-   <div id="stHari" class="stp" hidden>
-    <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
-    <h3>Tanggal acara</h3>
+   <div id="stAkun" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Akun</h3>
+    <div class="gl" id="akBox" style="margin-top:10px;padding:4px 16px"></div>
+    <h4 class="sec" style="margin:18px 4px 8px">Ganti PIN</h4>
+    <form class="gl" id="fpin" novalidate><label for="pk1" style="margin-top:0">PIN sekarang</label><input id="pk1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><label for="pk2">PIN baru (4–6 angka)</label><input id="pk2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="err" id="pkErr"></div><button class="bt" type="submit">Simpan PIN</button></form>
+   </div>
+   <div id="stNotif" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Notifikasi</h3>
+    <div class="gl stlist" id="stPush" style="margin-top:12px"><div class="nrow"><div><b>Notifikasi di HP ini</b><small id="pushSub">Pengingat rundown dan pengumuman</small></div><button type="button" class="tgl" id="pushBtn" role="switch" aria-checked="false" aria-label="Notifikasi di HP ini"></button></div></div>
+    <p class="hint" id="pushOff" style="margin:12px 4px 0" hidden>Notifikasi belum disiapkan di server.</p>
+    <p class="hint" id="pushDiag" style="margin:8px 4px 0;font-size:11px;overflow-wrap:anywhere" hidden></p>
+   </div>
+   <div id="stDir" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Menu Prodco</h3><p class="lead" id="dirLead"></p><div class="gl stlist" id="dirRows"></div></div>
+   <div id="stHari" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stDir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Menu Prodco</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Mode &amp; tanggal acara</h3><p class="lead">Mode menentukan rundown dan pengingat di HP semua crew.</p>
+    <div id="stMode"><div class="seg" id="modeSeg" role="group" aria-label="Mode acara"><button type="button" data-mode="NCWS">NCWS</button><button type="button" data-mode="PPNC">PPNC</button></div><small id="stHariSub" hidden></small></div>
     <form class="gl adm" id="fhari" style="margin-top:12px" novalidate>
-      <div><label for="hNcws">NCWS</label><input id="hNcws" type="date" required></div>
+      <div><label for="hNcws" style="margin-top:0">NCWS</label><input id="hNcws" type="date" required></div>
       <div><label for="hPpnc">PPNC Day 1</label><input id="hPpnc" type="date" required><p class="hint" id="hLain" style="margin-top:6px"></p></div>
-      <div class="err" id="hErr"></div>
-      <button type="submit" class="bt">Simpan</button>
-    </form>
+      <div class="err" id="hErr"></div><button type="submit" class="bt" style="margin-top:0">Simpan tanggal</button></form>
+   </div>
+   <div id="stNtf" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stDir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Menu Prodco</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Notifikasi crew</h3><p class="lead">Otomatis terkirim saat ada kejadian. Terjadwal terkirim sesuai jadwal yang kamu buat.</p>
+    <button type="button" class="bt" id="ntNew" style="margin:0 0 4px">+ Buat notifikasi</button><div id="ntList"></div></div>
+   <div id="stNtfE" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stNtf"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Notifikasi crew</button><button type="button" class="cls" data-close>Tutup</button></div><h3 id="neT"></h3><form class="gl" id="fnt" style="margin-top:10px" novalidate><div id="neBody"></div></form></div>
+   <div id="stLibur" class="stp" hidden><div class="sthd"><button type="button" class="stback" data-panel="stDir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Menu Prodco</button><button type="button" class="cls" data-close>Tutup</button></div><h3>Mode libur</h3><p class="lead">Untuk masa jeda di antara dua acara.</p>
+    <div class="gl stlist"><div class="nrow"><div><b>Status</b><small id="lbSt"></small></div><button type="button" class="tgl" id="lbT" role="switch" aria-label="Mode libur"></button></div></div>
+    <label for="lbM">Pesan untuk crew (opsional)</label><input id="lbM" maxlength="120" placeholder="mis. Libur sampai persiapan PPNC 15"><button type="button" class="bt2" id="lbS" hidden>Simpan pesan</button>
+    <div class="gl" style="margin-top:12px"><b style="font:700 15px Sora,system-ui">Saat mode libur aktif</b><ul class="fx"><li>Aplikasi tetap bisa dibuka seperti biasa.</li><li>Pengingat rundown dan notifikasi terjadwal berhenti.</li><li>Data peserta, crew, dan rundown tidak dihapus.</li><li>Pesanmu tampil di Beranda semua crew.</li></ul></div>
    </div>
    <div id="stData" class="stp" hidden>
-    <button type="button" class="stback" data-panel="stMain"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button>
+    <div class="sthd"><button type="button" class="stback" data-panel="stDir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Menu Prodco</button><button type="button" class="cls" data-close>Tutup</button></div>
     <h3>Data peserta</h3>
     <p class="hint" style="margin:4px 0 0" id="stDataSub"></p>
     <h4 class="sec" style="margin:18px 4px 8px">Upload</h4>
@@ -550,11 +547,84 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;white-sp
     </div>
     <div class="msg" id="dmsg" style="margin-top:8px"></div>
    </div>
+
   </div>
 </div>
 
+<style>
+/* ===== tampilan baru, mengikuti Antler Faith, dasar netral dengan merah redam ===== */
+:root{color-scheme:light;--y:#c98a00;--p:#7a4fd6;--bl:#1f6fd0;--or:#e8730c;--tl:#0e8f98}
+
+html,body{background:var(--bg)}
+header.top{background:var(--bg);color:var(--tx);box-shadow:none;border-radius:0;border-bottom:1px solid var(--ln);gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+header.top .hic{height:40px;width:auto;display:block;flex:none;border:0;background:none;padding:0}
+header.top .hic img{height:40px;width:auto;display:block}
+header.top .hd{min-width:0}header.top .hd b{font:700 16px Sora,system-ui}header.top .hd small,header.top small{display:block!important;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setBtn,#bell{position:relative;width:42px;height:42px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:var(--b);display:grid;place-items:center;padding:0;flex:none;box-shadow:0 3px 10px var(--sh)}
+#bell svg{width:20px;height:20px}
+.bdg{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#c8102e;color:#fff;font:700 11px/15px system-ui;border:2px solid var(--bg)}
+#npb{position:fixed;inset:0;z-index:19}
+#np{position:fixed;right:12px;top:calc(var(--hh,64px) + 6px);width:min(340px,calc(100vw - 24px));max-height:min(62vh,460px);overflow-y:auto;z-index:20;background:var(--bg);border:1px solid var(--gb);border-radius:18px;box-shadow:0 18px 44px rgba(45,30,28,.25);padding-bottom:6px;animation:pop .2s ease;transform-origin:top right}
+@keyframes pop{from{opacity:0;transform:scale(.93)}}
+.nph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px}.nph b{font:700 15px Sora,system-ui}.lnk{border:0;background:none;color:var(--b);font:600 13px system-ui;padding:6px}
+.ni{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--ln);background:none;padding:11px 14px;font:400 14px/1.35 system-ui}.ni small{display:block;margin-top:3px;font-size:12px;font-weight:400}.ni i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}.ni.u{font-weight:700}.ni.u i{background:var(--b)}
+.greet{padding:0 4px;margin-top:-6px}.greet b{display:block;font:700 19px/1.25 Sora,system-ui}.greet b span{color:var(--b)}.greet small{display:block;margin-top:-2px;font-size:13.5px;line-height:1.25;font-weight:500}
+/* hero seperti yang lama; burung besar menyatu di sisi kanan kartu dan terpotong tepi kartu */
+.hero .wmi{position:absolute;right:-3px;top:-10px;height:172px;opacity:.17;pointer-events:none;-webkit-mask-image:linear-gradient(215deg,#000 40%,transparent 84%);mask-image:linear-gradient(215deg,#000 40%,transparent 84%)}
+.hero>:not(.wmi){position:relative}
+/* menu bawah lebih bening */
+nav.tabbar{background:color-mix(in srgb,var(--bg) 38%,transparent);-webkit-backdrop-filter:blur(7px) saturate(1.5);backdrop-filter:blur(7px) saturate(1.5);border-color:rgba(255,255,255,.7)}
+nav.tabbar button{opacity:.85}
+#rdDays{display:flex;gap:6px;background:var(--ln);padding:4px;border-radius:14px;overflow:visible}
+#rdDays button{flex:1 1 0;border:0;border-radius:11px;background:none;color:var(--mu);padding:0 4px;min-height:38px}
+#rdDays button[aria-pressed=true]{background:#fff;color:var(--b);box-shadow:0 2px 8px var(--sh)}
+.pen{display:inline-grid!important;place-items:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:11px!important}.pen svg{width:16px;height:16px}
+.kp{background:color-mix(in srgb,var(--bg) 88%,#fff)}.kpg button{background:#fff;color:var(--tx)}.kpg .pf{background:var(--grad);color:#fff}
+/* pengaturan */
+#settings .sh{padding-top:14px}
+.sthd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px}.sthd h2{font-size:19px;font-weight:800}.sthd .stback{margin:0;min-height:40px;font-weight:700}
+.stp h3{margin:4px 2px 2px}.stp .lead{font-size:13px;color:var(--mu);margin:4px 2px 12px;line-height:1.5}
+.cls{border:0;background:none;color:var(--mu);font:600 14px system-ui;min-height:40px;padding:0 4px}
+.sti{background:linear-gradient(145deg,color-mix(in srgb,var(--k,var(--b)) 78%,#fff),var(--k,var(--b)));color:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--k,var(--b)) 28%,transparent)}
+.tag{display:inline-block!important;margin-left:6px;font:700 10.5px system-ui;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--k,var(--b)) 14%,transparent);color:var(--k,var(--b));vertical-align:1px}
+.stx b{display:block}.stx b .tag{display:inline-block}
+.out{width:100%;margin-top:14px;min-height:46px;border:0;border-radius:14px;background:#c8102e;color:#fff;font:700 15px Sora,system-ui}
+.bt2{width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:1px solid var(--ln);background:var(--gl);color:var(--b);font:700 14px system-ui}
+.tgl{width:48px;height:29px;border-radius:15px;border:0;padding:0;background:color-mix(in srgb,var(--mu) 38%,transparent);position:relative;flex:none;transition:background .2s}.tgl::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}.tgl[aria-checked=true]{background:#1f9d5c}.tgl[aria-checked=true]::after{transform:translateX(19px)}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--ln)}.nrow:first-child{border-top:0}.nrow>div:first-child{flex:1;min-width:0}.nrow b{font:600 15px system-ui}.nrow small{display:block;margin-top:2px}.nrow p{margin:4px 0 0;font-size:13px;line-height:1.45}.nrow .nr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--gl);color:inherit;font:16px/1.4 system-ui;resize:none}
+.pick2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pick2 button{min-height:36px;border-radius:99px;border:1px solid var(--ln);background:var(--gl);padding:0 13px;font:600 13px system-ui;color:var(--mu)}.pick2 button[aria-pressed=true]{color:var(--b);border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,transparent)}
+.pvw{display:flex;gap:10px;align-items:flex-start;margin-top:6px;padding:12px 14px}.pvw img{width:32px;height:32px;border-radius:9px}.pvw b{font-size:14px}.pvw div div{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.lib{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--y) 45%,transparent);background:color-mix(in srgb,var(--y) 12%,transparent)}.lib svg{flex:none;color:var(--y);width:24px;height:24px}.lib b{font:700 15px Sora,system-ui}.lib small{display:block;margin-top:2px}
+.fx{margin:10px 0 0;padding:0 0 0 18px;font-size:14px;line-height:1.55}
+.seg button[aria-pressed=true]{background:#fff}
+.hero h1,.lg h2{background-image:linear-gradient(120deg,var(--b),#c4525b)}.hero.now h1{background-image:none}.cap{background:#2f2a2c;box-shadow:none}#splash{background:radial-gradient(95% 46% at 100% 9%,rgba(214,48,62,.38),rgba(214,48,62,0)),radial-gradient(75% 38% at 0 31%,rgba(214,48,62,.24),rgba(214,48,62,0)),var(--bg);color:var(--tx)}#splash .wmk{width:min(84vw,430px);filter:none}.sp-sub{margin-top:8px;white-space:nowrap;font:700 min(3.75vw,19px)/1.4 Sora,system-ui;opacity:1}.sp-sub b{color:var(--b);font-weight:700}#login{background:radial-gradient(95% 46% at 100% 9%,rgba(214,48,62,.38),rgba(214,48,62,0)),radial-gradient(75% 38% at 0 31%,rgba(214,48,62,.24),rgba(214,48,62,0)),var(--bg)}.lg-head small{color:var(--mu)}#login .lg{background:#fff}.ib.r,.err,.undo.sure,.qo .px,.nf>b,.nf small b,#alarm .alm,#resetCi,#resetPes{color:var(--r)!important}.undo.sure{border-color:var(--r)}.late,.up.err .pb i{background:#d23b2e}.nf{background:color-mix(in srgb,var(--r) 10%,transparent);border-color:color-mix(in srgb,var(--r) 35%,transparent)}.bdg{background:#d93025}.out{background:none;border:1px solid color-mix(in srgb,var(--r) 45%,transparent);color:var(--r)}
+/* ukuran textbox dan tombol disamakan dengan Index Antler Faith (tinggi textbox 36, tombol form 40) */
+label{font-size:12px}label.chk,label.pick{font-size:14px}
+select,input:not([type=checkbox]):not([type=radio]):not([type=file]):not(#q),.msel{height:36px;min-height:36px;padding:0 12px;font:600 14px/normal system-ui,-apple-system,sans-serif;border-radius:11px;border:1px solid var(--ln);background-color:rgba(140,110,112,.07);box-shadow:none}
+select{padding-right:34px}input::placeholder,textarea::placeholder{font-weight:500}
+input[type=time],input[type=date]{display:flex;align-items:center;text-align:left;max-width:100%;min-width:0}input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:0;line-height:normal}
+.lg .pin,.pinrow input{letter-spacing:.3em}.tools #cq{border-radius:11px}
+textarea{padding:10px 12px;border-radius:14px;font:600 14px/1.4 system-ui,-apple-system,sans-serif;background-color:rgba(140,110,112,.07)}
+.bt,.out,.bt2,.vrow.vh .dl{min-height:0;height:40px;padding:0 14px;border-radius:12px;font:700 14px Sora,system-ui;box-shadow:none}.bt,.out{margin-top:14px}.shb .bt{margin:0}
+#login .bt{height:48px;min-height:0;padding:0 15px;border-radius:16px;font-size:15px}
+.ib,.undo:not(.pen){min-height:0;height:34px;padding:0 12px;border-radius:12px;font:600 13px system-ui}.shb .ib,.vrow.vh .undo:not(.pen){height:40px;min-height:0}
+.cap,.cap.sm{min-height:0;height:32px;padding:0 14px;border-radius:99px;font:600 12px system-ui}
+.vact .cap,.vact .undo{height:36px!important}
+.pen{width:32px!important;height:32px!important;min-height:32px!important;border-radius:10px!important}
+.seg button,#rdDays button{min-height:34px;padding:0 6px;font-size:13px}
+.pick2 button,.chips button,.chips.wrap button{min-height:0;height:29px;padding:0 12px;font:700 12px system-ui}
+.lwho button{min-height:36px;border-radius:11px;font-size:14px}
+.pick{min-height:40px;padding:0 14px;border-width:1.5px;border-radius:12px;font:700 14px Sora,system-ui}
+#setBtn,#bell{width:40px;height:36px}
+.tgl{width:46px;height:28px;border-radius:14px}.tgl::after{width:22px;height:22px}.tgl[aria-checked=true]::after{transform:translateX(18px)}
+.err:empty{display:none}
+#neW{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}#neX{color:var(--r)}.ni small:first-of-type{font-size:13px}
+.ib,.undo:not(.sure){border-color:var(--ln)}
+</style>
 <script>
 {
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=v=>String(v??'').trim().toUpperCase();
@@ -567,7 +637,8 @@ const API=window.PPNC_API||'';
 /* ---- teams & levels ---- */
 const TEAMS=[{n:'Prodco',c:'#ffffff',lead:1},{n:'Director',c:'#0049ad',lead:1},{n:'Security',c:'#b50a12',pic:1},{n:'Usher',c:'#4aa05d',pic:1},{n:'Registration',c:'#4a12bd',pic:1},{n:'Registrasi TAB',c:'#b8860b',pic:1},{n:'Multimedia',c:'#4fb8d6'},{n:'Help Desk',c:'#ff8517'},{n:'Creative',c:'#d9269f'}];
 const team=n=>TEAMS.find(t=>t.n===n)||{n:n||'Lainnya',c:'#888'};
-const roleTxt=u=>u?(team(u.tim).lead?u.tim:(u.tim+(u.pic?' · PIC':' · Anggota'))):'';
+const tmNm=n=>({Registration:'Registrasi','Help Desk':'Helpdesk'}[n]||n);
+const roleTxt=u=>u?(team(u.tim).lead?u.tim:((u.pic?'PIC ':'Team ')+tmNm(u.tim))):'';
 const LEVELS=[{c:'PT',n:'Presidents Team',re:/^PT$|PRES/},{c:'MT',n:'Millionaire Team',re:/^MT$|MILL/},{c:'GET',n:'Global Expansion Team',re:/^GE?T$|^G\.?E\.?T|GLOBAL/},{c:'WT',n:'World Team',re:/^WT$|WORLD/},{c:'SPV',n:'Supervisor',re:/^SPV$|SUPERV/},{c:'TAMU',n:'Tamu',re:/TAMU|GUEST/}];
 const pinOf=c=>'pins/'+String(c).toLowerCase()+'.webp?v=5';
 const lvOf=l=>{l=String(l||'').toUpperCase().trim();const x=LEVELS.find(L=>L.re.test(l));return x?x.c:''};
@@ -576,7 +647,7 @@ const lvName=l=>{const c=lvOf(l);const L=LEVELS.find(x=>x.c===c);return L?L.n:(l
 /* ---- state & server ---- */
 const S={pes:new Map(),byHid:new Map(),crew:new Map(),rd:new Map(),cfg:{mulai:''},rev:0,me:null,loaded:false,push:null};
 const TK=window.PPNC_DEMO?'ppnc-demo-token':'ppnc-token';let token=ls.get(TK,'');
-const isAdmin=u=>!!(u&&u.admin),isDir=u=>!!(u&&u.tim==='Director'),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta),canUndo=u=>!!(u&&u.undo);
+const isAdmin=u=>!!(u&&u.admin),canCheck=u=>!!(u&&u.check),canPes=u=>!!(u&&u.peserta),canUndo=u=>!!(u&&u.undo);
 const canLv=(u,p)=>canCheck(u)&&(u.admin||(u.lv||[]).includes(lvOf(p.level)||'TAMU'));
 const whoLv=p=>{const l=lvOf(p.level)||'TAMU';return['PT','MT','GET'].includes(l)?'Registrasi TAB':l==='TAMU'?'Help Desk':'Registration'};
 /* riwayat: Registration hanya levelnya sendiri; Prodco, Director, Help Desk semua */
@@ -589,7 +660,7 @@ const pesOf=(hid,nama)=>{const l=S.byHid.get(key(hid))||[];return l.find(p=>nmk(
 const me=()=>S.me?{...S.me,nama:(pesOf(S.me.hid,S.me.nama)||{}).nama||S.me.nama}:null;
 function applyData(d){if(!d)return;S.rev=d.rev;const n={};S.byHid=new Map();
   S.pes=new Map((d.peserta||[]).map(p=>{const h=key(p.hid);n[h]=(n[h]||0)+1;p.k=n[h]>1?h+'#'+n[h]:h;if(!S.byHid.has(h))S.byHid.set(h,[]);S.byHid.get(h).push(p);return[p.k,p]}));S.crew=new Map((d.crew||[]).map(c=>[ckey(c),c]));
-  S.rd=new Map((d.rundown||[]).map(r=>[r.id,r]));S.cfg=d.cfg||{mulai:''};S.loaded=true}
+  S.rd=new Map((d.rundown||[]).map(r=>[r.id,r]));S.cfg=d.cfg||{mulai:''};S.kabar=d.kabar||[];S.notif=d.notif||null;S.loaded=true}
 async function call(action,data={}){
   if(!API)throw new Error('Alamat server belum diatur (config.js).');
   let r;try{r=await fetch(API,{method:'POST',body:JSON.stringify({action,token,...data})})}catch(e){throw new Error('Tidak tersambung ke server. Cek internet lalu coba lagi.')}
@@ -646,14 +717,13 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 function openSettings(){const u=me();if(!u)return;
   {const lv=lvOf((pesOf(u.hid,u.nama)||{}).level)||'TAMU',av=$('#stAv');av.className='av pin';av.innerHTML=`<img src="${pinOf(lv)}" alt="${esc(lvName(lv))}" width="52" height="52">`;av.title=lvName(lv)}
   $('#stNama').textContent=u.nama;$('#stRole').textContent=roleTxt(u)+' · '+u.hid;
-  $('#stMode').hidden=!isDir(u);paintMode();$('#stAdmin').hidden=!isAdmin(u);paintData();
-  paintPush();stPanel('stMain');$('#settings').hidden=false}
-function paintData(){const n=S.pes.size,h=[...S.pes.values()].filter(p=>p.hadir).length;$('#stUpSub').textContent=n?n+' peserta · upload, ekspor, reset':'Upload, ekspor, reset';$('#stDataSub').textContent=n?n+' peserta tersimpan, '+h+' sudah hadir.':'Belum ada data peserta.'}
-function stPanel(id){['stMain','stHari','stData'].forEach(p=>$('#'+p).hidden=p!==id);if(id==='stData')paintData();if(id==='stHari')openHari();$('#settings').scrollTop=0}
-$$('[data-panel]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.panel!=='stMain'&&!(b.dataset.panel==='stHari'?isDir:isAdmin)(me()))return;if(b.dataset.panel==='stMain')openSettings();else stPanel(b.dataset.panel)}));
+  paintMode();paintData();paintSt();stPanel('stMain');$('#settings').hidden=false}
+function paintData(){const n=S.pes.size,h=[...S.pes.values()].filter(p=>p.hadir).length;$('#stDataSub').textContent=n?n+' peserta tersimpan, '+h+' sudah hadir.':'Belum ada data peserta.'}
+function stPanel(id){PANELS.forEach(p=>$('#'+p).hidden=p!==id);if(id==='stData')paintData();if(id==='stHari')openHari();if(id!=='stNtfE')paintSt();$('#settings').scrollTop=0}
+$('#settings').addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeSettings();const b=e.target.closest('[data-panel]');if(!b)return;const p=b.dataset.panel;if(PDIR.includes(p)&&!isAdmin(me()))return;stPanel(p)});
 const closeSettings=()=>{$('#settings').hidden=true};
 $('#setBtn').addEventListener('click',openSettings);
-/* ---- mode NCWS / PPNC dan tanggal acara (hanya Director; berlaku di semua HP crew) ---- */
+/* ---- mode NCWS / PPNC dan tanggal acara (Director/Prodco; berlaku di semua HP crew) ---- */
 function paintMode(){const h=hariAll();$$('#modeSeg [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===modeNow()));$('#stHariSub').textContent='NCWS '+tglTxt(h[0].tgl)+' · PPNC '+tglTxt(h[1].tgl)}
 $('#modeSeg').addEventListener('click',async e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===modeNow())return;
   try{await act(b,()=>call('modeSet',{mode:b.dataset.mode}),'Mode '+b.dataset.mode+' aktif di semua HP crew');rdDay='';paintMode();render()}catch(x){}});
@@ -670,12 +740,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#settings').hid
 function go(v){view=v;
   $$('nav.tabbar button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   ['beranda','checkin','rundown','video','crew'].forEach(x=>$('#v-'+x).hidden=x!==v);scrollTo(0,0);render();if(v==='video')loadVideo()}
-$$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+$$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>slide(b.dataset.v)));
 
 /* ---- beranda ---- */
 /* angka kehadiran hanya tampil selama hari-hari PPNC; di luar itu Beranda berisi acara. Data peserta dan riwayat tidak disentuh */
 const dashOn=()=>{const t=ymd(new Date());return modeNow()==='PPNC'&&hariAll().some(h=>h.mode==='PPNC'&&h.tgl===t)};
-function renderBeranda(){
+function renderBeranda(){greet();
   const on=dashOn();$('#hDash').hidden=!on;$('#hNow').hidden=on;
   if(!on){$('#hNow').innerHTML=`<span class="wm" aria-hidden="true">${modeNow()}</span>`+nowHtml();return}
   const all=[...S.pes.values()],inn=all.filter(p=>p.hadir),pct=all.length?Math.round(inn.length/all.length*100):0,crew=crewList().map(e=>e[1]);
@@ -808,7 +878,7 @@ function renderRundown(){
   /* diredupkan hanya selama acara berjalan; rundown acara yang sudah lewat dipakai lagi untuk acara berikutnya */
   const list=rdItems(rdDay),live=rdDay===today,act=live?rdAct(list,now):[],lewat=rdDay<today&&days[days.length-1]>=today;
   $('#rdList').innerHTML=list.length?list.map((x,i)=>{const cur=act.includes(x),past=live?(!cur&&rdEnd(x,i,list)<=now):lewat;
-    return `<div class="ti${cur?' cur':''}${past?' past':''}"><div class="h">${esc(x.mulai)}${x.selesai?`<small>${esc(x.selesai)}</small>`:''}</div><div class="ln"></div><div class="gl bx"><div class="row"><div>${cur?'<span class="badge-now">Sekarang</span>':''}<b>${esc(x.acara)}</b>${x.pic?`<div class="meta">${esc(x.pic)}</div>`:''}${!x.tanggal&&adm?'<div class="meta" style="color:var(--b)">Belum ada hari: ketuk Edit untuk mengisi</div>':''}</div>${adm?`<button class="ed" data-rd="${esc(x.id)}">Edit</button>`:''}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}</div></div>`}).join('')
+    return `<div class="ti${cur?' cur':''}${past?' past':''}"><div class="h">${esc(x.mulai)}${x.selesai?`<small>${esc(x.selesai)}</small>`:''}</div><div class="ln"></div><div class="gl bx"><div class="row"><div>${cur?'<span class="badge-now">Sekarang</span>':''}<b>${esc(x.acara)}</b>${x.pic?`<div class="meta">${esc(x.pic)}</div>`:''}${!x.tanggal&&adm?'<div class="meta" style="color:var(--b)">Belum ada hari: ketuk Edit untuk mengisi</div>':''}</div>${adm?`<button class="ed pen" data-rd="${esc(x.id)}" aria-label="Edit">${PEN}</button>`:''}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}</div></div>`}).join('')
     :`<div class="empty">Belum ada acara di ${esc(hariNm(rdDay))}.</div>`;
 }
 setInterval(()=>{if(view==='rundown'&&!$('#app').hidden)renderRundown()},30000);
@@ -881,7 +951,7 @@ $('#vForm').addEventListener('submit',async e=>{e.preventDefault();const f=vFile
   const st=row.querySelector('.st'),bar=row.querySelector('i');uploading++;
   try{const r=await call('videoUploadUrl',{title,name:f.name,size:f.size,mime:f.type||'video/mp4',origin:location.origin});
     if(r.url!=='demo:')await putFile(r.url,f,p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent='Mengunggah '+Math.round(p*100)+'% · jangan tutup aplikasi'});
-    bar.style.width='100%';row.classList.add('done');st.textContent='✓ Terkirim ke semua crew';toast('Video terkirim ke semua crew');if(vidBusy)await vidBusy;loadVideo()}
+    bar.style.width='100%';row.classList.add('done');st.textContent='✓ Terkirim ke semua crew';call('videoDone').catch(()=>{});toast('Video terkirim ke semua crew');if(vidBusy)await vidBusy;loadVideo()}
   catch(x){row.classList.add('err');st.textContent='✕ '+x.message}
   finally{uploading--}
 });
@@ -897,7 +967,7 @@ function renderCrew(){
     const m=crew.filter(([,c])=>c.tim===t&&(!q||norm(c.nama).includes(q)||norm(c.hid).includes(q))).sort((a,b)=>(b[1].pic-a[1].pic)||a[1].nama.localeCompare(b[1].nama));
     if(!m.length)return'';const T=team(t);
     return `<div class="team"><h3><i style="background:${T.c}"></i>${esc(t)} <span>${m.length} orang · ${m.filter(x=>x[1].hadir).length} hadir</span></h3><div class="cards">${m.map(([k,c])=>{const blk=T.lead||c.pic;
-      return `<div class="idc${blk?' blk':''}"><b>${esc(c.nama)}</b><span class="r">${esc(c.hid)} · ${esc(roleTxt(c))}${c.level?' · '+esc(lvOf(c.level)||c.level):''}${adm&&!c.hasPin?' · belum buat PIN':''}</span><div class="row2">${c.hadir?`<span class="h">Hadir ${esc(fmtT(c.waktu))}</span>`:'<span class="h no">Belum hadir</span>'}${adm?`<button data-edit="${esc(k)}">Edit</button>`:''}</div><i class="st" style="background:${T.c}"></i></div>`}).join('')}</div></div>`}).join('');
+      return `<div class="idc${blk?' blk':''}"><b>${esc(c.nama)}</b><span class="r">${esc(c.hid)} · ${esc(roleTxt(c))}${c.level?' · '+esc(lvOf(c.level)||c.level):''}${adm&&!c.hasPin?' · belum buat PIN':''}</span><div class="row2">${c.hadir?`<span class="h">Hadir ${esc(fmtT(c.waktu))}</span>`:'<span class="h no">Belum hadir</span>'}${adm?`<button class="pen" data-edit="${esc(k)}" aria-label="Edit">${PEN}</button>`:''}</div><i class="st" style="background:${T.c}"></i></div>`}).join('')}</div></div>`}).join('');
   $('#crewlist').innerHTML=html||`<div class="empty">${S.crew.size?'Tidak ada crew yang cocok.':'Belum ada crew.'}</div>`;
 }
 $('#cq').addEventListener('input',renderCrew);
@@ -1050,8 +1120,9 @@ function pushInit(){
 function pushOut(){if(osLoaded)OS(async OneSignal=>{try{await OneSignal.logout()}catch(e){}})}
 function pushState(){try{const p=osApi&&osApi.User.PushSubscription;return p?{on:!!p.optedIn,id:p.id||'',tok:!!p.token}:null}catch(e){return null}}
 function paintPush(){
-  const w=$('#stPush');w.hidden=!(S.push&&S.push.appId);if(w.hidden)return;
+  const w=$('#stPush');w.hidden=!(S.push&&S.push.appId);$('#pushOff').hidden=!w.hidden;if(w.hidden)return;
   const sub=$('#pushSub'),dg=$('#pushDiag'),ps=pushState(),perm='Notification' in window?Notification.permission:'tidak ada';
+  $('#pushBtn').setAttribute('aria-checked',!!(ps&&ps.on&&ps.id&&perm==='granted'));
   dg.hidden=!isAdmin(me());
   dg.textContent=`Diagnosa · izin ${perm} · sdk ${osDiag.sdk} · init ${osDiag.init} · login ${osDiag.login} · langganan ${ps?(ps.id?ps.id.slice(0,8):'tanpa id')+(ps.on?' aktif':' mati')+(ps.tok?' · token ada':' · token kosong'):'—'} · ${osDiag.sw||'sw ?'}`;
   if(!dg.hidden&&!osDiag.swBusy&&navigator.serviceWorker){osDiag.swBusy=1;const base=dg.textContent.replace(/ · [^·]*$/,'');
@@ -1062,19 +1133,21 @@ function paintPush(){
   if(isIOS&&!standalone){sub.textContent='Pasang dulu ke Layar Utama: Share → Add to Home Screen';return}
   if(perm==='tidak ada'){sub.textContent='HP ini tidak mendukung notifikasi';return}
   if(perm==='denied'){sub.textContent='Diblokir. Izinkan notifikasi untuk PPNC di pengaturan HP';return}
-  sub.textContent=ps&&ps.on&&ps.id?'Aktif · '+REMIND_MIN+' menit sebelum sesi selesai':perm==='granted'?'Belum tersambung. Ketuk untuk menyambungkan':'Ketuk untuk mengaktifkan';
+  sub.textContent=ps&&ps.on&&ps.id?'Aktif · pengingat rundown dan pengumuman':perm==='granted'?'Mati. Ketuk untuk menyalakan':'Ketuk untuk mengaktifkan';
 }
 $('#pushBtn').addEventListener('click',()=>{if(!S.push)return;
   if(isIOS&&!standalone){toast('Pasang dulu ke Layar Utama, lalu buka dari ikon PPNC');return}
   if(!osLoaded){toast('Notifikasi belum siap, coba lagi sebentar');return}
   OS(async OneSignal=>{try{
+      if($('#pushBtn').getAttribute('aria-checked')==='true'){await OneSignal.User.PushSubscription.optOut();toast('Notifikasi di HP ini dimatikan');paintPush();return}
       if(Notification.permission!=='granted')await OneSignal.Notifications.requestPermission();
       if(Notification.permission==='granted')await OneSignal.User.PushSubscription.optIn();
       const ps=pushState();toast(ps&&ps.on&&ps.id?'Notifikasi aktif':'Belum tersambung, lihat baris diagnosa')
     }catch(e){toast('Gagal: '+errTxt(e))}paintPush()})});
 const hmTxt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function renderRem(){
-  const el=$('#rem'),it=rdItems(),d=new Date(),now=d.getHours()*60+d.getMinutes();let due=null;
+  const el=$('#rem'),cf=S.cfg||{};if((cf.libur||{}).on||cf.rem===false){el.hidden=true;return}
+  const it=rdItems(),d=new Date(),now=d.getHours()*60+d.getMinutes();let due=null;
   it.forEach((x,i)=>{if(due)return;const nx=it[i+1]||null,e=hm(x.selesai)??(nx?hm(nx.mulai):null);if(e===null)return;const left=e-now;if(now>=hm(x.mulai)&&left>0&&left<=REMIND_MIN)due={x,left,e,nx}});
   el.hidden=!due;if(!due)return;
   el.innerHTML=`<div class="rn">${due.left}<small>menit</small></div><div><b>${esc(due.x.acara)} selesai pukul ${hmTxt(due.e)}</b><small>${due.nx?'Berikutnya '+esc(due.nx.mulai)+' · '+esc(due.nx.acara):'Sesi terakhir di rundown'}</small></div>`;
@@ -1089,7 +1162,7 @@ setInterval(()=>{if(!$('#app').hidden&&S.me)renderRem()},20000);
 
 /* ---- render & live sync ---- */
 function render(){
-  if($('#app').hidden||!S.me)return;
+  if($('#app').hidden||!S.me)return;drawBell();
   if(view==='beranda')renderBeranda();else if(view==='checkin')renderCheckin();else if(view==='rundown')renderRundown();else if(view==='video')renderVideo();else renderCrew();
   renderRem();
 }
@@ -1109,6 +1182,73 @@ async function checkVer(){if(window.PPNC_DEMO||Date.now()-verAt<60000||document.
   try{const r=await fetch(location.pathname+'?cek='+Date.now(),{cache:'no-store'});const v=verOf(await r.text());
     if(v&&v!==myVer){toast('Versi baru '+v+' dimuat…');setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(v)),900)}}catch(e){}}
 document.addEventListener('visibilitychange',checkVer);setTimeout(checkVer,4000);
+
+/* ===== tampilan baru ===== */
+const IC={akun:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',shield:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'};
+const svgI=(p,s=19)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const srow=(p,k,ic,t,sub,tag)=>`<button type="button" class="strow" data-panel="${p}" style="--k:var(--${k})"><span class="sti">${svgI(IC[ic])}</span><span class="stx"><b>${t}${tag?`<span class="tag">${tag}</span>`:''}</b><small>${esc(sub)}</small></span>${svgI('<path d="m9 6 6 6-6 6"/>',18)}</button>`;
+const PANELS=['stMain','stAkun','stNotif','stDir','stHari','stNtf','stNtfE','stLibur','stData'],PDIR=['stDir','stData','stHari','stNtf','stNtfE','stLibur'];
+/* pengaturan dari server (Config libur, notif, kabar): lihat Code.js */
+const SYS={rem:{t:'Pengingat rundown',w:'15 menit sebelum sesi selesai',v:['{acara}','{jam}','{menit}','{berikutnya}','{nama}']},rd:{t:'Perubahan rundown',w:'Saat acara ditambah, diubah, atau dihapus',v:['{acara}','{jam}','{perubahan}','{nama}']},vid:{t:'Video final baru',w:'Saat video baru selesai diunggah',v:['{nama}','{tim}']}};
+const JV=['{nama}','{tim}','{acara}','{jam}'],TO={'*':'Semua crew',PIC:'PIC tim'},toTxt=t=>TO[t]||tmNm(t),KP={now:'Sekarang',once:'Sekali',h1:'H-1 acara'};
+const libur=()=>(S.cfg||{}).libur||{on:false,msg:''};
+let NE=null,neSure=false;
+const jamTxt=t=>String(t).replace(':','.');
+const jadAt=j=>(j.k==='h1'?addDay(hariAll().find(h=>h.mode===modeNow()).tgl,-1):j.tgl)+' '+j.jam;
+const jadTxt=j=>(j.k==='h1'?'H-1 '+(modeNow()==='NCWS'?'NCWS':'PPNC')+' · ':'')+tglTxt(jadAt(j).slice(0,10))+', '+jamTxt(j.jam)+(j.s===jadAt(j)?' · sudah terkirim':'');
+const notifs=()=>{const n=S.notif||{sys:{},jad:[]};return[...n.jad.map(j=>({...j,w:jadTxt(j)})),...Object.keys(SYS).filter(k=>n.sys[k]).map(k=>({...SYS[k],...n.sys[k],id:k,sys:k}))]};
+/* lonceng: kabar dari server; tanda dibaca dan dihapus disimpan di HP ini */
+const isiMe=m=>{const u=me()||{};return String(m).replace(/\{nama\}/g,tc(u.nama).split(' ')[0]).replace(/\{tim\}/g,roleTxt(u))};
+const agoTxt=t=>{const d=Date.now()-t,n=new Date(t);return d<60000?'Baru saja':d<36e5?Math.floor(d/60000)+' menit lalu':ymd(n)===ymd(new Date())?'Hari ini, '+fmtT(t):n.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+', '+fmtT(t)};
+const kbKey=()=>'ppnc-kabar-'+myCK(),kbSt=()=>ls.get(kbKey(),{r:[],c:0}),kabar=()=>{const s=kbSt();return(S.kabar||[]).filter(k=>k.t>s.c).map(k=>({...k,r:s.r.includes(k.i)}))};
+const kbRead=ids=>{const s=kbSt(),ada=new Set((S.kabar||[]).map(k=>k.i));ls.set(kbKey(),{r:[...new Set([...s.r,...ids])].filter(i=>ada.has(i)),c:s.c});drawBell()};
+function drawBell(){if(!S.me)return;const NT=kabar(),u=NT.filter(n=>!n.r).length;$('#bdg').hidden=!u;$('#bdg').textContent=u;$('#bell').setAttribute('aria-label','Notifikasi'+(u?', '+u+' belum dibaca':''));
+  const h=`<div class="nph"><b>Notifikasi</b>${u?'<button class="lnk" data-na>Tandai dibaca</button>':NT.length?'<button class="lnk" data-nc>Hapus semua</button>':''}</div>`+(NT.map(n=>`<button class="ni${n.r?'':' u'}" data-ni="${esc(n.i)}"><i></i><span>${esc(n.j)}<small style="color:inherit">${esc(isiMe(n.m))}</small><small>${esc(agoTxt(n.t))}</small></span></button>`).join('')||'<p class="mu" style="margin:4px 14px 14px">Belum ada notifikasi.</p>');
+  if($('#np').dataset.h!==h){$('#np').dataset.h=h;$('#np').innerHTML=h}}
+const togNp=on=>{$('#np').hidden=$('#npb').hidden=!on};
+$('#bell').addEventListener('click',()=>{drawBell();togNp($('#np').hidden)});$('#npb').addEventListener('click',()=>togNp(false));
+$('#np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('na'in b.dataset)kbRead(kabar().map(k=>k.i));else if('nc'in b.dataset){ls.set(kbKey(),{r:[],c:Math.max(0,...(S.kabar||[]).map(k=>k.t))});drawBell()}else kbRead([b.dataset.ni])});
+$('#hic').addEventListener('click',()=>{slide('beranda');sync();loadVideo();toast('Data dimuat ulang')});
+function greet(){const LB=libur(),h=new Date().getHours(),w=h>=4&&h<11?'pagi':h>=11&&h<15?'siang':h>=15&&h<18?'sore':'malam',u=me();
+  $('#greet').innerHTML=`<b>Selamat ${w}, <span>${esc(tc(u.nama).split(' ')[0])}</span></b><small>${esc(roleTxt(u))}</small>`;
+  $('#libBan').hidden=!LB.on;if(LB.on)$('#libBan').innerHTML=svgI(IC.pause)+`<div><b>Mode libur aktif</b><small>${esc(LB.msg||'Pengingat dan notifikasi dijeda sementara.')}</small></div>`}
+function paintSt(){const u=me(),LB=libur();if(!u)return;
+  $('#stRows').innerHTML=srow('stAkun','bl','akun','Akun','Data diri dan ganti PIN')+srow('stNotif','or','bell','Notifikasi','Pengingat di HP ini')+(isAdmin(u)?srow('stDir','p','shield','Menu Prodco','Khusus Prodco dan Director'):'');
+  const h=hariAll();$('#dirLead').textContent='Hanya bisa dibuka Prodco dan Director.';
+  $('#dirRows').innerHTML=srow('stHari','r','cal','Mode & tanggal acara','PPNC '+tglTxt(h[1].tgl)+' · NCWS '+tglTxt(h[0].tgl),modeNow())+srow('stNtf','or','bell','Notifikasi crew','Isi dan jadwal pesan ke HP crew')+srow('stLibur','g','pause','Mode libur',LB.on?'Pengingat sedang dijeda':'Pengingat berjalan seperti biasa',LB.on?'Aktif':'Mati')+srow('stData','tl','data','Data peserta',S.pes.size+' peserta · upload, ekspor, reset');
+  const p=pesOf(u.hid,u.nama)||{};$('#akBox').innerHTML=[['Nama',tc(u.nama)],['ID Herbalife',u.hid],['Level',lvName(p.level)],['Tim',roleTxt(u)]].map((x,i)=>`<div class="kv"${i?'':' style="border:0"'}><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('');
+  $('#lbT').setAttribute('aria-checked',LB.on);$('#lbSt').textContent=LB.on?'Aktif':'Mati';if(document.activeElement!==$('#lbM')){$('#lbM').value=LB.msg;$('#lbS').hidden=true}
+  const li=n=>`<div class="nrow"><div><b>${esc(n.t)}</b><span class="tag" style="--k:var(--${n.sys?'mu':'p'})">${n.sys?'Otomatis':'Terjadwal'}</span><small>${esc(n.w)}${n.to?' · '+esc(toTxt(n.to)):''}</small><p style="opacity:${n.on?1:.5}">“${esc(n.m)}”</p></div><div class="nr"><button type="button" class="tgl" role="switch" aria-label="${esc(n.t)}" aria-checked="${!!n.on}" data-nt="${n.id}"></button><button type="button" class="undo pen" data-ne="${n.id}" aria-label="Edit ${esc(n.t)}">${PEN}</button></div></div>`;
+  const ns=notifs();$('#ntList').innerHTML=[['Terjadwal',ns.filter(n=>!n.sys)],['Otomatis',ns.filter(n=>n.sys)]].map(([t,l])=>l.length?`<h4 class="sec" style="margin:16px 4px 8px">${t}</h4><div class="gl stlist">${l.map(li).join('')}</div>`:'').join('')}
+function openNe(id){const f=id&&notifs().find(n=>n.id===id);if(id&&!f)return;NE=f?{...f}:{t:'',m:'',to:'*',k:'now',tgl:'',jam:'19:00',on:true};neSure=false;
+  $('#neT').textContent=f?(NE.sys?'Edit pesan otomatis':'Edit notifikasi'):'Buat notifikasi';
+  const P=(k,o)=>`<div class="pick2" data-k="${k}">${o.map(([v,l])=>`<button type="button" data-val="${esc(v)}" aria-pressed="${NE[k]===v}">${esc(l)}</button>`).join('')}</div>`;
+  $('#neBody').innerHTML=(NE.sys?`<b>${esc(NE.t)}</b><small style="display:block">${esc(NE.w)}</small>`:`<label for="neN" style="margin-top:0">Judul</label><input id="neN" maxlength="40" value="${esc(NE.t)}" placeholder="mis. Info parkir crew"><label>Penerima</label>${P('to',[['*','Semua crew'],['PIC','PIC tim'],...TEAMS.map(t=>[t.n,tmNm(t.n)])])}<label>Kapan dikirim</label>${P('k',Object.entries(KP).filter(([k])=>!f||k!=='now'))}<div id="neW"><div id="neTg"><label for="neD">Tanggal</label><input id="neD" type="date" value="${esc(NE.tgl||ymd(new Date()))}"></div><div><label for="neJ">Jam</label><input id="neJ" type="time" value="${esc(NE.jam||'19:00')}"></div></div><p class="hint" id="neH" style="margin:6px 0 0"></p>`)+`<label for="neM">Isi pesan</label><textarea id="neM" rows="3" maxlength="200" placeholder="Tulis pesan untuk crew">${esc(NE.m)}</textarea><div class="pick2" id="neV">${(NE.sys?SYS[NE.sys].v:JV).map(v=>`<button type="button">${v}</button>`).join('')}</div><h4 class="sec" style="margin:16px 2px 0">Pratinjau di HP crew</h4><div class="gl pvw"><img src="icon-192.png?v=2" alt=""><div><b id="nePt"></b><div id="nePv"></div></div></div><div class="err" id="neE"></div><button class="bt" type="submit" id="neGo"></button>${f&&!NE.sys?'<button type="button" class="bt2" id="neX">Hapus notifikasi</button>':''}`;neK();pvNe();stPanel('stNtfE')}
+/* tanggal dan jam hanya tampil kalau dikirim nanti */
+function neK(){$('#neGo').textContent=NE.sys||NE.k!=='now'?'Simpan':'Kirim ke '+toTxt(NE.to);if(NE.sys)return;$('#neW').hidden=NE.k==='now';$('#neTg').hidden=NE.k!=='once';$('#neH').hidden=NE.k!=='h1';$('#neH').textContent=NE.k==='h1'?'Dikirim '+tglTxt(jadAt({k:'h1',jam:''}).slice(0,10))+', sehari sebelum '+(modeNow()==='NCWS'?'NCWS':'PPNC Day 1')+'. Ikut pindah kalau tanggal acara diganti.':''}
+const pvNe=()=>{const u=me(),o={nama:tc(u.nama).split(' ')[0],tim:roleTxt(u),acara:'Sesi 1',berikutnya:'Coffee break 10:30',jam:NE.sys==='rem'?'10:30':'09:00–10:30',menit:15,perubahan:'waktu: 09:00–10:30 → 09:15–10:45'};$('#nePt').textContent=NE.sys?NE.t:$('#neN').value||'Judul';$('#nePv').textContent=($('#neM').value||'Pesanmu tampil di sini.').replace(/\{(\w+)\}/g,(m,k)=>o[k]??m)};
+$('#neBody').addEventListener('input',pvNe);
+$('#neBody').addEventListener('click',async e=>{if(e.target.id==='neX'){const b=e.target;if(!neSure){neSure=true;b.textContent='Yakin hapus?';return}try{await act(b,()=>call('notifDel',{id:NE.id}),'Notifikasi dihapus');stPanel('stNtf')}catch(x){}return}
+  const b=e.target.closest('.pick2 button');if(!b)return;const g=b.parentElement;if(g.id==='neV'){const t=$('#neM'),p=t.selectionStart;t.value=(t.value.slice(0,p)+b.textContent+t.value.slice(p)).slice(0,200);pvNe();return}NE[g.dataset.k]=b.dataset.val;[...g.children].forEach(x=>x.setAttribute('aria-pressed',x===b));neK()});
+$('#fnt').addEventListener('submit',async e=>{e.preventDefault();const er=$('#neE');er.textContent='';const m=$('#neM').value.trim(),it=NE.sys?{sys:NE.sys,on:NE.on,m}:{id:NE.id,on:true,t:$('#neN').value.trim(),m,to:NE.to,k:NE.k,tgl:$('#neD').value,jam:$('#neJ').value};
+  if(!m||(!NE.sys&&!it.t)){er.textContent=NE.sys?'Isi pesannya dulu.':'Isi judul dan pesannya dulu.';return}
+  try{const r=await act($('#neGo'),()=>call('notifSave',{item:it}));toast(r.n?'Terkirim ke '+r.n+' crew':'Tersimpan');stPanel('stNtf')}catch(x){er.textContent=x.message}});
+$('#ntNew').addEventListener('click',()=>openNe());
+$('#ntList').addEventListener('click',async e=>{const a=e.target.closest('[data-nt]'),b=e.target.closest('[data-ne]');if(a){try{await act(a,()=>call('notifOn',{id:a.dataset.nt,on:a.getAttribute('aria-checked')!=='true'}));paintSt()}catch(x){}}else if(b)openNe(b.dataset.ne)});
+const lbSave=(b,on,msg)=>act(b,()=>call('liburSet',{on,msg:$('#lbM').value.trim()}),msg).then(()=>{$('#lbM').blur();paintSt()}).catch(()=>{});
+$('#lbT').addEventListener('click',e=>{const on=!libur().on;lbSave(e.currentTarget,on,on?'Mode libur aktif':'Mode libur dimatikan')});
+$('#lbM').addEventListener('input',()=>{$('#lbS').hidden=$('#lbM').value.trim()===libur().msg});
+$('#lbS').addEventListener('click',e=>lbSave(e.currentTarget,libur().on,'Pesan disimpan'));
+$('#fpin').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,er=$('#pkErr'),old=$('#pk1').value.trim(),pin=$('#pk2').value.trim();er.textContent='';
+  if(!old){er.textContent='Isi PIN sekarang.';return}if(!/^\d{4,6}$/.test(pin)){er.textContent='PIN baru harus 4–6 angka.';return}
+  try{await act(e.submitter,()=>call('pinGanti',{old,pin}),'PIN diganti');f.reset()}catch(x){er.textContent=x.message}});
+/* geser kiri/kanan untuk pindah tab */
+const TABS=['beranda','checkin','rundown','video','crew'];let tx=0,ty=0,tt=0,sw=false;
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+function slide(v){if(v===view){scrollTo(0,0);return}const d=TABS.indexOf(v)>TABS.indexOf(view)?1:-1;go(v);if(!RM.matches)$('#v-'+v).animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
+const mn=$('#app main');
+mn.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();sw=!e.target.closest('input,select,textarea,.scroll,.kp')},{passive:true});
+mn.addEventListener('touchend',e=>{if(!sw)return;const p=e.changedTouches[0],x=p.clientX-tx,y=p.clientY-ty;if(Math.abs(x)>70&&Math.abs(x)>Math.abs(y)*1.6&&Date.now()-tt<700){const v=TABS[TABS.indexOf(view)+(x<0?1:-1)];if(v)slide(v)}},{passive:true});
 
 /* ---- boot ---- */
 (async()=>{

@@ -113,6 +113,7 @@ function ppncCrewMe_(hid, nama) {
   const p = ppncCrewPes_(ppncRead_('peserta').rows, c);
   return { hid: ppncKey_(c.hid), nama: (p && p.nama) || c.nama || c.hid, cnama: String(c.nama || ''), tim: c.tim, pic: ppncBool_(c.pic), hp: String(c.hp || '') };
 }
+let ppncMe_ = null; // crew yang sedang memanggil server; menentukan isi lonceng dan pengaturan yang dikirim ke HP-nya
 function ppncAuth_(token) {
   const p = PropertiesService.getScriptProperties(), raw = token && p.getProperty('t_' + token);
   if (!raw) throw new Error('SESI');
@@ -126,6 +127,7 @@ function ppncAuth_(token) {
   me.lv = me.admin ? PPNC_LEVELS.slice() : (PPNC_REG_LV[me.tim] || []);
   me.undo = PPNC_UNDO_TEAMS.indexOf(me.tim) >= 0;
   me.peserta = me.admin || me.tim === 'Help Desk';
+  ppncMe_ = me;
   return me;
 }
 function ppncNewSession_(hid, nama) {
@@ -139,7 +141,6 @@ function ppncLimit_(hid) {
   return () => c.put(k, String(n + 1), 600);
 }
 const ppncNeedAdmin_ = me => { if (!me.admin) throw new Error('Hanya Director atau Prodco'); };
-const ppncNeedDirector_ = me => { if (me.tim !== 'Director') throw new Error('Hanya Director'); };
 const ppncNeedCheck_ = me => { if (!me.check) throw new Error('Hanya tim Registration, Registrasi TAB, Help Desk, Director atau Prodco'); };
 /** Check-in dibuka saat registrasi / open gate hari itu dimulai (dari Rundown); tanpa itu, saat acara pertama selain briefing crew. Tanpa rundown hari itu: tertutup.
  *  Config checkinHari (yyyy-MM-dd): check-in hanya di tanggal itu, sesudahnya ditutup. Config checkinManual = tanggal hari ini: dibuka Director/Prodco (ckManual).
@@ -201,7 +202,7 @@ function ppncCfgSet_(key, value) {
   const t = ppncRead_('config'), r = t.rows.find(x => x.key === key);
   if (r) ppncWriteRow_('config', t.sh, r._row, { key: key, value: value }); else ppncAppend_('config', t.sh, { key: key, value: value });
 }
-/* Hari acara: rundown dipakai ulang di tiap acara, jadi tiap hari punya nama tetap dan tanggalnya diatur Director (hariSet).
+/* Hari acara: rundown dipakai ulang di tiap acara, jadi tiap hari punya nama tetap dan tanggalnya diatur Director/Prodco (hariSet).
    Kolom Tanggal di tab Rundown tetap tanggal asli: pengingat, check-in, dan tanda telat bergantung padanya.
    Config mode = NCWS / PPNC: rundown mana yang tampil di semua HP crew. */
 function ppncAddDay_(ymd, n) { const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -227,7 +228,9 @@ function ppncData_() {
     peserta: ppncRead_('peserta').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), level: String(r.level), pt: String(r.pt), kota: String(r.kota), hadir: ppncBool_(r.hadir), waktu: Number(r.waktu) || 0, oleh: String(r.oleh) })),
     crew: ppncRead_('crew').rows.map(r => ({ hid: ppncKey_(r.hid), nama: String(r.nama), tim: String(r.tim), pic: ppncBool_(r.pic), hp: String(r.hp), hasPin: !!r.pinHash })),
     rundown: ppncRead_('rundown').rows.map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara), pic: String(r.pic), note: String(r.note), tanggal: String(r.tanggal || '') })),
-    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '', mode: ppncMode_(cfg), tglNCWS: ppncHari_(cfg)[0].tgl, tglPPNC: ppncHari_(cfg)[1].tgl }
+    cfg: { mulai: cfg.mulai || '', checkinHari: cfg.checkinHari || '', checkinManual: cfg.checkinManual || '', telatJam: cfg.telatJam || '', mode: ppncMode_(cfg), tglNCWS: ppncHari_(cfg)[0].tgl, tglPPNC: ppncHari_(cfg)[1].tgl, libur: ppncLibur_(cfg), rem: ppncNotif_(cfg).sys.rem.on },
+    kabar: ppncKabarFor_(cfg, ppncMe_),
+    notif: ppncMe_ && ppncMe_.admin ? ppncNotif_(cfg) : null
   };
 }
 
@@ -258,6 +261,20 @@ const PPNC_ACTIONS = {
       c.salt = Utilities.getUuid(); c.pinHash = ppncHash_(pin, c.salt);
       ppncWriteRow_('crew', t.sh, c._row, c);
       return { token: ppncNewSession_(hid, c.nama) };
+    });
+  },
+
+  /** Crew mengganti PIN-nya sendiri dari Pengaturan; PIN lama wajib benar. */
+  pinGanti(b) {
+    const me = ppncAuth_(b.token), pin = String(b.pin || ''), fail = ppncLimit_(me.hid);
+    if (!/^\d{4,6}$/.test(pin)) throw new Error('PIN baru harus 4–6 angka.');
+    return ppncLock_(() => {
+      const t = ppncRead_('crew'), c = ppncCrewFind_(t.rows, me.hid, me.cnama);
+      if (!c) throw new Error('Crew tidak ditemukan, muat ulang aplikasi.');
+      if (ppncHash_(String(b.old || ''), c.salt) !== c.pinHash) { fail(); Utilities.sleep(600); throw new Error('PIN sekarang salah.'); }
+      c.salt = Utilities.getUuid(); c.pinHash = ppncHash_(pin, c.salt);
+      ppncWriteRow_('crew', t.sh, c._row, c);
+      return { ok: true };
     });
   },
 
@@ -422,9 +439,9 @@ const PPNC_ACTIONS = {
     });
   },
 
-  /** Director mengganti mode acara: menentukan rundown yang tampil di semua HP crew. */
+  /** Director/Prodco mengganti mode acara: menentukan rundown yang tampil di semua HP crew. */
   modeSet(b) {
-    const me = ppncAuth_(b.token); ppncNeedDirector_(me);
+    const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     if (['NCWS', 'PPNC'].indexOf(b.mode) < 0) throw new Error('Mode tidak valid.');
     return ppncLock_(() => {
       ppncCfgSet_('mode', b.mode);
@@ -433,9 +450,9 @@ const PPNC_ACTIONS = {
     });
   },
 
-  /** Director mengatur tanggal NCWS dan PPNC Day 1 (Day 2 dan 3 mengikuti). Semua acara rundown ikut pindah, check-in pindah ke Day 1. */
+  /** Director/Prodco mengatur tanggal NCWS dan PPNC Day 1 (Day 2 dan 3 mengikuti). Semua acara rundown ikut pindah, check-in pindah ke Day 1. */
   hariSet(b) {
-    const me = ppncAuth_(b.token); ppncNeedDirector_(me);
+    const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
     const ncws = String(b.ncws || ''), ppnc = String(b.ppnc || ''), ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + 'T00:00:00Z'));
     if (!ok(ncws) || !ok(ppnc)) throw new Error('Isi kedua tanggal.');
     const baru = ppncHari_({ tglNCWS: ncws, tglPPNC: ppnc });
@@ -641,16 +658,153 @@ function ppncPush_(hids, msg, title) {
   const p = PropertiesService.getScriptProperties(), app = p.getProperty('ONESIGNAL_APP_ID'), k = p.getProperty('ONESIGNAL_KEY');
   if (!app || !k) return null;
   const list = hids === '*' ? ppncRead_('crew').rows.map(r => r.hid) : hids;
-  const ids = list.map(ppncPid_).filter((v, i, a) => v !== 'ppnc_' && a.indexOf(v) === i);
-  if (!ids.length) return null;
-  try {
-    const r = UrlFetchApp.fetch('https://api.onesignal.com/notifications?c=push', {
-      method: 'post', contentType: 'application/json', headers: { Authorization: 'Key ' + k }, muteHttpExceptions: true,
-      payload: JSON.stringify({ app_id: app, target_channel: 'push', include_aliases: { external_id: ids }, headings: { en: title || 'PPNC Indonesia' }, contents: { en: msg }, web_url: PPNC_PUSH_URL })
-    });
-    return r.getResponseCode() + ' ' + r.getContentText();
-  } catch (e) { return 'ERROR ' + e; }
+  return ppncPushSend_([{ hids: list, msg: msg }], title);
 }
+/** Kirim beberapa pesan sekaligus: satu permintaan per isi pesan (pesan dengan {nama} berbeda di tiap HP). */
+function ppncPushSend_(groups, title) {
+  const p = PropertiesService.getScriptProperties(), app = p.getProperty('ONESIGNAL_APP_ID'), k = p.getProperty('ONESIGNAL_KEY');
+  if (!app || !k) return null;
+  const reqs = groups.map(g => ({ msg: g.msg, ids: g.hids.map(ppncPid_).filter((v, i, a) => v !== 'ppnc_' && a.indexOf(v) === i) })).filter(g => g.ids.length).map(g => ({
+    url: 'https://api.onesignal.com/notifications?c=push', method: 'post', contentType: 'application/json', headers: { Authorization: 'Key ' + k }, muteHttpExceptions: true,
+    payload: JSON.stringify({ app_id: app, target_channel: 'push', include_aliases: { external_id: g.ids }, headings: { en: title || 'PPNC Indonesia' }, contents: { en: g.msg }, web_url: PPNC_PUSH_URL })
+  }));
+  if (!reqs.length) return null;
+  try { return UrlFetchApp.fetchAll(reqs).map(r => r.getResponseCode() + ' ' + r.getContentText()).join(' | '); } catch (e) { return 'ERROR ' + e; }
+}
+
+/* ---------- notifikasi crew, lonceng, dan mode libur ----------
+   Config libur = {on, msg}: pengingat rundown dan notifikasi terjadwal berhenti, pesannya tampil di Beranda.
+   Config notif = {sys: {rem, rd, vid: {on, m}}, jad: [{id, t, m, to, k: 'once'|'h1', tgl, jam, on, s}]}; s = jadwal yang sudah terkirim.
+   Config kabar = 30 kabar terakhir untuk lonceng: {i, t, j: judul, m: pesan, to: '*' | 'PIC' | nama tim, x: hid yang dikecualikan}. */
+const PPNC_SYS = {
+  rem: '{acara} selesai pukul {jam} ({menit} menit lagi). Berikutnya: {berikutnya}.',
+  rd: '{acara} · {perubahan}',
+  vid: 'Video highlight terbaru sudah bisa ditonton di aplikasi.'
+};
+function ppncJson0_(v, d) { try { return JSON.parse(v) || d; } catch (e) { return d; } }
+function ppncLibur_(cfg) { const l = ppncJson0_(cfg.libur, {}); return { on: !!l.on, msg: String(l.msg || '') }; }
+function ppncNotif_(cfg) {
+  const n = ppncJson0_(cfg.notif, {}), s = n.sys || {}, sys = {};
+  Object.keys(PPNC_SYS).forEach(k => { const x = s[k] || {}; sys[k] = { on: x.on !== false, m: String(x.m || PPNC_SYS[k]) }; });
+  return { sys: sys, jad: Array.isArray(n.jad) ? n.jad : [] };
+}
+function ppncKabarFor_(cfg, me) {
+  if (!me) return [];
+  return ppncJson0_(cfg.kabar, []).filter(k => k.x !== me.hid && (k.to === '*' || (k.to === 'PIC' ? me.pic && !me.admin : k.to === me.tim))).map(k => ({ i: k.i, t: k.t, j: k.j, m: k.m }));
+}
+/** Isi {kata} di pesan. Kalimat dengan {berikutnya} dibuang kalau tidak ada acara berikutnya. */
+function ppncIsi_(m, o) {
+  let s = String(m);
+  if ('berikutnya' in o && !o.berikutnya) s = s.replace(/[^.!?]*\{berikutnya\}[^.!?]*[.!?]?/g, '');
+  return s.replace(/\{(\w+)\}/g, (a, k) => (k in o ? String(o[k]) : a)).trim();
+}
+const ppncTimTxt_ = c => PPNC_ADMIN_TEAMS.indexOf(c.tim) >= 0 ? String(c.tim) : (ppncBool_(c.pic) ? 'PIC ' : 'Team ') + ({ 'Registration': 'Registrasi', 'Help Desk': 'Helpdesk' }[c.tim] || c.tim);
+const ppncPanggil_ = n => { const w = String(n || '').trim().split(/\s+/)[0]; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+/** Kirim ke HP crew dan catat di lonceng aplikasi. {nama} dan {tim} diisi per orang. Jangan dipanggil di dalam ppncLock_. */
+function ppncKirim_(title, m, to, x) {
+  const rows = ppncRead_('crew').rows.filter(c => ppncKey_(c.hid) !== x && (to === '*' || (to === 'PIC' ? ppncBool_(c.pic) && PPNC_ADMIN_TEAMS.indexOf(c.tim) < 0 : c.tim === to)));
+  const g = {};
+  rows.forEach(c => { const s = ppncIsi_(m, { nama: ppncPanggil_(c.nama), tim: ppncTimTxt_(c) }); (g[s] = g[s] || []).push(c.hid); });
+  ppncLock_(() => {
+    const l = ppncJson0_(ppncCfg_().kabar, []);
+    l.unshift({ i: Utilities.getUuid().slice(0, 8), t: Date.now(), j: String(title).slice(0, 60), m: String(m).slice(0, 300), to: to, x: x || '' });
+    ppncCfgSet_('kabar', JSON.stringify(l.slice(0, 30)));
+    ppncBump_();
+  });
+  const res = ppncPushSend_(Object.keys(g).map(k => ({ hids: g[k], msg: k })), title);
+  console.log(res);
+  return rows.length;
+}
+/** Acara berikutnya di rundown (mode yang aktif) untuk mengisi {acara} dan {jam} di pesan buatan admin. */
+function ppncNextAcara_(cfg) {
+  const now = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+  const x = ppncRead_('rundown').rows.filter(r => r.tanggal && ppncHm_(r.mulai) !== null && ppncInMode_(cfg, r.tanggal)).map(r => ({ r: r, at: r.tanggal + ' ' + ppncHmTxt_(ppncHm_(r.mulai)) })).filter(y => y.at >= now).sort((a, b) => a.at < b.at ? -1 : 1)[0];
+  return x ? { acara: String(x.r.acara), jam: String(x.r.mulai) + (x.r.selesai ? '–' + x.r.selesai : '') } : { acara: 'acara berikutnya', jam: 'jam di Rundown' };
+}
+/** Waktu kirim satu notifikasi terjadwal ('yyyy-MM-dd HH:mm'). h1 = sehari sebelum hari pertama mode yang aktif. */
+function ppncJadAt_(cfg, j) {
+  return (j.k === 'h1' ? ppncAddDay_(ppncHari_(cfg).find(h => h.mode === ppncMode_(cfg)).tgl, -1) : String(j.tgl)) + ' ' + j.jam;
+}
+/** Notifikasi terjadwal yang waktunya sudah tiba (dicek tiap 5 menit; yang lewat lebih dari 1 jam tidak dikirim lagi). */
+function ppncJobJadwal_() {
+  const tz = Session.getScriptTimeZone(), f = d => Utilities.formatDate(d, tz, 'yyyy-MM-dd HH:mm'), now = f(new Date()), min = f(new Date(Date.now() - 36e5));
+  const due = j => j.on && [j].map(y => ppncJadAt_(cfg, y)).every(at => at <= now && at >= min && j.s !== at);
+  let cfg = ppncCfg_();
+  if (!ppncNotif_(cfg).jad.some(due)) return;
+  const go = ppncLock_(() => { // tandai dulu, baru kirim: lebih baik terlewat daripada terkirim dua kali
+    cfg = ppncCfg_(); const n = ppncNotif_(cfg), l = n.jad.filter(due);
+    l.forEach(j => { j.s = ppncJadAt_(cfg, j); });
+    if (l.length) ppncCfgSet_('notif', JSON.stringify(n));
+    return l;
+  });
+  go.forEach(j => ppncKirim_(j.t, ppncIsi_(j.m, ppncNextAcara_(cfg)), j.to));
+}
+/** Director/Prodco menyalakan atau mematikan mode libur. */
+PPNC_ACTIONS.liburSet = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  return ppncLock_(() => {
+    ppncCfgSet_('libur', JSON.stringify({ on: !!b.on, msg: String(b.msg || '').trim().slice(0, 120) }));
+    ppncBump_();
+    return { data: ppncData_() };
+  });
+};
+/** Director/Prodco: ubah pesan otomatis (item.sys), kirim sekarang (k 'now'), atau simpan notifikasi terjadwal. */
+PPNC_ACTIONS.notifSave = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  const x = b.item || {}, m = String(x.m || '').trim().slice(0, 200), t = String(x.t || '').trim().slice(0, 40);
+  if (!m) throw new Error('Isi pesannya dulu.');
+  const simpan = fn => ppncLock_(() => { const n = ppncNotif_(ppncCfg_()); fn(n); ppncCfgSet_('notif', JSON.stringify(n)); ppncBump_(); return { data: ppncData_() }; });
+  if (x.sys) {
+    if (!(x.sys in PPNC_SYS)) throw new Error('Notifikasi tidak ditemukan.');
+    return simpan(n => { n.sys[x.sys] = { on: x.on !== false, m: m }; });
+  }
+  if (!t) throw new Error('Isi judulnya dulu.');
+  if (x.to !== '*' && x.to !== 'PIC' && PPNC_TEAMS.indexOf(x.to) < 0) throw new Error('Pilih penerima.');
+  if (x.k === 'now') {
+    const n = ppncKirim_(t, ppncIsi_(m, ppncNextAcara_(ppncCfg_())), x.to);
+    if (!n) throw new Error('Belum ada crew di penerima itu.');
+    return { n: n, data: ppncData_() };
+  }
+  if (x.k !== 'once' && x.k !== 'h1') throw new Error('Pilih kapan dikirim.');
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(x.jam || ''))) throw new Error('Isi jam kirim.');
+  if (x.k === 'once') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.tgl || ''))) throw new Error('Isi tanggal kirim.');
+    if (x.on !== false && x.tgl + ' ' + x.jam <= Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm')) throw new Error('Waktu kirimnya sudah lewat.');
+  }
+  return simpan(n => {
+    const i = n.jad.findIndex(j => j.id === x.id);
+    if (x.id && i < 0) throw new Error('Notifikasi tidak ditemukan, muat ulang aplikasi.');
+    if (i < 0 && n.jad.length >= 30) throw new Error('Maksimal 30 notifikasi terjadwal. Hapus yang lama dulu.');
+    const o = { id: i < 0 ? 'n' + Date.now().toString(36) : x.id, t: t, m: m, to: x.to, k: x.k, tgl: x.k === 'once' ? x.tgl : '', jam: x.jam, on: x.on !== false, s: i < 0 ? '' : n.jad[i].s || '' };
+    if (i < 0) n.jad.push(o); else n.jad[i] = o;
+  });
+};
+PPNC_ACTIONS.notifOn = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  return ppncLock_(() => {
+    const n = ppncNotif_(ppncCfg_()), x = n.sys[b.id] || n.jad.find(j => j.id === b.id);
+    if (!x) throw new Error('Notifikasi tidak ditemukan, muat ulang aplikasi.');
+    x.on = !!b.on; ppncCfgSet_('notif', JSON.stringify(n)); ppncBump_();
+    return { data: ppncData_() };
+  });
+};
+PPNC_ACTIONS.notifDel = function (b) {
+  const me = ppncAuth_(b.token); ppncNeedAdmin_(me);
+  return ppncLock_(() => {
+    const n = ppncNotif_(ppncCfg_()); n.jad = n.jad.filter(j => j.id !== b.id);
+    ppncCfgSet_('notif', JSON.stringify(n)); ppncBump_();
+    return { data: ppncData_() };
+  });
+};
+/** Dipanggil HP pengunggah setelah upload selesai: kabari semua crew sekali per video. */
+PPNC_ACTIONS.videoDone = function (b) {
+  const me = ppncAuth_(b.token); if (!ppncCanUpload_(me)) throw new Error('Hanya tim Creative, Director atau Prodco.');
+  const v = ppncFiles_(ppncVideoFolders_().hasil, 1)[0], p = PropertiesService.getScriptProperties(), s = ppncNotif_(ppncCfg_()).sys.vid;
+  if (!v || Date.now() - v.t > 36e5 || p.getProperty('vidNotif') === v.id) return { ok: true };
+  p.setProperty('vidNotif', v.id);
+  if (s.on) ppncKirim_('Video baru', s.m, '*');
+  return { ok: true };
+};
 /* push ke semua crew saat Prodco/Director menambah, mengubah, atau menghapus rundown (tidak ke HP pengubahnya sendiri) */
 function ppncRdWhen_(x) {
   const h = ppncHari_(ppncCfg_()).find(y => y.tgl === String(x.tanggal));
@@ -694,10 +848,10 @@ function ppncRdSig_(force) {
 function ppncRdNotify_(me, kind, o, old, moved) {
   try {
     const crew = ppncRead_('crew').rows, mine = crew.filter(c => ppncKey_(c.hid) === me.hid).length === 1;
-    const to = crew.map(c => c.hid).filter(h => !(mine && ppncKey_(h) === me.hid));
+    const s = ppncNotif_(ppncCfg_()).sys.rd; if (!s.on) return;
     let title, msg;
-    if (kind === 'add') { title = 'Rundown baru'; msg = o.acara + ' · ' + ppncRdWhen_(o); }
-    else if (kind === 'del') { title = 'Rundown dihapus'; msg = o.acara + ' · ' + ppncRdWhen_(o) + ' dibatalkan'; }
+    if (kind === 'add') { title = 'Rundown baru'; msg = ppncRdWhen_(o); }
+    else if (kind === 'del') { title = 'Rundown dihapus'; msg = ppncRdWhen_(o) + ' dibatalkan'; }
     else {
       const ch = [];
       if (String(old.acara) !== o.acara) ch.push('nama: ' + old.acara + ' → ' + o.acara);
@@ -705,9 +859,9 @@ function ppncRdNotify_(me, kind, o, old, moved) {
       if (String(old.pic) !== o.pic) ch.push('PIC: ' + (o.pic || '-'));
       if (String(old.note) !== o.note) ch.push('catatan diperbarui');
       if (!ch.length) return;
-      title = 'Rundown diubah'; msg = o.acara + ' · ' + ch.join('; ') + (moved ? '; ' + moved + ' acara berikutnya ikut bergeser' : '');
+      title = 'Rundown diubah'; msg = ch.join('; ') + (moved ? '; ' + moved + ' acara berikutnya ikut bergeser' : '');
     }
-    console.log(ppncPush_(to, msg, title));
+    ppncKirim_(title, ppncIsi_(s.m, { acara: o.acara, jam: o.mulai + (o.selesai ? '–' + o.selesai : ''), perubahan: msg }), '*', mine ? me.hid : '');
   } catch (e) { /* push gagal tidak menggagalkan simpan */ }
 }
 const ppncHm_ = t => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
@@ -724,20 +878,20 @@ function ppncDue_(items, nowMin) {
   return out;
 }
 const ppncHmTxt_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-/** Dijalankan trigger tiap 5 menit (pasang lewat setupPush). Kirim push ke semua crew sekali per sesi. */
+/** Dijalankan trigger tiap 5 menit (pasang lewat setupPush): pengingat rundown sekali per sesi, dan notifikasi terjadwal. Mode libur: tidak mengirim apa pun. */
 function ppncJobRundown() {
-  const p = PropertiesService.getScriptProperties();
-  if (!p.getProperty('ONESIGNAL_APP_ID') || !p.getProperty('ONESIGNAL_KEY')) return;
+  const p = PropertiesService.getScriptProperties(), cfg = ppncCfg_();
+  if (ppncLibur_(cfg).on) return;
+  try { ppncJobJadwal_(); } catch (e) { console.log('jadwal: ' + e); }
+  const rem = ppncNotif_(cfg).sys.rem; if (!rem.on) return;
   const tz = Session.getScriptTimeZone(), now = new Date(), day = Utilities.formatDate(now, tz, 'yyyyMMdd'), ymd = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
   const hh = Utilities.formatDate(now, tz, 'HH:mm').split(':'), nowMin = +hh[0] * 60 + +hh[1];
   p.getKeys().forEach(k => { if (/^rem_/.test(k) && k.indexOf('rem_' + day + '_') !== 0) p.deleteProperty(k); });
-  const cfg = ppncCfg_();
   ppncDue_(ppncRead_('rundown').rows.filter(r => !r.tanggal || (String(r.tanggal) === ymd && ppncInMode_(cfg, ymd))).map(r => ({ id: String(r.id), mulai: String(r.mulai), selesai: String(r.selesai), acara: String(r.acara) })), nowMin).forEach(d => {
     const k = 'rem_' + day + '_' + d.x.id + '_' + d.end;
     if (p.getProperty(k)) return;
     p.setProperty(k, '1');
-    const msg = d.x.acara + ' selesai pukul ' + ppncHmTxt_(d.end) + ' (' + d.left + ' menit lagi).' + (d.next ? ' Berikutnya: ' + d.next.acara + ' ' + d.next.mulai + '.' : '');
-    console.log(ppncPush_('*', msg, 'Rundown · ' + d.left + ' menit lagi'));
+    ppncKirim_('Rundown · ' + d.left + ' menit lagi', ppncIsi_(rem.m, { acara: d.x.acara, jam: ppncHmTxt_(d.end), menit: d.left, berikutnya: d.next ? d.next.acara + ' ' + d.next.mulai : '' }), '*');
   });
 }
 /** Jalankan SEKALI dari editor (pilih setupPush > Run) setelah ONESIGNAL_APP_ID dan ONESIGNAL_KEY diisi. Aman diulang. */

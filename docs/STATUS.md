@@ -1,4 +1,4 @@
-# Status proyek PPNC (per 8 Des 2026)
+# Status proyek PPNC (per 30 Des 2026)
 
 Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di Claude Code tanpa mengulang.
 
@@ -10,6 +10,8 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 - **Deploy otomatis** dari GitHub Actions: Pages + clasp. Script ID dan Deployment ID sudah tersimpan di workflow.
 - **Tab Video** (28 Des): tim Creative mengedit sendiri dan mengunggah video final dari HP ke Google Drive `PPNC Video/Hasil`; semua crew langsung bisa menonton dan mendownload. Referensi, cuplikan, revisi, dan ACC dihapus.
 
+- **Tampilan baru ala Antler Faith** (30 Des, Versi 2026.12.30-1): splash dan login terang, logo burung di kartu kehadiran, sapaan, lonceng notifikasi, geser antar-tab, Pengaturan dengan submenu, dan Menu Prodco (mode & tanggal, notifikasi crew, mode libur, data peserta). Aturannya ada di `CLAUDE.md` bagian Tampilan. Logo web: `web/logo.svg` (header), `web/logo-splash.svg`, `web/burung.svg`, dibuat dari `docs/logo/`.
+
 ## Menunggu tindakan pemilik
 
 - [ ] Jalankan `setupVideo` sekali di editor Apps Script untuk memberi izin Drive. Sampai ini dilakukan, panggilan ke server bisa gagal karena scope baru belum diizinkan.
@@ -19,7 +21,7 @@ Ringkasan progres dari percakapan awal di claude.ai, supaya bisa dilanjutkan di 
 ## Logo
 
 - 28 Des: logo rajawali (huruf P pertama = rajawali dari logo baju, dengan lambang Pancasila) disetujui pemilik dan dipasang di ikon aplikasi, layar pembuka, dan halaman login. Sumber vektornya di `docs/logo/`: `logo-ppnc.svg` dan `ikon-ppnc.svg` untuk latar terang, versi `-garis-putih` untuk latar merah atau gelap.
-- 28 Des: header memakai `web/logo-header.webp` (huruf putih, tanpa tulisan Indonesia), sumbernya `docs/logo/logo-ppnc-header-putih.svg`.
+- 30 Des: header memakai `web/logo.svg` (huruf hitam, tanpa tulisan Indonesia, tanpa garis putih), dari `docs/logo/logo-ppnc-header-putih.svg`.
 
 ## Rundown
 

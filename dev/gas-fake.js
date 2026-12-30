@@ -92,7 +92,8 @@ function createGas(dataFile) {
     getFolderById: id => { const p = fromId(id); if (!fs.existsSync(p)) throw new Error('no folder'); return new DFolder(p); },
     getRootFolder: () => rootF
   };
-  const UrlFetchAppFake = { fetch: (url, o) => {
+  const pushes = [];
+  const UrlFetchAppFake = { fetchAll: l => l.map(q => { pushes.push(JSON.parse(q.payload)); return { getResponseCode: () => 200, getContentText: () => 'dev' }; }), fetch: (url, o) => {
     const meta = JSON.parse(o.payload), id = crypto.randomUUID();
     pending[id] = { dir: fromId(meta.parents[0]), name: meta.name, desc: meta.description };
     return { getResponseCode: () => 200, getHeaders: () => ({ Location: `http://localhost:${port}/fake-upload/${id}` }) };
@@ -117,7 +118,7 @@ function createGas(dataFile) {
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; } }) },
     console
   };
-  return { globals, save, pending, driveDir };
+  return { globals, save, pending, driveDir, pushes };
 }
 
 module.exports = { createGas, root: path.join(__dirname, '..') };
