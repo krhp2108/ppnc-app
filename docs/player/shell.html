@@ -179,6 +179,7 @@ const doc=(id,mode,key)=>{let h=JSON.parse(SRC[id].textContent);
   const pre=`${self!==top?'<style>#bExp,#btnSave{display:none!important}</style>':''}<script>window.__MODE=${JSON.stringify(mode)};window.__KEY=${JSON.stringify(key||'ppnc')};window.__PEER={closed:false,focus(){parent.postMessage({sh:'openproj'},'*')},postMessage(m){parent.postMessage({ap:${JSON.stringify(id)},md:window.__MODE,m},'*')}};
 try{localStorage.getItem('x')}catch(e){const q={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in q?q[k]:null,setItem:(k,v)=>{q[k]=String(v)},removeItem:k=>{delete q[k]}}})}
 {let w='',at=0;window.__confirm=t=>{if(w===t&&Date.now()-at<5000){w='';return true}w=t;at=Date.now();parent.postMessage({sh:'say',t:t+' Klik sekali lagi untuk lanjut.'},'*');return false}}
+if(window.__MODE!=='stage')addEventListener('keydown',e=>{if(/^(PageUp|PageDown|F5)$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({sh:'clk',key:e.key},'*')}},true);
 if(window.__MODE==='stage')Element.prototype.requestFullscreen=function(){parent.postMessage({sh:'fs'},'*');return Promise.resolve()};<\/script>`;
   return h.replace('<head>',()=>'<head>'+pre);};
 const frame=(id,mode,key)=>{const f=document.createElement('iframe');f.allow='autoplay; fullscreen';f.title=id;f.srcdoc=doc(id,mode,key);return f;};
@@ -269,10 +270,15 @@ if(WIN&&window.opener){
     if(live.id===view.id){live.pos={...view.pos};if(src==='materi')cast(true);}drawView(true);}
   const blk=()=>{black=!black;cast(false);drawView(false,false);};
   function key(k){if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k==='Enter')move(view.pos.s+1);else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace')move(view.pos.s-1);else if(k==='Home')move(0);else if(k==='End')move(1e6);else if(k==='b'||k==='B'||k==='.')blk();else return false;return true;}
-  function liveKey(k){ // clicker di jendela proyektor/TV mengikuti isi proyektor
+  function liveKey(k){ // clicker pembicara: selalu menggerakkan yang sedang tayang di proyektor, apa pun menu yang dibuka operator
+    if(k==='F5')return;
     if(src==='rek')return F.rek&&F.rek.contentWindow.postMessage({type:'key',key:k},'*');
-    if(src==='raj')return toRajStage({cmd:'key',k:k==='PageDown'||k==='ArrowRight'?'video':k.toLowerCase()});
-    if(view.id!==live.id){view={id:live.id,pos:{...live.pos}};drawView(false,true);}key(k);}
+    if(src==='raj')return /^Page/.test(k)?0:toRajStage({cmd:'key',k:k==='ArrowRight'?'video':k.toLowerCase()});
+    if(view.id===live.id)return key(k);
+    if(k==='b'||k==='B'||k==='.')return blk();
+    const n=slidesOf(byId(live.id)).length,d=/^( |ArrowRight|ArrowDown|PageDown|Enter)$/.test(k)?1:/^(ArrowLeft|ArrowUp|PageUp|Backspace)$/.test(k)?-1:0,t=live.pos.s+d;
+    if(d&&t>=0&&t<n){live.pos={s:t,step:0};cast(true);}}
+  addEventListener('keydown',e=>{if(/^(PageUp|PageDown|F5)$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();liveKey(e.key);}},true);
   function edited(){const d=byId(view.id);if(d.contoh){d.contoh=false;d.ev=ev;d.id='m'+Date.now();if(live.id==='contoh')live.id=d.id;view.id=d.id;}put(d);if(live.id===d.id){const n=slidesOf(d).length;if(live.pos.s>=n)live.pos.s=Math.max(0,n-1);if(src==='materi')cast(false,true);}}
   const curB=()=>{const d=byId(view.id),sl=slidesOf(d);return sl.length?d.deck.blocks[sl[view.pos.s].bi]:null;};
   let edT;const onEd=()=>{const b=curB();if(!b)return;b.title=$('e-title').value;b.items=$('e-items').value.split('\n').filter(x=>x.trim()).map(x=>{const m=x.match(/^((?:- )*)(.*)$/);return{t:m[2].trim(),l:Math.min(2,m[1].length/2)};});drawView(false,false);clearTimeout(edT);edT=setTimeout(()=>{edited();drawView(false);},500);};
@@ -318,7 +324,7 @@ if(WIN&&window.opener){
     else if(from('rek')&&m.ap){const x=m.m;if(x.deck){rek.deck=x.deck;}if(x.pos)rek.pos=x.pos;if('black' in x)rek.black=!!x.black;if(src==='rek')cast(x.animate!==false);}
     else if(from('raj')&&m.ap)toRajStage(m.m);
     else if(mini.proj.raj&&e.source===mini.proj.raj.contentWindow&&m.ap){if(F.raj)F.raj.contentWindow.postMessage(m.m,'*');}
-    if(m.sh==='say'&&(from('rek')||from('raj')))say(m.t);if(m.sh==='openproj'&&from('raj')){setSrc('raj');openWin('proj');}});
+    if(m.sh==='clk'&&(from('rek')||from('raj')||from('timer')))liveKey(m.key);if(m.sh==='say'&&(from('rek')||from('raj')))say(m.t);if(m.sh==='openproj'&&from('raj')){setSrc('raj');openWin('proj');}});
   setInterval(()=>{mini.tv.tick();const t=tm(T);$('qt').textContent=t.x;$('qt').className=t.c;$('q-go').textContent=T&&T.run?'Jeda':'Mulai';
     for(const k of['proj','tv']){const o=isOpen(k),ok=o&&Date.now()-beat[k]<3000,s=$('s-'+k);s.textContent=BOX?'pratinjau':ok?(fsOn[k]?'layar penuh':'terhubung'):o?'membuka…':'belum dibuka';s.className=ok?'ok':'';
       $('o-'+k).textContent=BOX?'Lihat besar':o?(fsOn[k]?'Pindahkan ulang':'Layar penuh'):k==='proj'?'Buka layar proyektor':'Buka TV pembicara';}
