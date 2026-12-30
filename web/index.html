@@ -143,6 +143,7 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
 .hl{font:700 11px Sora,system-ui;letter-spacing:.14em;color:var(--b);text-transform:uppercase}
 .hero h1{font-size:clamp(46px,14vw,64px);font-weight:800;line-height:1;margin:6px 0 2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .hero.now h1{background:none;color:var(--tx);font-size:clamp(22px,6vw,28px);line-height:1.15;margin:6px 0 4px}
+.nxp{margin:0;font-size:15px;color:var(--mu)}.nxp b{color:var(--b)}
 .hero h1 span{font-size:.42em;font-weight:700}
 .pbar{height:8px;border-radius:9px;background:var(--ln);overflow:hidden;margin:12px 0 14px}
 .pbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .6s}
@@ -171,7 +172,8 @@ nav.tabbar button[aria-current=page]{opacity:1;color:var(--b);background:color-m
   <div class="greet" id="greet"></div><div class="lib" id="libBan" hidden></div>
   <div class="gl now hero" id="hNow" hidden></div>
   <div id="hDash" style="display:grid;gap:12px">
-  <div class="gl hero">
+  <div class="gl now hero" id="hDone" hidden></div>
+  <div class="gl hero" id="hNum">
     <img class="wmi" src="burung.svg?v=1" alt="">
     <span class="hl">Peserta sudah hadir</span>
     <h1 id="hN">0 <span>/ 0</span></h1>
@@ -742,11 +744,16 @@ function go(v){view=v;
 $$('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>slide(b.dataset.v)));
 
 /* ---- beranda ---- */
-/* angka kehadiran hanya tampil selama hari-hari PPNC; di luar itu Beranda berisi acara. Data peserta dan riwayat tidak disentuh */
+/* jumlah dan persentase hadir hanya tampil selama hari-hari PPNC. Sesudahnya kehadiran per level PPNC lalu tetap tampil dengan kartu "PPNC sudah selesai", sampai data peserta diganti */
 const dashOn=()=>{const t=ymd(new Date());return modeNow()==='PPNC'&&hariAll().some(h=>h.mode==='PPNC'&&h.tgl===t)};
+const doneOn=()=>modeNow()==='PPNC'&&!dashOn()&&[...S.pes.values()].some(p=>p.hadir);
+/* tanggal PPNC berikutnya dari Pengaturan (tglPPNC); yang sudah lewat berarti belum diatur */
+const nextPPNC=()=>{const t=hariAll()[1].tgl;return`<p class="nxp">Next PPNC: <b>${t>ymd(new Date())?new Date(t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal belum diatur'}</b></p>`};
+const BRG='<img class="wmi" src="burung.svg?v=1" alt="">';
 function renderBeranda(){greet();
-  const on=dashOn();$('#hDash').hidden=!on;$('#hNow').hidden=on;
-  if(!on){$('#hNow').innerHTML='<img class="wmi" src="burung.svg?v=1" alt="">'+nowHtml();return}
+  const dn=doneOn(),on=dn||dashOn();$('#hDash').hidden=!on;$('#hNow').hidden=on;$('#hNum').hidden=dn;$('#hDone').hidden=!dn;
+  if(dn)$('#hDone').innerHTML=BRG+'<h1>PPNC sudah selesai</h1>'+nextPPNC();
+  if(!on){$('#hNow').innerHTML=BRG+nowHtml();return}
   const all=[...S.pes.values()],inn=all.filter(p=>p.hadir),pct=all.length?Math.round(inn.length/all.length*100):0,crew=crewList().map(e=>e[1]);
   $('#hN').innerHTML=`${inn.length} <span>/ ${all.length}</span>`;$('#hBar').style.width=pct+'%';$('#hPct').textContent=pct+'%';$('#hLeft').textContent=all.length-inn.length;$('#hCrew').textContent=crew.filter(c=>c.hadir).length+'/'+crew.length;
   $('#lvgrid').innerHTML=LEVELS.map(L=>{const t=all.filter(p=>(lvOf(p.level)||'TAMU')===L.c),h=t.filter(p=>p.hadir).length;return `<div class="gl lvc"><img class="pin" src="${pinOf(L.c)}" alt="${L.c}" width="64" height="64"><div class="l">${L.n}</div><div class="v">${h} / ${t.length} hadir</div><div class="mbar"><i style="width:${t.length?h/t.length*100:0}%"></i></div></div>`}).join('');
@@ -866,7 +873,7 @@ function nowHtml(){
   return !days.length&&!it.length?'<span class="hl">Rundown</span><h1>Belum ada rundown</h1><p class="hint">'+(adm?'Tambahkan acara di menu Rundown.':'Director akan mengisi rundown.')+'</p>'
     :cu?`<span class="hl">Sedang berlangsung</span><h1>${esc(cu.acara)}</h1><span class="tm">${esc(cu.mulai)}${cu.selesai?'–'+esc(cu.selesai):''}</span>${cu.pic?` <small>· ${esc(cu.pic)}</small>`:''}${act.length>1?`<p class="hint" style="margin-top:6px">Juga berlangsung: ${act.slice(0,-1).map(x=>esc(x.acara)+(x.selesai?' (s.d. '+esc(x.selesai)+')':'')).join(', ')}</p>`:''}${nx?`<div class="nx"><small>Berikutnya ${esc(nx.mulai)}</small><br><b>${esc(nx.acara)}</b></div>`:nextDay}`
     :nx?`<span class="hl">Berikutnya hari ini</span><h1>${esc(nx.acara)}</h1><span class="tm">${esc(nx.mulai)}${nx.selesai?'–'+esc(nx.selesai):''}</span>${nx.pic?` <small>· ${esc(nx.pic)}</small>`:''}<p class="hint" style="margin-top:8px">Mulai dalam ${(()=>{const m=hm(nx.mulai)-now;return m>=60?Math.floor(m/60)+' jam '+(m%60)+' menit':m+' menit'})()}</p>`
-    :tamat?`<span class="hl">Mode ${modeNow()}</span><h1>${modeNow()} sudah selesai</h1>`
+    :tamat?`<span class="hl">Mode ${modeNow()}</span><h1>${modeNow()} sudah selesai</h1>${modeNow()==='PPNC'?nextPPNC():''}`
     :it.length?`<span class="hl">Rundown</span><h1>Acara hari ini sudah selesai</h1>${nextDay}`
     :nf?`<span class="hl">Acara berikutnya</span><h1>${esc(nf.acara)}</h1><span class="tm">${ndT} · ${esc(nf.mulai)}${nf.selesai?'–'+esc(nf.selesai):''}</span>${nf.pic?` <small>· ${esc(nf.pic)}</small>`:''}`
     :'<span class="hl">Mode '+modeNow()+'</span><h1>Tidak ada acara hari ini</h1>';
